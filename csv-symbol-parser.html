@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CSV Symbol Parser</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: 'Segoe UI', sans-serif; background: #1a1a2e; color: #e0e0e0; min-height: 100vh; display: flex; align-items: center; justify-content: center; }
+        .container { max-width: 800px; width: 90%; padding: 2rem; }
+        h1 { text-align: center; margin-bottom: 1.5rem; color: #00d4ff; }
+        .drop-zone { border: 2px dashed #444; border-radius: 12px; padding: 3rem 2rem; text-align: center; cursor: pointer; transition: border-color 0.2s, background 0.2s; margin-bottom: 1.5rem; }
+        .drop-zone:hover, .drop-zone.dragover { border-color: #00d4ff; background: rgba(0,212,255,0.05); }
+        .drop-zone p { font-size: 1.1rem; color: #888; }
+        input[type="file"] { display: none; }
+        .output-section { display: none; }
+        .output-section.visible { display: block; }
+        label { display: block; font-weight: 600; margin-bottom: 0.5rem; color: #00d4ff; }
+        textarea { width: 100%; height: 180px; background: #16213e; border: 1px solid #333; border-radius: 8px; color: #e0e0e0; padding: 1rem; font-family: 'Consolas', monospace; font-size: 0.9rem; resize: vertical; }
+        .stats { margin-top: 0.5rem; font-size: 0.85rem; color: #888; }
+        .btn { display: inline-block; margin-top: 1rem; padding: 0.6rem 1.5rem; background: #00d4ff; color: #1a1a2e; border: none; border-radius: 6px; cursor: pointer; font-weight: 600; font-size: 0.95rem; }
+        .btn:hover { background: #00b8d9; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>CSV Symbol Parser</h1>
+        <div class="drop-zone" id="dropZone">
+            <p>Drag & drop a CSV file here, or click to browse</p>
+            <input type="file" id="fileInput" accept=".csv">
+        </div>
+        <div class="output-section" id="outputSection">
+            <label for="result">Symbols (comma-separated)</label>
+            <textarea id="result" readonly></textarea>
+            <div class="stats" id="stats"></div>
+            <button class="btn" id="copyBtn">Copy to Clipboard</button>
+        </div>
+    </div>
+    <script>
+        const dropZone = document.getElementById('dropZone');
+        const fileInput = document.getElementById('fileInput');
+        const outputSection = document.getElementById('outputSection');
+        const result = document.getElementById('result');
+        const stats = document.getElementById('stats');
+        const copyBtn = document.getElementById('copyBtn');
+
+        dropZone.addEventListener('click', () => fileInput.click());
+        dropZone.addEventListener('dragover', e => { e.preventDefault(); dropZone.classList.add('dragover'); });
+        dropZone.addEventListener('dragleave', () => dropZone.classList.remove('dragover'));
+        dropZone.addEventListener('drop', e => {
+            e.preventDefault();
+            dropZone.classList.remove('dragover');
+            if (e.dataTransfer.files.length) handleFile(e.dataTransfer.files[0]);
+        });
+        fileInput.addEventListener('change', () => { if (fileInput.files.length) handleFile(fileInput.files[0]); });
+
+        function handleFile(file) {
+            const reader = new FileReader();
+            reader.onload = e => parseCSV(e.target.result);
+            reader.readAsText(file);
+        }
+
+        function parseCSV(text) {
+            const lines = text.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+            // Find the header row containing "Symbol"
+            let headerIndex = -1;
+            let symbolCol = -1;
+            for (let i = 0; i < lines.length; i++) {
+                const cols = parseCSVLine(lines[i]);
+                const idx = cols.findIndex(c => c.toLowerCase() === 'symbol');
+                if (idx !== -1) {
+                    headerIndex = i;
+                    symbolCol = idx;
+                    break;
+                }
+            }
+            if (headerIndex === -1) {
+                result.value = 'Error: No "Symbol" column found in the CSV.';
+                outputSection.classList.add('visible');
+                return;
+            }
+            const symbols = [];
+            for (let i = headerIndex + 1; i < lines.length; i++) {
+                const cols = parseCSVLine(lines[i]);
+                if (cols.length > symbolCol && cols[symbolCol].trim()) {
+                    symbols.push(cols[symbolCol].trim());
+                }
+            }
+            result.value = symbols.join(',');
+            stats.textContent = `${symbols.length} symbols found`;
+            outputSection.classList.add('visible');
+        }
+
+        function parseCSVLine(line) {
+            const result = [];
+            let current = '';
+            let inQuotes = false;
+            for (let i = 0; i < line.length; i++) {
+                const ch = line[i];
+                if (inQuotes) {
+                    if (ch === '"' && line[i + 1] === '"') { current += '"'; i++; }
+                    else if (ch === '"') { inQuotes = false; }
+                    else { current += ch; }
+                } else {
+                    if (ch === '"') { inQuotes = true; }
+                    else if (ch === ',') { result.push(current); current = ''; }
+                    else { current += ch; }
+                }
+            }
+            result.push(current);
+            return result;
+        }
+
+        copyBtn.addEventListener('click', () => {
+            navigator.clipboard.writeText(result.value).then(() => {
+                copyBtn.textContent = 'Copied!';
+                setTimeout(() => copyBtn.textContent = 'Copy to Clipboard', 1500);
+            });
+        });
+    </script>
+</body>
+</html>
