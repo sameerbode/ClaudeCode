@@ -1,0 +1,92 @@
+$BK: possibly delisted; no price data found  (1d 1962-01-01 -> 2026-11-18)
+
+1 Failed download:
+['BK']: possibly delisted; no price data found  (1d 1962-01-01 -> 2026-11-18)
+$BK: possibly delisted; no price data found  (1d 1962-01-01 -> 2026-11-18)
+
+1 Failed download:
+['BK']: possibly delisted; no price data found  (1d 1962-01-01 -> 2026-11-18)
+$BK: possibly delisted; no price data found  (1d 1962-01-01 -> 2026-11-18)
+
+1 Failed download:
+['BK']: possibly delisted; no price data found  (1d 1962-01-01 -> 2026-11-18)
+$BK: possibly delisted; no price data found  (1d 1962-01-01 -> 2026-11-18)
+
+1 Failed download:
+['BK']: possibly delisted; no price data found  (1d 1962-01-01 -> 2026-11-18)
+MISSING BK
+candidates with SPY state: 11869  overall win 42% meanR(EMA) +0.73 meanR(low) +0.89
+
+SPY STATE AT ENTRY
+SPY daily squeeze = YES            n= 3527 dates=1572 | win  42% meanR(EMA) +0.69 meanR(low) +0.85 mean ret +2.18%
+SPY daily squeeze = NO             n= 8342 dates=4089 | win  43% meanR(EMA) +0.75 meanR(low) +0.90 mean ret +2.36%
+SPY daily above 21 EMA = YES       n= 7943 dates=3817 | win  43% meanR(EMA) +0.72 meanR(low) +0.89 mean ret +2.29%
+SPY daily above 21 EMA = NO        n= 3926 dates=1844 | win  42% meanR(EMA) +0.75 meanR(low) +0.88 mean ret +2.34%
+SPY daily Big3 hist > 0 = YES      n= 5760 dates=2899 | win  42% meanR(EMA) +0.66 meanR(low) +0.82 mean ret +2.23%
+SPY daily Big3 hist > 0 = NO       n= 6109 dates=2762 | win  43% meanR(EMA) +0.80 meanR(low) +0.95 mean ret +2.38%
+SPY daily Big3 hist rising = YES   n= 5795 dates=2788 | win  43% meanR(EMA) +0.72 meanR(low) +0.91 mean ret +2.50%
+SPY daily Big3 hist rising = NO    n= 6074 dates=2873 | win  42% meanR(EMA) +0.74 meanR(low) +0.87 mean ret +2.12%
+SPY daily above 200 SMA = YES      n= 9454 dates=4456 | win  43% meanR(EMA) +0.76 meanR(low) +0.95 mean ret +2.33%
+SPY daily above 200 SMA = NO       n= 2415 dates=1205 | win  42% meanR(EMA) +0.60 meanR(low) +0.65 mean ret +2.22%
+SPY weekly Big3 hist > 0 = YES     n= 7905 dates=3632 | win  43% meanR(EMA) +0.77 meanR(low) +0.98 mean ret +2.26%
+SPY weekly Big3 hist > 0 = NO      n= 3964 dates=2029 | win  42% meanR(EMA) +0.65 meanR(low) +0.70 mean ret +2.39%
+SPY weekly above 21 EMA = YES      n= 9574 dates=4486 | win  42% meanR(EMA) +0.74 meanR(low) +0.92 mean ret +2.21%
+SPY weekly above 21 EMA = NO       n= 2295 dates=1175 | win  43% meanR(EMA) +0.70 meanR(low) +0.75 mean ret +2.71%
+SPY weekly squeeze = YES           n= 3346 dates=1702 | win  41% meanR(EMA) +0.65 meanR(low) +0.72 mean ret +2.50%
+SPY weekly squeeze = NO            n= 8523 dates=3959 | win  43% meanR(EMA) +0.76 meanR(low) +0.95 mean ret +2.23%
+SPY 20-bar return Q1 weakest       n= 2968 dates=1423 | win  43% meanR(EMA) +0.79 meanR(low) +0.90 mean ret +2.57%
+SPY 20-bar return Q2               n= 2967 dates=1367 | win  42% meanR(EMA) +0.77 meanR(low) +0.95 mean ret +2.34%
+SPY 20-bar return Q3               n= 2967 dates=1391 | win  42% meanR(EMA) +0.65 meanR(low) +0.83 mean ret +2.03%
+SPY 20-bar return Q4 strongest     n= 2967 dates=1480 | win  43% meanR(EMA) +0.71 meanR(low) +0.87 mean ret +2.29%
+
+COMBOS
+SPY sqz AND above 21               n= 2216 dates= 976 | win  44% meanR(EMA) +0.77 meanR(low) +0.92 mean ret +2.38%
+SPY sqz AND below 21               n= 1311 dates= 596 | win  39% meanR(EMA) +0.55 meanR(low) +0.73 mean ret +1.84%
+SPY no sqz AND above 21            n= 5727 dates=2841 | win  42% meanR(EMA) +0.70 meanR(low) +0.88 mean ret +2.26%
+SPY no sqz AND below 21            n= 2615 dates=1248 | win  44% meanR(EMA) +0.85 meanR(low) +0.95 mean ret +2.59%
+SPY wk hist>0 & daily above 21     n= 5832 dates=2747 | win  43% meanR(EMA) +0.73 meanR(low) +0.94 mean ret +2.16%
+SPY wk hist<=0 & daily below 21    n= 1853 dates= 959 | win  41% meanR(EMA) +0.61 meanR(low) +0.62 mean ret +2.11%
+
+BY TF - SPY daily squeeze YES vs NO, above21 YES vs NO
+D SPY sqz YES                      n= 1442 dates= 899 | win  41% meanR(EMA) +0.53 meanR(low) +0.57 mean ret +1.36%
+D SPY sqz NO                       n= 2984 dates=2048 | win  40% meanR(EMA) +0.50 meanR(low) +0.67 mean ret +1.22%
+D SPY above21 YES                  n= 3089 dates=2025 | win  41% meanR(EMA) +0.53 meanR(low) +0.70 mean ret +1.32%
+D SPY above21 NO                   n= 1337 dates= 922 | win  39% meanR(EMA) +0.46 meanR(low) +0.48 mean ret +1.13%
+2D SPY sqz YES                     n=  950 dates= 702 | win  44% meanR(EMA) +0.68 meanR(low) +0.89 mean ret +1.77%
+2D SPY sqz NO                      n= 2302 dates=1731 | win  43% meanR(EMA) +0.78 meanR(low) +0.91 mean ret +2.11%
+2D SPY above21 YES                 n= 2080 dates=1604 | win  42% meanR(EMA) +0.75 meanR(low) +0.91 mean ret +1.98%
+2D SPY above21 NO                  n= 1172 dates= 829 | win  45% meanR(EMA) +0.73 meanR(low) +0.91 mean ret +2.08%
+3D SPY sqz YES                     n=  708 dates= 563 | win  43% meanR(EMA) +0.81 meanR(low) +1.10 mean ret +2.66%
+3D SPY sqz NO                      n= 1818 dates=1464 | win  43% meanR(EMA) +0.86 meanR(low) +1.04 mean ret +2.95%
+3D SPY above21 YES                 n= 1609 dates=1321 | win  43% meanR(EMA) +0.72 meanR(low) +0.94 mean ret +2.51%
+3D SPY above21 NO                  n=  917 dates= 706 | win  44% meanR(EMA) +1.08 meanR(low) +1.25 mean ret +3.51%
+W SPY sqz YES                      n=  427 dates= 240 | win  43% meanR(EMA) +1.09 meanR(low) +1.31 mean ret +5.08%
+W SPY sqz NO                       n= 1238 dates= 696 | win  47% meanR(EMA) +1.10 meanR(low) +1.24 mean ret +4.70%
+W SPY above21 YES                  n= 1165 dates= 623 | win  47% meanR(EMA) +1.16 meanR(low) +1.30 mean ret +5.12%
+W SPY above21 NO                   n=  500 dates= 313 | win  43% meanR(EMA) +0.96 meanR(low) +1.16 mean ret +4.05%
+
+WINNERS vs LOSERS (EMA-stop): share in each SPY state + SPY return during trade (hindsight)
+winners  n= 5036 | SPY sqz  30% above21  67% histpos  48% above200  80% wk histpos  67% | SPY ret20 at entry +1.07% | SPY return during trade mean +2.70% median +1.76%
+losers   n= 6833 | SPY sqz  30% above21  67% histpos  49% above200  80% wk histpos  66% | SPY ret20 at entry +1.15% | SPY return during trade mean -0.33% median -0.22%
+corr(stock trade return, SPY return during trade) = 0.54
+
+SPREAD CHECK (mean R EMA-stop, best minus worst state) for comparison with depth/sideways effects (~0.5R)
+  spy_sqz         YES - NO = -0.06R
+  spy_above21     YES - NO = -0.03R
+  spy_histpos     YES - NO = -0.14R
+  spy_histrise    YES - NO = -0.02R
+  spy_above200    YES - NO = +0.16R
+  spy_w_histpos   YES - NO = +0.11R
+  spy_w_above21   YES - NO = +0.03R
+  spy_w_sqz       YES - NO = -0.11R
+
+AAPL daily examples since 2018 (SPY state at entry)
+  2020-07-30 depth 36% | SPY sqz=N above21=Y histpos=Y | ret +20.1% R(EMA) +3.83
+  2021-08-27 depth 29% | SPY sqz=N above21=Y histpos=Y | ret  +1.0% R(EMA) +0.51
+  2023-03-15 depth 38% | SPY sqz=N above21=N histpos=N | ret  +9.2% R(EMA) +2.26
+  2023-04-26 depth 21% | SPY sqz=N above21=N histpos=Y | ret  +2.6% R(EMA) +2.64
+  2023-08-02 depth 23% | SPY sqz=N above21=Y histpos=N | ret  -0.6% R(EMA) -0.61
+  2024-10-01 depth 22% | SPY sqz=N above21=Y histpos=Y | ret  +0.1% R(EMA) +0.15
+  2025-06-23 depth 46% | SPY sqz=N above21=Y histpos=Y | ret  -0.2% R(EMA) -0.04
+  2025-11-17 depth 19% | SPY sqz=Y above21=N histpos=N | ret  -0.3% R(EMA) -0.26
+  2026-10-06 depth 35% | SPY sqz=N above21=Y histpos=Y | ret  +4.0% R(EMA) +2.36

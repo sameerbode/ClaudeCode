@@ -1,0 +1,5 @@
+__pycache__/
+# large, regenerable by the scripts
+candidates_depth80.csv
+candidates_market.csv
+candidates_sideways.csv
