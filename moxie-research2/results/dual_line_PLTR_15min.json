@@ -1,0 +1,20 @@
+{
+  "ticker": "PLTR",
+  "strategy": "dual_line",
+  "timeframe": "15min",
+  "timestamp": "2026-03-28T13:25:06.662089",
+  "metrics": {
+    "total_return_pct": -5.2,
+    "total_trades": 40,
+    "win_rate": 35.0,
+    "profit_factor": 1.06,
+    "sharpe_ratio": -0.08,
+    "max_drawdown_pct": -24.0,
+    "avg_trade_pnl_pct": 0.11,
+    "avg_win_pct": 3.55,
+    "avg_loss_pct": -1.75,
+    "max_consecutive_losses": 6,
+    "exposure_pct": 65.48
+  },
+  "num_trades": 40
+}

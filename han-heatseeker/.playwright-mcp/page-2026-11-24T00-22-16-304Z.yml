@@ -1,0 +1,41 @@
+- main [ref=e22]:
+  - link "Bullflow home" [ref=e23] [cursor=pointer]:
+    - /url: /
+    - img "Bullflow" [ref=e24]
+  - region "Welcome back" [ref=e25]:
+    - generic [ref=e26]:
+      - heading "Welcome back" [level=1] [ref=e27]
+      - paragraph [ref=e28]: Sign in to your Bullflow workspace.
+    - generic [ref=e29]:
+      - generic [ref=e30]:
+        - group [ref=e31]:
+          - generic [ref=e32]: Email address
+          - textbox "Email address" [ref=e36]:
+            - /placeholder: you@example.com
+        - group [ref=e37]:
+          - generic [ref=e38]:
+            - generic [ref=e39]: Password
+            - button "Show password" [ref=e40] [cursor=pointer]: Show
+          - textbox "Password" [ref=e47]:
+            - /placeholder: Enter your password
+      - button "Forgot password?" [ref=e48] [cursor=pointer]
+      - button "Sign in" [ref=e49] [cursor=pointer]
+    - generic [ref=e54]: or continue with
+    - generic [ref=e56]:
+      - button "Google" [ref=e57] [cursor=pointer]
+      - button "X" [ref=e61] [cursor=pointer]
+    - generic [ref=e65]:
+      - paragraph [ref=e66]:
+        - text: New to Bullflow?
+        - link "Create an account" [ref=e67] [cursor=pointer]:
+          - /url: /signup
+      - button "Signed up on iOS or Android?" [ref=e68] [cursor=pointer]
+  - navigation "Legal" [ref=e69]:
+    - link "Terms of use" [ref=e70] [cursor=pointer]:
+      - /url: /TermsOfService
+    - link "Privacy" [ref=e71] [cursor=pointer]:
+      - /url: /PrivacyPolicy.html
+    - link "Refunds" [ref=e72] [cursor=pointer]:
+      - /url: /RefundPolicy
+    - link "Privacy choices" [ref=e73] [cursor=pointer]:
+      - /url: /privacy-choices

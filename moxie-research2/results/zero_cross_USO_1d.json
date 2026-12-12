@@ -1,0 +1,20 @@
+{
+  "ticker": "USO",
+  "strategy": "zero_cross",
+  "timeframe": "1d",
+  "timestamp": "2026-03-21T09:06:51.291502",
+  "metrics": {
+    "total_return_pct": -25.89,
+    "total_trades": 13,
+    "win_rate": 23.08,
+    "profit_factor": 0.39,
+    "sharpe_ratio": -0.53,
+    "max_drawdown_pct": -43.07,
+    "avg_trade_pnl_pct": -1.96,
+    "avg_win_pct": 8.31,
+    "avg_loss_pct": -5.03,
+    "max_consecutive_losses": 7,
+    "exposure_pct": 74.25
+  },
+  "num_trades": 13
+}

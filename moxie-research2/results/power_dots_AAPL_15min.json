@@ -1,0 +1,20 @@
+{
+  "ticker": "AAPL",
+  "strategy": "power_dots",
+  "timeframe": "15min",
+  "timestamp": "2026-03-28T13:25:25.543634",
+  "metrics": {
+    "total_return_pct": 12.77,
+    "total_trades": 11,
+    "win_rate": 72.73,
+    "profit_factor": 7.32,
+    "sharpe_ratio": 0.84,
+    "max_drawdown_pct": -3.37,
+    "avg_trade_pnl_pct": 1.25,
+    "avg_win_pct": 1.97,
+    "avg_loss_pct": -0.67,
+    "max_consecutive_losses": 3,
+    "exposure_pct": 27.48
+  },
+  "num_trades": 11
+}

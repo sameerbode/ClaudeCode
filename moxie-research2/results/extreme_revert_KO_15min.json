@@ -1,0 +1,20 @@
+{
+  "ticker": "KO",
+  "strategy": "extreme_revert",
+  "timeframe": "15min",
+  "timestamp": "2026-03-28T13:26:26.574410",
+  "metrics": {
+    "total_return_pct": -7.78,
+    "total_trades": 16,
+    "win_rate": 31.25,
+    "profit_factor": 0.36,
+    "sharpe_ratio": -0.79,
+    "max_drawdown_pct": -7.78,
+    "avg_trade_pnl_pct": -0.33,
+    "avg_win_pct": 0.59,
+    "avg_loss_pct": -0.75,
+    "max_consecutive_losses": 6,
+    "exposure_pct": 25.71
+  },
+  "num_trades": 16
+}

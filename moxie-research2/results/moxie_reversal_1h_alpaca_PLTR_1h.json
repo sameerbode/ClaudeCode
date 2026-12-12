@@ -1,0 +1,20 @@
+{
+  "ticker": "PLTR",
+  "strategy": "moxie_reversal_1h_alpaca",
+  "timeframe": "1h",
+  "timestamp": "2026-03-22T16:30:27.925197",
+  "metrics": {
+    "total_return_pct": -4.91,
+    "total_trades": 4,
+    "win_rate": 25.0,
+    "profit_factor": 0.05,
+    "sharpe_ratio": -0.77,
+    "max_drawdown_pct": -6.04,
+    "avg_trade_pnl_pct": -1.11,
+    "avg_win_pct": 0.26,
+    "avg_loss_pct": -1.57,
+    "max_consecutive_losses": 2,
+    "exposure_pct": 18.69
+  },
+  "num_trades": 4
+}

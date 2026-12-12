@@ -1,0 +1,20 @@
+{
+  "ticker": "RKLB",
+  "strategy": "zero_cross",
+  "timeframe": "15min",
+  "timestamp": "2026-03-28T13:25:53.362894",
+  "metrics": {
+    "total_return_pct": -27.99,
+    "total_trades": 32,
+    "win_rate": 37.5,
+    "profit_factor": 0.55,
+    "sharpe_ratio": -0.3,
+    "max_drawdown_pct": -39.48,
+    "avg_trade_pnl_pct": -1.07,
+    "avg_win_pct": 3.43,
+    "avg_loss_pct": -3.77,
+    "max_consecutive_losses": 5,
+    "exposure_pct": 86.39
+  },
+  "num_trades": 32
+}

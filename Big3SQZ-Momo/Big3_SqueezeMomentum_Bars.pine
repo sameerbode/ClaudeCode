@@ -1,0 +1,65 @@
+//@version=5
+// Big3 Squeeze Momentum - Color-Coded Price Bars
+// Recolors the chart's candles based on the Big3 24/52/9 EMA MACD histogram
+// (Value = EMA(close,24) - EMA(close,52); Avg = EMA(Value,9); Diff = Value - Avg)
+//
+// 4 color states:
+//   - Diff > 0 and rising  (strong bullish)
+//   - Diff > 0 and falling (weak  bullish)
+//   - Diff < 0 and falling (strong bearish)
+//   - Diff < 0 and rising  (weak  bearish)
+indicator("Big3 Squeeze Momentum Bars", shorttitle="B3 SQZ Mom Bars", overlay=true)
+
+// === Inputs ===
+fastLength = input.int(24, "Fast EMA Length", minval=1, group="Big3 Momentum")
+slowLength = input.int(52, "Slow EMA Length", minval=1, group="Big3 Momentum")
+macdLength = input.int(9,  "Signal Length",   minval=1, group="Big3 Momentum")
+src        = input.source(close, "Source", group="Big3 Momentum")
+
+colPosUp = input.color(color.new(#00E676, 0), "Positive & Rising",  group="Bar Colors")
+colPosDn = input.color(color.new(#1B5E20, 0), "Positive & Falling", group="Bar Colors")
+colNegDn = input.color(color.new(#FF1744, 0), "Negative & Falling", group="Bar Colors")
+colNegUp = input.color(color.new(#7F0000, 0), "Negative & Rising",  group="Bar Colors")
+
+// === Cross labels ===
+showLabels  = input.bool(true,  "Show zero-cross labels",     group="Zero-Cross Labels")
+bullText    = input.string("BULL",  "Bullish cross text",     group="Zero-Cross Labels")
+bearText    = input.string("BEAR",  "Bearish cross text",     group="Zero-Cross Labels")
+labelSize   = input.string("small", "Label size", options=["tiny","small","normal","large"], group="Zero-Cross Labels")
+bullLblBg   = input.color(color.new(#00E676, 0), "Bullish label background", group="Zero-Cross Labels")
+bearLblBg   = input.color(color.new(#FF1744, 0), "Bearish label background", group="Zero-Cross Labels")
+lblTextCol  = input.color(color.white, "Label text color",    group="Zero-Cross Labels")
+
+// === Big3 MACD-style Diff (histogram) ===
+val  = ta.ema(src, fastLength) - ta.ema(src, slowLength)
+avg  = ta.ema(val, macdLength)
+diff = val - avg
+
+rising = diff > diff[1]
+
+// === Color logic ===
+barCol = diff >= 0 ? (rising ? colPosUp : colPosDn) : (rising ? colNegUp : colNegDn)
+
+barcolor(barCol)
+
+// === Zero-cross detection ===
+crossUp = ta.crossover(diff, 0)   // negative -> positive
+crossDn = ta.crossunder(diff, 0)  // positive -> negative
+
+sizeMap = labelSize == "tiny"  ? size.tiny  :
+          labelSize == "small" ? size.small :
+          labelSize == "large" ? size.large : size.normal
+
+if showLabels and crossUp
+    label.new(bar_index, low, bullText, yloc=yloc.belowbar, color=bullLblBg, textcolor=lblTextCol, style=label.style_label_up,   size=sizeMap)
+
+if showLabels and crossDn
+    label.new(bar_index, high, bearText, yloc=yloc.abovebar, color=bearLblBg, textcolor=lblTextCol, style=label.style_label_down, size=sizeMap)
+
+// Hidden plot so values/alerts are available without taking screen space
+plot(diff, title="Diff", display=display.none)
+
+// === Alerts ===
+alertcondition(crossUp, title="Big3 Diff: Negative -> Positive", message="Big3 Diff crossed ABOVE zero (bullish) on {{ticker}} {{interval}}")
+alertcondition(crossDn, title="Big3 Diff: Positive -> Negative", message="Big3 Diff crossed BELOW zero (bearish) on {{ticker}} {{interval}}")
+alertcondition(crossUp or crossDn, title="Big3 Diff: Zero cross (either)", message="Big3 Diff crossed zero on {{ticker}} {{interval}}")

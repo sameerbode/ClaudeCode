@@ -1,0 +1,129 @@
+//@version=5
+// ST_TrueMomentum_Bars — paints chart candles using the TrueMomentum trend signal.
+// Same TF mapping / EMA / TrueMomentum / trendDirection / Momo logic as
+// ST_TrueMomentum.pine, rendered as bar colors on the main chart instead of an
+// oscillator pane.
+indicator("ST_TrueMomentum Bars", shorttitle="TMBars", overlay=true)
+
+// ─── User Options ───────────────────────────────────────────────────────
+useStrong   = input.bool(true,  "Brighten on Double (BullDouble / BearDouble)")
+useATR      = input.bool(false, "Dim when ATR Trail disagrees with trend")
+colorWicks  = input.bool(true,  "Also color wicks (plotcandle)")
+bullCol     = input.color(color.rgb(0, 191, 0), "Bull Color")
+bearCol     = input.color(color.red,            "Bear Color")
+neutralCol  = input.color(color.gray,           "Neutral Color")
+
+// ─── Data Inputs ────────────────────────────────────────────────────────
+bn    = bar_index + 1
+tfSec = timeframe.in_seconds()
+
+L1 = tfSec >= 7776000 ? 20 :
+     tfSec >= 2592000 ? 20 :
+     tfSec >= 604800  ? 15 :
+     tfSec >= 259200  ? 30 :
+     tfSec >= 172800  ? 30 :
+     tfSec >= 86400   ? 21 :
+     tfSec >= 14400   ? 30 :
+     tfSec >= 7200    ? 30 :
+     tfSec >= 3600    ? 30 :
+     tfSec >= 1800    ? 33 :
+     tfSec >= 900     ? 30 :
+     tfSec >= 600     ? 30 :
+     tfSec >= 300     ? 50 :
+     tfSec >= 180     ? 50 :
+     tfSec >= 120     ? 50 :
+     tfSec >= 60      ? 50 : 50
+
+L2 = tfSec >= 7776000 ? 30  :
+     tfSec >= 2592000 ? 23  :
+     tfSec >= 604800  ? 18  :
+     tfSec >= 259200  ? 100 :
+     tfSec >= 172800  ? 80  :
+     tfSec >= 86400   ? 21  :
+     tfSec >= 14400   ? 35  :
+     tfSec >= 7200    ? 30  :
+     tfSec >= 3600    ? 21  :
+     tfSec >= 1800    ? 40  :
+     tfSec >= 900     ? 30  :
+     tfSec >= 600     ? 30  :
+     tfSec >= 300     ? 50  :
+     tfSec >= 180     ? 25  :
+     tfSec >= 120     ? 30  :
+     tfSec >= 60      ? 30  : 30
+
+higherClose = close
+
+A1 = ta.ema(higherClose - higherClose[1], L1)
+A2 = ta.ema(math.abs(higherClose - higherClose[1]), L1)
+A3 = A2 > 0 ? A1 / A2 : 0.0
+
+TrueMomentum = 50 * (A3 + 1)
+EMA = ta.ema(TrueMomentum, L2)
+
+crossUp       = ta.crossover(TrueMomentum, EMA)
+crossDown     = ta.crossunder(TrueMomentum, EMA)
+strongBull    = crossUp   and (TrueMomentum - EMA) >= 9
+strongBear    = crossDown and (EMA - TrueMomentum) >= 9
+confirmedBull = crossUp[1]   and TrueMomentum > EMA
+confirmedBear = crossDown[1] and TrueMomentum < EMA
+finalBullSignal = strongBull or confirmedBull
+finalBearSignal = strongBear or confirmedBear
+
+startBar = math.max(L1, L2) + 25
+
+var int trendDirection = 0
+trendDirection := bn < startBar          ? 0 :
+                  finalBullSignal        ? 1 :
+                  finalBearSignal        ? -1 :
+                  trendDirection != 0    ? trendDirection :
+                  TrueMomentum > EMA     ? 1 : -1
+
+// ─── Momo Spreads (used for "Double" brightening) ───────────────────────
+OscHigh = TrueMomentum >= 69
+EmaHigh = EMA          >= 69
+OscLow  = TrueMomentum <= 31
+EmaLow  = EMA          <= 31
+BullDouble  = OscHigh and EmaHigh and (TrueMomentum > EMA)
+BearDouble  = OscLow  and EmaLow  and (TrueMomentum < EMA)
+
+// ─── ATR Trailing Stop (Modified, EXPONENTIAL) ──────────────────────────
+atrLen    = 10
+atrFactor = 3.1
+nLoss = ta.ema(ta.tr(true), atrLen) * atrFactor
+
+var float atrTrail = na
+prevTrail = nz(atrTrail[1], close)
+srcPrev   = nz(close[1], close)
+atrTrail := close > prevTrail and srcPrev > prevTrail ? math.max(prevTrail, close - nLoss) :
+             close < prevTrail and srcPrev < prevTrail ? math.min(prevTrail, close + nLoss) :
+             close > prevTrail ? close - nLoss : close + nLoss
+
+atrUp   = close > atrTrail
+atrDown = close < atrTrail
+atrAgrees = (trendDirection ==  1 and atrUp) or
+            (trendDirection == -1 and atrDown)
+
+// ─── Bar Color Resolution ───────────────────────────────────────────────
+// Base color from trend direction. Brighten on BullDouble/BearDouble (Momo **).
+// Dim when ATR Trail disagrees with trend (optional).
+
+baseCol = trendDirection == 1 ? bullCol : trendDirection == -1 ? bearCol : neutralCol
+
+isDouble    = (trendDirection ==  1 and BullDouble) or
+              (trendDirection == -1 and BearDouble)
+brightTrans = useStrong and isDouble ? 0  : 25
+dimTrans    = useATR and not atrAgrees ? 60 : 0
+finalTrans  = math.min(90, brightTrans + dimTrans)
+
+barCol = color.new(baseCol, finalTrans)
+
+barcolor(barCol, title="TM Bar Color")
+
+plotcandle(colorWicks ? open  : na,
+           colorWicks ? high  : na,
+           colorWicks ? low   : na,
+           colorWicks ? close : na,
+           title="TM Candles",
+           color=barCol,
+           wickcolor=barCol,
+           bordercolor=barCol)

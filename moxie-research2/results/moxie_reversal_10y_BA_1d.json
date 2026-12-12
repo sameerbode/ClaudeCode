@@ -1,0 +1,20 @@
+{
+  "ticker": "BA",
+  "strategy": "moxie_reversal_10y",
+  "timeframe": "1d",
+  "timestamp": "2026-03-22T15:59:33.376738",
+  "metrics": {
+    "total_return_pct": 2.86,
+    "total_trades": 10,
+    "win_rate": 20.0,
+    "profit_factor": 1.19,
+    "sharpe_ratio": 0.07,
+    "max_drawdown_pct": -17.14,
+    "avg_trade_pnl_pct": 0.8,
+    "avg_win_pct": 17.13,
+    "avg_loss_pct": -3.28,
+    "max_consecutive_losses": 5,
+    "exposure_pct": 2.19
+  },
+  "num_trades": 10
+}

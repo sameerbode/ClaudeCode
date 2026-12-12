@@ -1,0 +1,20 @@
+{
+  "ticker": "BA",
+  "strategy": "extreme_revert",
+  "timeframe": "15min",
+  "timestamp": "2026-03-28T13:26:28.200767",
+  "metrics": {
+    "total_return_pct": -3.59,
+    "total_trades": 21,
+    "win_rate": 52.38,
+    "profit_factor": 1.02,
+    "sharpe_ratio": -0.15,
+    "max_drawdown_pct": -9.74,
+    "avg_trade_pnl_pct": 0.04,
+    "avg_win_pct": 1.64,
+    "avg_loss_pct": -1.72,
+    "max_consecutive_losses": 3,
+    "exposure_pct": 29.72
+  },
+  "num_trades": 21
+}

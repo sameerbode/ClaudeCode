@@ -1,0 +1,20 @@
+{
+  "ticker": "GS",
+  "strategy": "s1_v1.2_dual_tf",
+  "timeframe": "1d",
+  "timestamp": "2026-03-21T10:28:33.017898",
+  "metrics": {
+    "total_return_pct": 11.2,
+    "total_trades": 16,
+    "win_rate": 56.25,
+    "profit_factor": 1.86,
+    "sharpe_ratio": 0.5,
+    "max_drawdown_pct": -14.11,
+    "avg_trade_pnl_pct": 0.98,
+    "avg_win_pct": 3.61,
+    "avg_loss_pct": -2.41,
+    "max_consecutive_losses": 2,
+    "exposure_pct": 32.53
+  },
+  "num_trades": 16
+}

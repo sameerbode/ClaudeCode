@@ -1,0 +1,16 @@
+{
+  "setup": "setup_a_ema_cross",
+  "timeframe": "15min",
+  "fast_ema": 8,
+  "slow_ema": 21,
+  "session": "ETH (full 24h)",
+  "execution": "next-bar open (strict no-look-ahead)",
+  "warmup_bars_per_contract": 21,
+  "roll_handling": "force exit at last bar close of expiring contract",
+  "stop_loss": null,
+  "commissions_usd": 0,
+  "slippage_pts": 0,
+  "contract": "E-mini S&P 500 (ES)",
+  "usd_per_point": 50.0,
+  "data_source": "Databento GLBX.MDP3 ohlcv-1m (.v.0 volume-roll continuous)"
+}

@@ -1,0 +1,20 @@
+{
+  "ticker": "USO",
+  "strategy": "extreme_revert_extended",
+  "timeframe": "15min",
+  "timestamp": "2026-03-28T14:27:50.664923",
+  "metrics": {
+    "total_return_pct": 0.06,
+    "total_trades": 18,
+    "win_rate": 61.11,
+    "profit_factor": 1.14,
+    "sharpe_ratio": 0.04,
+    "max_drawdown_pct": -14.23,
+    "avg_trade_pnl_pct": 0.29,
+    "avg_win_pct": 2.78,
+    "avg_loss_pct": -3.62,
+    "max_consecutive_losses": 4,
+    "exposure_pct": 23.54
+  },
+  "num_trades": 18
+}

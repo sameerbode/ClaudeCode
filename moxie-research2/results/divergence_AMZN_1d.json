@@ -1,0 +1,20 @@
+{
+  "ticker": "AMZN",
+  "strategy": "divergence",
+  "timeframe": "1d",
+  "timestamp": "2026-03-21T09:27:28.891526",
+  "metrics": {
+    "total_return_pct": 17.59,
+    "total_trades": 3,
+    "win_rate": 100.0,
+    "profit_factor": 181688227.24,
+    "sharpe_ratio": 1.29,
+    "max_drawdown_pct": -3.78,
+    "avg_trade_pnl_pct": 6.07,
+    "avg_win_pct": 6.07,
+    "avg_loss_pct": 0,
+    "max_consecutive_losses": 0,
+    "exposure_pct": 9.38
+  },
+  "num_trades": 3
+}

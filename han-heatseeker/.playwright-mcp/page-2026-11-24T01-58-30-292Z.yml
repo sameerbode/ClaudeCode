@@ -1,0 +1,160 @@
+- generic [ref=e5]:
+  - generic [ref=e6]:
+    - generic [ref=e7]:
+      - img "Bullflow Logo" [ref=e8] [cursor=pointer]
+      - button "Home" [ref=e10] [cursor=pointer]
+      - button "Real-Time Options Flow Dashboard" [ref=e15] [cursor=pointer]
+      - button "Terminal" [ref=e21] [cursor=pointer]
+      - button "Historical Flow" [ref=e26] [cursor=pointer]
+      - button "GEX Dashboard" [ref=e32] [cursor=pointer]
+      - button "Futures Dashboard" [ref=e36] [cursor=pointer]
+      - button "Dark Pool Dashboard" [ref=e41] [cursor=pointer]
+      - button "Academy" [ref=e45] [cursor=pointer]
+      - button "Blog & Education Resources" [ref=e50] [cursor=pointer]
+      - button "Official Bullflow Discord" [ref=e55] [cursor=pointer]:
+        - img "Discord Icon" [ref=e56]
+    - generic [ref=e57]:
+      - button "Flow questions" [ref=e59] [cursor=pointer]
+      - button "Account settings" [ref=e63] [cursor=pointer]
+  - generic [ref=e77]:
+    - heading "SPY GEX" [level=1] [ref=e399]
+    - generic [ref=e80]:
+      - generic [ref=e81]:
+        - img "Bullflow" [ref=e82]
+        - button "Customize GEX tools in Terminal" [ref=e84] [cursor=pointer]
+      - generic [ref=e90]:
+        - search "Search GEX by ticker or company name" [ref=e93] [cursor=pointer]:
+          - button "S to search" [ref=e400]:
+            - generic [ref=e401]: S
+            - generic [ref=e403]: to search
+          - button "Clear ticker search"
+          - generic:
+            - generic:
+              - generic:
+                - combobox "Search GEX by ticker or company name": SPY
+        - tablist "Select exposure metric" [ref=e101]:
+          - tab "Gamma" [selected] [ref=e102] [cursor=pointer]
+          - tab "Vanna" [ref=e105] [cursor=pointer]
+        - generic [ref=e108]:
+          - button "Heatmap H" [ref=e109] [cursor=pointer]:
+            - generic [ref=e110]: Heatmap
+            - generic [ref=e111]: H
+          - button "Multi-map M" [ref=e113] [cursor=pointer]:
+            - generic [ref=e114]: Multi-map
+            - generic [ref=e115]: M
+          - button "Chart C" [ref=e117] [cursor=pointer]:
+            - generic [ref=e118]: Chart
+            - generic [ref=e119]: C
+          - button "Levels L" [ref=e121] [cursor=pointer]:
+            - generic [ref=e122]: Levels
+            - generic [ref=e123]: L
+    - generic [ref=e131]:
+      - generic [ref=e132]:
+        - generic [ref=e134]:
+          - generic [ref=e135]:
+            - img "SPY logo" [ref=e404]
+            - generic [ref=e138]:
+              - text: SPY
+              - generic [ref=e139]: GEX Heatmap
+            - img "Net GEX heatmap info" [ref=e140] [cursor=pointer]
+          - generic [ref=e143]:
+            - generic [ref=e144]: $0.00
+            - generic [ref=e145]: —
+        - generic [ref=e152]:
+          - generic [ref=e153]:
+            - generic [ref=e405]: 5s updates
+            - combobox "Show net change" [ref=e158] [cursor=pointer]:
+              - generic [ref=e159]: Show Net Change
+            - combobox "Color Scheme" [ref=e165] [cursor=pointer]
+            - generic [ref=e170]:
+              - button "Load SPY GEX replay" [ref=e407] [cursor=pointer]:
+                - generic [ref=e412]: Replay
+              - button "Open Multi-map" [ref=e177] [cursor=pointer]:
+                - generic [ref=e181]: Multi-map
+              - button "Analyze GEX" [ref=e182] [cursor=pointer]:
+                - generic [ref=e187]: Analyze
+          - generic [ref=e189]:
+            - generic [ref=e190]:
+              - generic [ref=e191]: Gamma Flip
+              - generic [ref=e192]: N/A
+            - generic [ref=e193]:
+              - generic [ref=e194]: Gamma Slope
+              - generic [ref=e195]: N/A
+            - generic [ref=e196]:
+              - generic [ref=e197]: Total Net GEX
+              - generic [ref=e198]: N/A
+            - generic [ref=e199]:
+              - generic [ref=e200]: Max +GEX
+              - generic [ref=e201]: N/A
+            - generic [ref=e202]:
+              - generic [ref=e203]: Max −GEX
+              - generic [ref=e204]: N/A
+      - generic [ref=e207]:
+        - generic [ref=e210]:
+          - generic [ref=e211]: Nov 23
+          - generic [ref=e212]: Nov 25
+          - generic [ref=e213]: Nov 27
+          - generic [ref=e214]: Nov 30
+          - generic [ref=e215]: Dec 02
+          - generic [ref=e216]: Dec 04
+          - generic [ref=e217]: Dec 11
+          - generic [ref=e218]: Dec 18
+          - generic [ref=e219]: Dec 24
+          - generic [ref=e220]: Dec 31
+          - generic [ref=e382]: Jan 15
+          - generic [ref=e383]: Feb 19
+          - generic [ref=e384]: Mar 19
+        - generic [ref=e222]:
+          - generic [ref=e223]:
+            - generic [ref=e323]: "445"
+            - generic [ref=e325]: "440"
+            - generic [ref=e225]: "435"
+            - generic [ref=e227]: "430"
+            - generic [ref=e229]: "425"
+            - generic [ref=e231]: "420"
+            - generic [ref=e233]: "415"
+            - generic [ref=e235]: "410"
+            - generic [ref=e237]: "405"
+            - generic [ref=e239]: "400"
+            - generic [ref=e241]: "395"
+            - generic [ref=e243]: "390"
+            - generic [ref=e245]: "385"
+            - generic [ref=e247]: "382.5"
+            - generic [ref=e249]: "380"
+            - generic [ref=e251]: "377.5"
+            - generic [ref=e253]: "375"
+            - generic [ref=e255]: "372.5"
+            - generic [ref=e257]: "370"
+            - generic [ref=e259]: "367.5"
+            - generic [ref=e261]: "365"
+            - generic [ref=e263]: "362.5"
+            - generic [ref=e265]: "360"
+            - generic [ref=e267]: "357.5"
+            - generic [ref=e269]: "355"
+            - generic [ref=e271]: "352.5"
+            - generic [ref=e273]: "350"
+            - generic [ref=e275]: "347.5"
+            - generic [ref=e277]: "345"
+            - generic [ref=e279]: "342.5"
+            - generic [ref=e281]: "340"
+            - generic [ref=e283]: "337.5"
+            - generic [ref=e285]: "335"
+            - generic [ref=e287]: "332.5"
+            - generic [ref=e289]: "330"
+            - generic [ref=e291]: "327.5"
+            - generic [ref=e293]: "325"
+            - generic [ref=e295]: "322.5"
+            - generic [ref=e297]: "320"
+            - generic [ref=e299]: "317.5"
+            - generic [ref=e385]: "315"
+            - generic [ref=e387]: "312.5"
+            - generic [ref=e389]: "310"
+            - generic [ref=e391]: "307.5"
+            - generic [ref=e393]: "305"
+            - generic [ref=e395]: "302.5"
+            - generic [ref=e397]: "300"
+            - generic [ref=e417]: "295"
+            - generic [ref=e419]: "290"
+            - generic [ref=e421]: "285"
+            - generic [ref=e423]: "280"
+          - img "Net exposure heatmap" [ref=e317] [cursor=pointer]

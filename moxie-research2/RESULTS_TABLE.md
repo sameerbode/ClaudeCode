@@ -351,3 +351,46 @@ Regime defs: A = SPY 63-day return +-5%; B = SPY vs 50-SMA + 20-day slope +-1%; 
 | DOWN | 941 / 41% / +0.49 | 961 / 41% / +0.57 | 1236 / 30% / -0.11 |
 
 Share of SPY days: UP ~40-46%, SIDEWAYS ~42-49%, DOWN 12%. By TF (A): D +0.47/+0.56/+0.51 (up/side/down); 2D +0.85/+0.65/+0.60; 3D +0.86/+0.92/+0.17; W +1.14/+1.12/+0.67. Regime known at entry predicts the later regime poorly (A=UP at entry: 56% stay UP, 4% flip DOWN; A=DOWN: 40% stay DOWN). Takeaway: the setup works about equally in up and sideways markets and slightly weaker (-0.2R) when SPY is already trending down; outcomes depend mainly on where SPY goes NEXT (hindsight DOWN = -0.11R, 30% win), which cannot be known at entry. Code: pullback-squeeze-scan/regime_test.py.
+
+### ZLEMA Trend Signals (AlgoAlpha clone, L=70, mult 1.2) — ES/GC 1m->2/3/5/10/15m, 2016-2026, 1 tick/side cost
+Entry/exit: (flip) stop-and-reverse on ZLEMA trend flip (close crosses outer band), fill next open. (pullback) enter on close crossing basis in trend direction; exit on cross back or trend flip. Roll gaps removed. Code: zlema-trend/zl_test.py, results zlema-trend/zl_results.csv.
+
+| Sym | TF | Mode | Trades | Win% | Avg pts (gross) | PF (net) | Net $ |
+|---|---|---|---|---|---|---|---|
+| ES | 2 | flip | 38530 | 34.5 | +0.01 | 0.86 | -946k |
+| ES | 5 | flip | 14375 | 36.8 | -0.06 | 0.90 | -406k |
+| ES | 15 | flip | 5559 | 37.5 | -0.03 | 0.95 | -148k |
+| ES | 15 | pullback | 9471 | 22.6 | +0.13 | 0.90 | -177k |
+| GC | 5 | flip | 15119 | 38.4 | +0.01 | 0.94 | -295k |
+| GC | 15 | flip | 5619 | 39.2 | +0.07 | 0.97 | -76k |
+| GC | 15 | pullback | 9770 | 23.8 | +0.12 | 0.96 | -74k |
+
+All 20 combos (2/3/5/10/15 x flip/pullback x ES/GC) have PF<1 net. Gross edge ~0; loses mainly to costs. Longer TF is less bad, none profitable. Takeaway: as a standalone intraday trigger on index/gold futures it has no edge; only worth testing as a regime filter.
+
+### AI-SuperTrend KNN (SatohK clone; ST 10/2.0, K=10, window 1000, thr 0.9) — ES/GC 1m->2/3/5/10/15m, 2016-2026, 1 tick/side cost
+Entry/exit: stop-and-reverse on `last_stdir` (KNN-confirmed supertrend flip), fill next open; baseline = plain supertrend(10,2) SAR. Roll gaps removed. Python port, KNN labels = past supertrend direction (no lookahead). Code: knn-supertrend/knn_test.py, results knn-supertrend/knn_results.csv.
+
+| Sym | TF | Base PF | KNN PF | KNN trades | KNN win% | KNN avg pts gross | KNN net $ |
+|---|---|---|---|---|---|---|---|
+| ES | 2 | 0.76 | 0.88 | 34870 | 30.3 | +0.10 | -706k |
+| ES | 5 | 0.86 | 0.97 | 12832 | 32.1 | +0.33 | -106k |
+| ES | 15 | 0.98 | 0.97 | 4048 | 32.2 | +0.16 | -68k |
+| GC | 5 | 0.89 | 0.93 | 13628 | 32.8 | 0.00 | -267k |
+| GC | 10 | 0.94 | 1.05 | 6429 | 34.2 | +0.42 | +141k |
+| GC | 15 | 0.99 | 1.07 | 4329 | 33.8 | +0.54 | +147k |
+
+KNN cuts trades ~58% and improves PF vs plain supertrend in 8/10 combos, but only GC 10m/15m are net positive (PF 1.05-1.07, ~$140k over 10y on 1 contract). Not yet checked for year-by-year stability / parameter sensitivity.
+
+### EMA x VWAP v5 @SamB (5/12 EMA cloud + VWAP bias, anchored 5PM CT) — ES/GC 1m->2/3/5/10/15m, 2016-2026, 1 tick/side cost
+Entry: long on greenCandle rising edge (bias==1 [close>VWAP] AND EMA5>EMA12, in session 17:00-16:00 CT); short mirror. Exit: signal state ends (flat, no reverse), fill next open. Variants: bias=close vs VWAP or 9EMA vs VWAP; with/without flat before 16:00 CT. Roll gaps removed. Code: ema-vwap/vwap_test.py, results ema-vwap/vwap_results.csv.
+
+| Sym | TF | Bias | Trades | Win% | Avg pts gross | PF net | Net $ |
+|---|---|---|---|---|---|---|---|
+| ES | 2 | price | 115668 | 18.8 | -0.01 | 0.67 | -2.97M |
+| ES | 15 | price | 23410 | 22.1 | +0.11 | 0.88 | -457k |
+| ES | 15 | 9EMA | 15235 | 27.8 | +0.06 | 0.90 | -338k |
+| GC | 2 | price | 111924 | 21.7 | 0.00 | 0.76 | -2.20M |
+| GC | 10 | 9EMA | 21155 | 29.4 | +0.14 | 0.96 | -137k |
+| GC | 15 | 9EMA | 15213 | 30.6 | +0.18 | 0.99 | -37k |
+
+All 40 variant/TF/symbol combos PF<1 net (best GC 15m 9EMA PF 0.99). Trade counts huge (every cloud/VWAP flicker = trade); gross edge ~0. EOD flat makes no difference. Worse than KNN-SuperTrend in every cell (KNN GC 10m/15m PF 1.05/1.07).

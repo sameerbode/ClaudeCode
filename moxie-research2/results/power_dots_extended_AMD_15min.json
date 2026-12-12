@@ -1,0 +1,20 @@
+{
+  "ticker": "AMD",
+  "strategy": "power_dots_extended",
+  "timeframe": "15min",
+  "timestamp": "2026-03-28T14:26:49.014486",
+  "metrics": {
+    "total_return_pct": -21.55,
+    "total_trades": 14,
+    "win_rate": 21.43,
+    "profit_factor": 0.25,
+    "sharpe_ratio": -0.74,
+    "max_drawdown_pct": -23.23,
+    "avg_trade_pnl_pct": -1.57,
+    "avg_win_pct": 2.37,
+    "avg_loss_pct": -2.64,
+    "max_consecutive_losses": 6,
+    "exposure_pct": 18.93
+  },
+  "num_trades": 14
+}

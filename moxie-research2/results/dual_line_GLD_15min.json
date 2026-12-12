@@ -1,0 +1,20 @@
+{
+  "ticker": "GLD",
+  "strategy": "dual_line",
+  "timeframe": "15min",
+  "timestamp": "2026-03-28T13:25:22.854517",
+  "metrics": {
+    "total_return_pct": -16.85,
+    "total_trades": 34,
+    "win_rate": 29.41,
+    "profit_factor": 0.7,
+    "sharpe_ratio": -0.41,
+    "max_drawdown_pct": -22.71,
+    "avg_trade_pnl_pct": -0.33,
+    "avg_win_pct": 2.85,
+    "avg_loss_pct": -1.65,
+    "max_consecutive_losses": 5,
+    "exposure_pct": 62.66
+  },
+  "num_trades": 34
+}

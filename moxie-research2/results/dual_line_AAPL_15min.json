@@ -1,0 +1,20 @@
+{
+  "ticker": "AAPL",
+  "strategy": "dual_line",
+  "timeframe": "15min",
+  "timestamp": "2026-03-28T13:24:36.048523",
+  "metrics": {
+    "total_return_pct": -0.8,
+    "total_trades": 35,
+    "win_rate": 42.86,
+    "profit_factor": 1.22,
+    "sharpe_ratio": -0.01,
+    "max_drawdown_pct": -8.55,
+    "avg_trade_pnl_pct": 0.15,
+    "avg_win_pct": 1.77,
+    "avg_loss_pct": -1.07,
+    "max_consecutive_losses": 3,
+    "exposure_pct": 65.35
+  },
+  "num_trades": 35
+}

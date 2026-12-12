@@ -1,0 +1,12 @@
+GC  (Micro Gold (MGC))
+  Period            2016-04-11 05:30:00+00:00 -> 2026-04-10 21:00:00+00:00
+  Trades            11,271  (L 5,635  S 5,636)
+  Win rate          27.55%  (3105W / 8099L)
+  Avg win / loss    +10.559 / -3.755 pts
+  Expectancy        +0.2103 pts  ($+2.10 per trade)
+  Profit factor     1.078
+  Total PnL         +2,369.90 pts  ($+23,699.00)
+  Max drawdown      -857.80 pts  ($-8,578.00)
+  Best / worst      +534.60 / -129.30 pts
+  Bars held (median / mean)  14 / 21.04
+  Roll-forced exits          50

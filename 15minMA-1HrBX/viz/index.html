@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>15m EMA Cross — HTF BX Regime Visualizer</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chartjs-adapter-date-fns@3.0.0/dist/chartjs-adapter-date-fns.bundle.min.js"></script>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body {
+    background: #0a0a0f;
+    color: #e0e0e0;
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    height: 100vh;
+    overflow: hidden;
+  }
+  .app {
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    padding: 14px 20px;
+    gap: 8px;
+  }
+  .header {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    flex-shrink: 0;
+  }
+  .header-left { display: flex; align-items: baseline; gap: 14px; }
+  h1 { font-size: 1.1rem; font-weight: 600; color: #f0f0f0; }
+  .subtitle { font-size: 0.75rem; color: #666; }
+
+  .stats-bar { display: flex; gap: 12px; flex-shrink: 0; flex-wrap: wrap; }
+  .stat { background: #151520; border: 1px solid #2a2a3a; border-radius: 6px; padding: 6px 14px; }
+  .stat-label { font-size: 0.65rem; color: #666; text-transform: uppercase; letter-spacing: 0.5px; }
+  .stat-value { font-size: 1rem; font-weight: 700; }
+  .stat-value.green { color: #00e676; }
+  .stat-value.red { color: #ff5252; }
+
+  .chart-area {
+    flex: 1;
+    min-height: 0;
+    background: #12121a;
+    border: 1px solid #2a2a3a;
+    border-radius: 8px;
+    padding: 10px 14px;
+    position: relative;
+  }
+  .chart-area canvas { width: 100% !important; height: 100% !important; }
+
+  .selection-banner {
+    display: none;
+    flex-shrink: 0;
+    background: #1a1a30;
+    border: 1px solid #3a3a6a;
+    border-radius: 6px;
+    padding: 6px 14px;
+    font-size: 0.8rem;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .selection-banner.active { display: flex; }
+  .selection-banner .info { color: #aac; }
+  .selection-banner .stats-inline { color: #8f8; font-weight: 600; }
+  .selection-banner .reset-btn {
+    background: #333; border: 1px solid #555; color: #ddd;
+    padding: 3px 12px; border-radius: 4px; cursor: pointer; font-size: 0.75rem;
+  }
+  .selection-banner .reset-btn:hover { background: #444; }
+
+  .regime-row {
+    display: flex; align-items: center; gap: 10px; flex-shrink: 0; height: 28px;
+  }
+  .regime-tf-label {
+    font-size: 0.7rem; font-weight: 600; color: #777;
+    width: 56px; text-align: right; flex-shrink: 0;
+  }
+  .regime-bar {
+    flex: 1; height: 22px; display: flex; border-radius: 3px;
+    overflow: hidden; position: relative;
+  }
+  .regime-segment {
+    height: 100%; position: relative; display: flex;
+    align-items: center; justify-content: center;
+    cursor: pointer; transition: filter 0.15s, opacity 0.15s;
+    border-right: 1px solid rgba(0,0,0,0.15);
+  }
+  .regime-segment:last-child { border-right: none; }
+  .regime-segment:hover { filter: brightness(1.3); }
+  .regime-segment.selected { outline: 2px solid #fff; outline-offset: -2px; z-index: 2; }
+  .regime-segment .arrow {
+    font-size: 11px; font-weight: bold;
+    color: rgba(255,255,255,0.7); text-shadow: 0 1px 2px rgba(0,0,0,0.5);
+  }
+  .regime-segment .seg-label {
+    font-size: 9px; color: rgba(255,255,255,0.8);
+    text-shadow: 0 1px 2px rgba(0,0,0,0.7);
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    padding: 0 3px;
+  }
+
+  .state-P_UP   { background: linear-gradient(180deg, #00e676, #00c853); }
+  .state-P_DOWN { background: linear-gradient(180deg, #69f0ae, #00e676); opacity: 0.65; }
+  .state-N_UP   { background: linear-gradient(180deg, #ff8a80, #ff5252); opacity: 0.65; }
+  .state-N_DOWN { background: linear-gradient(180deg, #ff5252, #d50000); }
+  .state-NONE   { background: #333; }
+
+  .legend-row {
+    display: flex; gap: 14px; flex-shrink: 0; justify-content: center; padding: 2px 0;
+  }
+  .legend-item { display: flex; align-items: center; gap: 5px; font-size: 0.68rem; color: #777; }
+  .legend-swatch { width: 16px; height: 10px; border-radius: 2px; }
+
+  .dir-select {
+    background: #151520; border: 1px solid #3a3a5a; color: #ddd;
+    padding: 4px 10px; border-radius: 5px; font-size: 0.78rem; cursor: pointer; outline: none;
+  }
+  .dir-select:hover { border-color: #5a5a8a; }
+  .dir-select option { background: #151520; color: #ddd; }
+
+  .tooltip-box {
+    position: fixed; background: #1a1a2e; border: 1px solid #3a3a5a;
+    border-radius: 6px; padding: 8px 12px; font-size: 0.75rem; color: #ddd;
+    pointer-events: none; z-index: 1000; display: none;
+    white-space: pre-line; box-shadow: 0 4px 12px rgba(0,0,0,0.5);
+  }
+</style>
+</head>
+<body>
+
+<div class="app">
+  <div class="header">
+    <div class="header-left">
+      <select class="dir-select" id="sym-filter" style="font-size:1rem; font-weight:700; padding:4px 12px;">
+        <option value="NQ">NQ</option>
+        <option value="ES">ES</option>
+        <option value="GC">GC</option>
+        <option value="CL">CL</option>
+      </select>
+      <h1>15m EMA 8/21 Cross</h1>
+      <span class="subtitle" id="subtitle">Confirmed HTF BX | 2016–2026</span>
+    </div>
+    <div style="display:flex; align-items:center; gap:12px;">
+      <select class="dir-select" id="dir-filter">
+        <option value="ALL">All Trades</option>
+        <option value="LONG">Longs Only</option>
+        <option value="SHORT">Shorts Only</option>
+      </select>
+      <div class="stats-bar" id="stats-bar"></div>
+    </div>
+  </div>
+
+  <div class="selection-banner" id="selection-banner">
+    <span class="info" id="sel-info"></span>
+    <span class="stats-inline" id="sel-stats"></span>
+    <button class="reset-btn" id="reset-btn">Reset Zoom</button>
+  </div>
+
+  <div class="chart-area">
+    <canvas id="equityChart"></canvas>
+  </div>
+
+  <div class="regime-row">
+    <div class="regime-tf-label">Monthly</div>
+    <div class="regime-bar" id="monthly-bar"></div>
+  </div>
+  <div class="regime-row">
+    <div class="regime-tf-label">Weekly</div>
+    <div class="regime-bar" id="weekly-bar"></div>
+  </div>
+  <div class="regime-row">
+    <div class="regime-tf-label">Daily</div>
+    <div class="regime-bar" id="daily-bar"></div>
+  </div>
+
+  <div class="legend-row">
+    <div class="legend-item"><div class="legend-swatch state-P_UP"></div> P+ Rising</div>
+    <div class="legend-item"><div class="legend-swatch state-P_DOWN"></div> P- Falling</div>
+    <div class="legend-item"><div class="legend-swatch state-N_UP"></div> N+ Rising</div>
+    <div class="legend-item"><div class="legend-swatch state-N_DOWN"></div> N- Falling</div>
+    <span style="color:#555; font-size:0.68rem; margin-left:10px;">Click any segment to zoom | Reset to go back</span>
+  </div>
+</div>
+
+<div class="tooltip-box" id="tooltip"></div>
+
+<script>
+let DATA = null;
+let equityChart = null;
+let allEquityPoints = [];
+let selectedRange = null;
+let dirFilter = 'ALL';
+let currentSymbol = 'NQ';
+const dataCache = {};
+
+async function loadSymbol(sym) {
+  currentSymbol = sym;
+  if (dataCache[sym]) {
+    DATA = dataCache[sym];
+  } else {
+    const resp = await fetch(`./viz_data_${sym}.json`);
+    DATA = await resp.json();
+    dataCache[sym] = DATA;
+  }
+  document.getElementById('subtitle').textContent =
+    `Confirmed HTF BX | ${DATA.contract} | $${DATA.usd_per_point}/pt | 2016–2026`;
+  selectedRange = null;
+  document.getElementById('selection-banner').classList.remove('active');
+  rebuildFull();
+}
+
+async function loadData() {
+  await loadSymbol('NQ');
+  render();
+}
+
+function getFilteredTrades(trades) {
+  if (dirFilter !== 'ALL') return trades.filter(e => e.dir === dirFilter);
+  return trades;
+}
+
+function buildEquityPoints(trades) {
+  let eq = DATA.initial_capital;
+  const points = [{ x: trades.length > 0 ? trades[0].ts : DATA.equity[0].ts, y: eq }];
+  for (const t of trades) {
+    eq += t.pnl;
+    points.push({ x: t.ts, y: Math.round(eq * 100) / 100 });
+  }
+  return points;
+}
+
+function render() {
+  rebuildFull();
+  renderRegimeBars(null);
+  document.getElementById('reset-btn').addEventListener('click', resetZoom);
+  document.getElementById('dir-filter').addEventListener('change', (e) => {
+    dirFilter = e.target.value;
+    if (selectedRange) {
+      applyZoom();
+    } else {
+      rebuildFull();
+    }
+  });
+  document.getElementById('sym-filter').addEventListener('change', (e) => {
+    loadSymbol(e.target.value);
+  });
+}
+
+function rebuildFull() {
+  const trades = getFilteredTrades(DATA.equity);
+  allEquityPoints = buildEquityPoints(trades);
+  renderStats(trades);
+  renderEquity(allEquityPoints);
+  renderRegimeBars(null); // full range
+}
+
+function renderStats(trades) {
+  const totalPnl = trades.reduce((s, e) => s + e.pnl, 0);
+  const finalEq = DATA.initial_capital + totalPnl;
+  const pctReturn = ((totalPnl / DATA.initial_capital) * 100).toFixed(1);
+  let peak = DATA.initial_capital, maxDD = 0, eq = DATA.initial_capital;
+  for (const pt of trades) {
+    eq += pt.pnl;
+    if (eq > peak) peak = eq;
+    const dd = eq - peak;
+    if (dd < maxDD) maxDD = dd;
+  }
+  const n = trades.length;
+  const wins = trades.filter(e => e.pnl > 0).length;
+  const wr = n > 0 ? ((wins / n) * 100).toFixed(1) : '0.0';
+
+  const stats = [
+    { label: 'Equity', value: `$${finalEq.toLocaleString()}`, cls: totalPnl >= 0 ? 'green' : 'red' },
+    { label: 'P&L', value: `$${totalPnl >= 0 ? '+' : ''}${totalPnl.toLocaleString()}`, cls: totalPnl >= 0 ? 'green' : 'red' },
+    { label: 'Return', value: `${pctReturn}%`, cls: totalPnl >= 0 ? 'green' : 'red' },
+    { label: 'DD', value: `$${maxDD.toLocaleString()}`, cls: 'red' },
+    { label: 'Trades', value: n.toLocaleString(), cls: '' },
+    { label: 'WR', value: `${wr}%`, cls: '' },
+  ];
+  document.getElementById('stats-bar').innerHTML = stats.map(s =>
+    `<div class="stat"><div class="stat-label">${s.label}</div><div class="stat-value ${s.cls}">${s.value}</div></div>`
+  ).join('');
+}
+
+function renderEquity(points, xMin, xMax) {
+  const ctx = document.getElementById('equityChart');
+  if (equityChart) equityChart.destroy();
+
+  const isZoomed = !!xMin;
+  const xOpts = {
+    type: 'time',
+    time: { unit: isZoomed ? 'month' : 'year' },
+    grid: { color: 'rgba(255,255,255,0.05)' },
+    ticks: { color: '#555', maxTicksLimit: 12 }
+  };
+  if (isZoomed) { xOpts.min = xMin; xOpts.max = xMax; }
+
+  equityChart = new Chart(ctx, {
+    type: 'line',
+    data: {
+      datasets: [{
+        data: points,
+        borderColor: '#00e676',
+        backgroundColor: 'rgba(0, 230, 118, 0.06)',
+        borderWidth: 1.5, pointRadius: 0, fill: true, tension: 0,
+      }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      animation: { duration: 300 },
+      plugins: {
+        legend: { display: false },
+        tooltip: { callbacks: { label: (c) => `$${c.parsed.y.toLocaleString()}` } }
+      },
+      scales: {
+        x: xOpts,
+        y: {
+          grid: { color: 'rgba(255,255,255,0.05)' },
+          ticks: { color: '#555', callback: v => '$' + v.toLocaleString() }
+        }
+      }
+    }
+  });
+}
+
+// ---- Regime bars ----
+
+function getHTFData(range) {
+  // If range is set, filter htf data to that date range
+  if (!range) return DATA.htf;
+  return DATA.htf.filter(d => d.date >= range.startDate && d.date <= range.endDate);
+}
+
+function renderRegimeBars(range) {
+  const htf = getHTFData(range);
+  if (!htf.length) return;
+  buildBar('monthly-bar', htf, 'monthly_state', 'monthly_bx', range);
+  buildBar('weekly-bar', htf, 'weekly_state', 'weekly_bx', range);
+  buildBar('daily-bar', htf, 'daily_state', 'daily_bx', range);
+}
+
+function buildBar(containerId, data, stateKey, bxKey, currentRange) {
+  const container = document.getElementById(containerId);
+  const tooltip = document.getElementById('tooltip');
+
+  // Group consecutive same-state days
+  const segments = [];
+  let current = { state: data[0][stateKey], start: 0, end: 0 };
+  for (let i = 1; i < data.length; i++) {
+    if (data[i][stateKey] === current.state) {
+      current.end = i;
+    } else {
+      segments.push({ ...current });
+      current = { state: data[i][stateKey], start: i, end: i };
+    }
+  }
+  segments.push(current);
+
+  const totalDays = data.length;
+  const isZoomed = !!currentRange;
+
+  container.innerHTML = segments.map((seg, idx) => {
+    const days = seg.end - seg.start + 1;
+    const widthPct = (days / totalDays * 100);
+    const arrow = seg.state.includes('UP') ? '&#9650;' : seg.state.includes('DOWN') ? '&#9660;' : '';
+    // Show date labels when zoomed and segment is wide enough
+    const startDate = data[seg.start].date;
+    const endDate = data[seg.end].date;
+    const showLabel = isZoomed && widthPct > 8;
+    const showArrow = widthPct > (isZoomed ? 3 : 1.5);
+    const label = showLabel ? `<span class="seg-label">${startDate.slice(5)} → ${endDate.slice(5)}</span>` : '';
+
+    return `<div class="regime-segment state-${seg.state}"
+                 style="width:${widthPct}%"
+                 data-seg-idx="${idx}"
+                 data-container="${containerId}"
+                 data-start-date="${startDate}"
+                 data-end-date="${endDate}"
+                 data-days="${days}">
+              ${showArrow && !showLabel ? `<span class="arrow">${arrow}</span>` : ''}
+              ${label}
+            </div>`;
+  }).join('');
+
+  // Events
+  container.querySelectorAll('.regime-segment').forEach(el => {
+    el.addEventListener('mouseenter', () => {
+      const startDate = el.dataset.startDate;
+      const endDate = el.dataset.endDate;
+      const days = el.dataset.days;
+      // Find state from data
+      const idx = data.findIndex(d => d.date === startDate);
+      const state = idx >= 0 ? data[idx][stateKey] : 'NONE';
+      const endIdx = data.findIndex(d => d.date === endDate);
+      const slice = idx >= 0 && endIdx >= 0 ? data.slice(idx, endIdx + 1) : [];
+      const avgBx = slice.length > 0 ? (slice.reduce((s, d) => s + d[bxKey], 0) / slice.length).toFixed(1) : '?';
+      const labels = { 'P_UP': 'Positive & Rising', 'P_DOWN': 'Positive & Falling', 'N_UP': 'Negative & Rising', 'N_DOWN': 'Negative & Falling', 'NONE': 'No Data' };
+      tooltip.innerHTML = `<strong>${labels[state] || state}</strong>\n${startDate} → ${endDate}\n${days} days | Avg BX: ${avgBx}\n<em style="color:#888">Click to zoom</em>`;
+      tooltip.style.display = 'block';
+    });
+    el.addEventListener('mousemove', (e) => {
+      tooltip.style.left = (e.clientX + 12) + 'px';
+      tooltip.style.top = (e.clientY - 40) + 'px';
+    });
+    el.addEventListener('mouseleave', () => { tooltip.style.display = 'none'; });
+
+    el.addEventListener('click', () => {
+      const startDate = el.dataset.startDate;
+      const endDate = el.dataset.endDate;
+      selectedRange = { startDate, endDate };
+      applyZoom();
+    });
+  });
+}
+
+function applyZoom() {
+  if (!selectedRange) return;
+  const { startDate, endDate } = selectedRange;
+
+  const xMin = new Date(startDate + 'T00:00:00Z');
+  const xMax = new Date(endDate + 'T23:59:59Z');
+
+  // Rebuild equity for full range (filtered by direction)
+  const allTrades = getFilteredTrades(DATA.equity);
+  allEquityPoints = buildEquityPoints(allTrades);
+  renderEquity(allEquityPoints, xMin.toISOString(), xMax.toISOString());
+
+  // Rebuild regime bars zoomed to this range
+  renderRegimeBars(selectedRange);
+
+  // Stats for trades in window
+  let tradesInRange = DATA.equity.filter(e => {
+    const d = new Date(e.ts);
+    return d >= xMin && d <= xMax;
+  });
+  tradesInRange = getFilteredTrades(tradesInRange);
+
+  renderStats(tradesInRange);
+
+  // Banner
+  const banner = document.getElementById('selection-banner');
+  const selInfo = document.getElementById('sel-info');
+  const selStats = document.getElementById('sel-stats');
+
+  if (tradesInRange.length > 0) {
+    const netPnl = tradesInRange.reduce((s, e) => s + e.pnl, 0);
+    const wins = tradesInRange.filter(e => e.pnl > 0).length;
+    const wr = ((wins / tradesInRange.length) * 100).toFixed(1);
+    const dirLabel = dirFilter === 'ALL' ? '' : ` (${dirFilter}s)`;
+    const longs = tradesInRange.filter(e => e.dir === 'LONG');
+    const shorts = tradesInRange.filter(e => e.dir === 'SHORT');
+    const longPnl = longs.reduce((s, e) => s + e.pnl, 0);
+    const shortPnl = shorts.reduce((s, e) => s + e.pnl, 0);
+
+    selInfo.textContent = `${startDate} → ${endDate}${dirLabel}`;
+    if (dirFilter === 'ALL') {
+      selStats.innerHTML = `${tradesInRange.length} trades | WR ${wr}% | Net $${netPnl >= 0 ? '+' : ''}${netPnl.toLocaleString()} | L $${longPnl >= 0 ? '+' : ''}${longPnl.toLocaleString()} | S $${shortPnl >= 0 ? '+' : ''}${shortPnl.toLocaleString()}`;
+    } else {
+      selStats.innerHTML = `${tradesInRange.length} trades | WR ${wr}% | Net $${netPnl >= 0 ? '+' : ''}${netPnl.toLocaleString()}`;
+    }
+    banner.classList.add('active');
+  } else {
+    selInfo.textContent = `${startDate} → ${endDate}`;
+    selStats.innerHTML = '0 trades in this window';
+    banner.classList.add('active');
+  }
+}
+
+function resetZoom() {
+  selectedRange = null;
+  document.getElementById('selection-banner').classList.remove('active');
+  rebuildFull();
+}
+
+loadData();
+</script>
+</body>
+</html>

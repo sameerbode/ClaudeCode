@@ -1,0 +1,20 @@
+{
+  "ticker": "CAT",
+  "strategy": "s1_v1.2_dual_tf",
+  "timeframe": "1d",
+  "timestamp": "2026-03-21T10:28:32.530789",
+  "metrics": {
+    "total_return_pct": 26.06,
+    "total_trades": 15,
+    "win_rate": 40.0,
+    "profit_factor": 1.88,
+    "sharpe_ratio": 0.76,
+    "max_drawdown_pct": -17.17,
+    "avg_trade_pnl_pct": 2.18,
+    "avg_win_pct": 11.18,
+    "avg_loss_pct": -3.82,
+    "max_consecutive_losses": 3,
+    "exposure_pct": 35.33
+  },
+  "num_trades": 15
+}

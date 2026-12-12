@@ -1,0 +1,20 @@
+{
+  "ticker": "USO",
+  "strategy": "moxie_reversal_ema_only_10y",
+  "timeframe": "1d",
+  "timestamp": "2026-03-22T15:59:36.123843",
+  "metrics": {
+    "total_return_pct": 13.37,
+    "total_trades": 16,
+    "win_rate": 25.0,
+    "profit_factor": 1.35,
+    "sharpe_ratio": 0.18,
+    "max_drawdown_pct": -29.43,
+    "avg_trade_pnl_pct": 1.51,
+    "avg_win_pct": 16.63,
+    "avg_loss_pct": -3.53,
+    "max_consecutive_losses": 6,
+    "exposure_pct": 14.75
+  },
+  "num_trades": 16
+}

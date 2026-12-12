@@ -1,0 +1,20 @@
+{
+  "ticker": "KO",
+  "strategy": "power_dots_extended",
+  "timeframe": "15min",
+  "timestamp": "2026-03-28T14:26:48.233727",
+  "metrics": {
+    "total_return_pct": -5.36,
+    "total_trades": 21,
+    "win_rate": 28.57,
+    "profit_factor": 0.83,
+    "sharpe_ratio": -0.45,
+    "max_drawdown_pct": -9.3,
+    "avg_trade_pnl_pct": -0.08,
+    "avg_win_pct": 1.32,
+    "avg_loss_pct": -0.63,
+    "max_consecutive_losses": 6,
+    "exposure_pct": 37.28
+  },
+  "num_trades": 21
+}

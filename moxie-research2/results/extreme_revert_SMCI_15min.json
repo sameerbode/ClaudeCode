@@ -1,0 +1,20 @@
+{
+  "ticker": "SMCI",
+  "strategy": "extreme_revert",
+  "timeframe": "15min",
+  "timestamp": "2026-03-28T13:26:31.721104",
+  "metrics": {
+    "total_return_pct": 13.28,
+    "total_trades": 21,
+    "win_rate": 71.43,
+    "profit_factor": 1.95,
+    "sharpe_ratio": 0.35,
+    "max_drawdown_pct": -11.16,
+    "avg_trade_pnl_pct": 0.87,
+    "avg_win_pct": 2.48,
+    "avg_loss_pct": -3.16,
+    "max_consecutive_losses": 2,
+    "exposure_pct": 28.86
+  },
+  "num_trades": 21
+}

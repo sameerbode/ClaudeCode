@@ -1,0 +1,111 @@
+// This Pine Script® code is subject to the terms of the Mozilla Public License 2.0 at https://mozilla.org/MPL/2.0/
+// © relievedSwift95344
+
+//@version=5
+indicator("Moxie @ SamB", shorttitle="Moxie", overlay=false)
+
+
+// ─── Inputs ───
+fifteenMinMoxie = input.string("High", "15-Min Moxie Mode", options=["High", "Low"])
+proximityPercent = input.float(10.0, "Proximity Percent", minval=0.1, maxval=100.0)
+
+// ─── Auto Higher Timeframe Detection ───
+currentTF = timeframe.in_seconds()
+
+mTF = if currentTF >= timeframe.in_seconds("W")
+    "M"
+else if currentTF >= timeframe.in_seconds("D")
+    "W"
+else if currentTF >= timeframe.in_seconds("60")
+    "D"
+else if currentTF >= timeframe.in_seconds("15")
+    fifteenMinMoxie == "High" ? "120" : "60"
+else if currentTF >= timeframe.in_seconds("5")
+    "15"
+else if currentTF >= timeframe.in_seconds("1")
+    "5"
+else
+    "D"
+
+sTF = if currentTF >= timeframe.in_seconds("W")
+    "M"
+else if currentTF >= timeframe.in_seconds("D")
+    "W"
+else if currentTF >= timeframe.in_seconds("60")
+    "D"
+else if currentTF >= timeframe.in_seconds("15")
+    fifteenMinMoxie == "High" ? "60" : "30"
+else if currentTF >= timeframe.in_seconds("5")
+    "15"
+else if currentTF >= timeframe.in_seconds("1")
+    "5"
+else
+    "D"
+
+// ─── Moxie Calculation Function ───
+moxieCalc(src, fast, slow, sig) =>
+    macdLine = ta.ema(src, fast) - ta.ema(src, slow)
+    signalLine = ta.ema(macdLine, sig)
+    (macdLine - signalLine) * 3
+
+// ─── State Color Function (calculated on HTF) ───
+moxieWithColor(src, fast, slow, sig) =>
+    val = moxieCalc(src, fast, slow, sig)
+    isDown = val < val[1]
+    [val, isDown]
+
+// ─── Main Moxie (Higher Timeframe) ───
+[moxieHTF, moxieIsDown] = request.security(syminfo.tickerid, mTF, moxieWithColor(close, 12, 26, 9), lookahead=barmerge.lookahead_on)
+
+moxieColor = moxieIsDown ? color.red : color.new(#006400, 0)
+plot(moxieHTF, "Moxie", color=moxieColor, linewidth=2)
+
+// ─── 15-Min Alternate Moxie ───
+is15Min = timeframe.isintraday and currentTF >= timeframe.in_seconds("15") and currentTF < timeframe.in_seconds("60")
+
+[moxie15Alt, moxie15IsDown] = request.security(syminfo.tickerid, sTF, moxieWithColor(close, 12, 26, 9), lookahead=barmerge.lookahead_on)
+
+moxie15Color = moxie15IsDown ? color.red : color.new(#006400, 0)
+plot(is15Min ? moxie15Alt : na, "Moxie15Alt", color=moxie15Color, linewidth=2)
+
+// ─── Zero Line ───
+hline(0, "Zero", color=color.gray, linewidth=2)
+
+// ─── PowerDots ───
+moxieHighest = ta.highest(moxieHTF, 100)
+proximityCheck = moxieHighest != 0 ? 100 * math.abs(moxieHTF - moxie15Alt) / moxieHighest : 100
+showPowerDots = is15Min and proximityCheck < proximityPercent
+
+plot(showPowerDots ? 0 : na, "PowerDots", color=color.yellow, style=plot.style_circles, linewidth=3)
+
+// ─── Trigger Labels ───
+moxieAboveZero = moxieHTF > 0
+triggerUp = moxieAboveZero and not moxieAboveZero[1]
+triggerDown = not moxieAboveZero and moxieAboveZero[1]
+
+var int barsSinceDown = 0
+if moxieAboveZero
+    barsSinceDown := 0
+else if triggerDown
+    barsSinceDown := 1
+else
+    barsSinceDown := nz(barsSinceDown[1]) + 1
+
+triggerUp2D = ta.barssince(triggerUp) < 2 and barsSinceDown == 0
+triggerUp5D = ta.barssince(triggerUp) < 5 and barsSinceDown == 0
+triggerDown2D = ta.barssince(triggerDown) < 2
+triggerDown5D = ta.barssince(triggerDown) < 5
+
+bgcolor(triggerUp2D ? color.new(color.green, 70) : triggerUp5D ? color.new(#006400, 70) : triggerDown2D ? color.new(color.red, 70) : triggerDown5D ? color.new(#8B0000, 70) : color.new(color.gray, 90))
+
+triggerText = triggerUp2D ? "2D UP" : triggerUp5D ? "5D UP" : triggerDown2D ? "2D DOWN" : triggerDown5D ? "5D DOWN" : ""
+triggerLabelColor = triggerUp2D ? color.green : triggerUp5D ? color.new(#006400, 0) : triggerDown2D ? color.red : triggerDown5D ? color.new(#8B0000, 0) : na
+
+if triggerText != "" and barstate.islast
+    label.new(bar_index, moxieHTF, triggerText, color=triggerLabelColor, textcolor=color.white, style=label.style_label_down, size=size.normal)
+
+// ─── Alerts ───
+alertcondition(triggerUp, "Moxie Trigger UP", "Moxie crossed above zero")
+alertcondition(triggerDown, "Moxie Trigger DOWN", "Moxie crossed below zero")
+alertcondition(triggerUp2D, "Moxie 2D UP", "Moxie triggered UP within 2 bars")
+alertcondition(triggerDown2D, "Moxie 2D DOWN", "Moxie triggered DOWN within 2 bars")

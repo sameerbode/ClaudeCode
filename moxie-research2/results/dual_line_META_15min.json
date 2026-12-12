@@ -1,0 +1,20 @@
+{
+  "ticker": "META",
+  "strategy": "dual_line",
+  "timeframe": "15min",
+  "timestamp": "2026-03-28T13:24:47.320270",
+  "metrics": {
+    "total_return_pct": -3.15,
+    "total_trades": 37,
+    "win_rate": 45.95,
+    "profit_factor": 1.12,
+    "sharpe_ratio": -0.06,
+    "max_drawdown_pct": -11.25,
+    "avg_trade_pnl_pct": 0.14,
+    "avg_win_pct": 2.26,
+    "avg_loss_pct": -1.65,
+    "max_consecutive_losses": 4,
+    "exposure_pct": 67.92
+  },
+  "num_trades": 37
+}

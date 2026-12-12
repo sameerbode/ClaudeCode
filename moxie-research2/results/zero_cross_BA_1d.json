@@ -1,0 +1,20 @@
+{
+  "ticker": "BA",
+  "strategy": "zero_cross",
+  "timeframe": "1d",
+  "timestamp": "2026-03-21T09:06:51.125007",
+  "metrics": {
+    "total_return_pct": -12.84,
+    "total_trades": 14,
+    "win_rate": 28.57,
+    "profit_factor": 0.73,
+    "sharpe_ratio": -0.16,
+    "max_drawdown_pct": -41.49,
+    "avg_trade_pnl_pct": -0.85,
+    "avg_win_pct": 16.0,
+    "avg_loss_pct": -7.59,
+    "max_consecutive_losses": 5,
+    "exposure_pct": 52.5
+  },
+  "num_trades": 14
+}

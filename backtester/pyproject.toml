@@ -1,0 +1,41 @@
+[build-system]
+requires = ["setuptools>=68.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "backtester"
+version = "0.1.0"
+description = "A Python backtesting framework for trading strategies"
+requires-python = ">=3.11"
+dependencies = [
+    "pandas",
+    "numpy",
+    "ta",
+    "yfinance",
+    "alpaca-py",
+    "typer[all]",
+    "rich",
+    "dash",
+    "plotly",
+    "pydantic>=2.0",
+    "pyyaml",
+    "pyarrow",
+    "fastapi",
+    "uvicorn",
+    "python-dateutil",
+]
+
+[project.scripts]
+backtester = "backtester.cli.app:app"
+
+[project.optional-dependencies]
+dev = [
+    "pytest",
+    "pytest-cov",
+]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

@@ -1,0 +1,20 @@
+{
+  "ticker": "GLD",
+  "strategy": "momentum_sma",
+  "timeframe": "1d",
+  "timestamp": "2026-03-21T09:06:53.768444",
+  "metrics": {
+    "total_return_pct": 25.71,
+    "total_trades": 19,
+    "win_rate": 26.32,
+    "profit_factor": 1.8,
+    "sharpe_ratio": 0.73,
+    "max_drawdown_pct": -15.65,
+    "avg_trade_pnl_pct": 1.75,
+    "avg_win_pct": 13.27,
+    "avg_loss_pct": -2.36,
+    "max_consecutive_losses": 5,
+    "exposure_pct": 66.47
+  },
+  "num_trades": 19
+}

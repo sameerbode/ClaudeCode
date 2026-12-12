@@ -1,0 +1,20 @@
+{
+  "ticker": "MSFT",
+  "strategy": "extreme_revert",
+  "timeframe": "15min",
+  "timestamp": "2026-03-28T13:26:21.317491",
+  "metrics": {
+    "total_return_pct": -1.36,
+    "total_trades": 18,
+    "win_rate": 55.56,
+    "profit_factor": 1.29,
+    "sharpe_ratio": -0.08,
+    "max_drawdown_pct": -6.51,
+    "avg_trade_pnl_pct": 0.13,
+    "avg_win_pct": 0.95,
+    "avg_loss_pct": -0.91,
+    "max_consecutive_losses": 3,
+    "exposure_pct": 27.35
+  },
+  "num_trades": 18
+}

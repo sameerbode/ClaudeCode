@@ -1,0 +1,198 @@
+- generic [ref=e5]:
+  - generic [ref=e6]:
+    - generic [ref=e7]:
+      - img "Bullflow Logo" [ref=e8] [cursor=pointer]
+      - button "Home" [ref=e10] [cursor=pointer]
+      - button "Real-Time Options Flow Dashboard" [ref=e15] [cursor=pointer]
+      - button "Terminal" [ref=e21] [cursor=pointer]
+      - button "Historical Flow" [ref=e26] [cursor=pointer]
+      - button "GEX Dashboard" [ref=e32] [cursor=pointer]
+      - button "Futures Dashboard" [ref=e36] [cursor=pointer]
+      - button "Dark Pool Dashboard" [ref=e41] [cursor=pointer]
+      - button "Academy" [ref=e45] [cursor=pointer]
+      - button "Blog & Education Resources" [ref=e50] [cursor=pointer]
+      - button "Official Bullflow Discord" [ref=e55] [cursor=pointer]:
+        - img "Discord Icon" [ref=e56]
+    - generic [ref=e57]:
+      - button "Flow questions" [ref=e59] [cursor=pointer]
+      - button "Account settings" [ref=e63] [cursor=pointer]
+  - generic [ref=e77]:
+    - heading "AAPL GEX" [level=1] [ref=e78]
+    - generic [ref=e80]:
+      - generic [ref=e81]:
+        - img "Bullflow" [ref=e82]
+        - button "Customize GEX tools in Terminal" [ref=e84] [cursor=pointer]
+      - generic [ref=e90]:
+        - search "Search GEX by ticker or company name" [ref=e93] [cursor=pointer]:
+          - button "S to search" [ref=e94]:
+            - generic [ref=e95]: S
+            - generic [ref=e97]: to search
+          - button "Clear ticker search"
+          - generic:
+            - generic:
+              - generic:
+                - combobox "Search GEX by ticker or company name": AAPL
+        - tablist "Select exposure metric" [ref=e101]:
+          - tab "Gamma" [selected] [ref=e102] [cursor=pointer]
+          - tab "Vanna" [ref=e105] [cursor=pointer]
+        - generic [ref=e108]:
+          - button "Heatmap H" [ref=e109] [cursor=pointer]:
+            - generic [ref=e110]: Heatmap
+            - generic [ref=e111]: H
+          - button "Multi-map M" [ref=e113] [cursor=pointer]:
+            - generic [ref=e114]: Multi-map
+            - generic [ref=e115]: M
+          - button "Chart C" [ref=e117] [cursor=pointer]:
+            - generic [ref=e118]: Chart
+            - generic [ref=e119]: C
+          - button "Levels L" [ref=e121] [cursor=pointer]:
+            - generic [ref=e122]: Levels
+            - generic [ref=e123]: L
+    - generic [ref=e128]:
+      - generic [ref=e131]:
+        - generic [ref=e132]:
+          - generic [ref=e134]:
+            - generic [ref=e135]:
+              - img "AAPL logo" [ref=e137]
+              - generic [ref=e138]:
+                - text: AAPL
+                - generic [ref=e139]: GEX Heatmap
+              - img "Net GEX heatmap info" [ref=e140] [cursor=pointer]
+            - generic [ref=e143]:
+              - generic [ref=e144]: $349.70
+              - generic [ref=e145]:
+                - generic [ref=e149]: +$7.14
+                - generic [ref=e150]: · 2.08%
+          - generic [ref=e152]:
+            - generic [ref=e153]:
+              - combobox "Show net change" [ref=e158] [cursor=pointer]:
+                - generic [ref=e159]: Show Net Change
+              - combobox "Color Scheme" [ref=e165] [cursor=pointer]
+              - generic [ref=e170]:
+                - button "Load AAPL GEX replay" [disabled] [ref=e171]:
+                  - generic [ref=e176]: Replay
+                - button "Back to live GEX heatmap" [ref=e318] [cursor=pointer]:
+                  - generic [ref=e322]: Back to live
+                - button "Open Multi-map" [ref=e177] [cursor=pointer]:
+                  - generic [ref=e181]: Multi-map
+                - button "Analyze GEX" [ref=e182] [cursor=pointer]:
+                  - generic [ref=e187]: Analyze
+            - generic [ref=e189]:
+              - generic [ref=e190]:
+                - generic [ref=e191]: Gamma Flip
+                - generic [ref=e192]: $350.00
+              - generic [ref=e193]:
+                - generic [ref=e194]: Gamma Slope
+                - generic [ref=e195]: 16.26M
+              - generic [ref=e196]:
+                - generic [ref=e197]: Total Net GEX
+                - generic [ref=e198]: 707.26M
+              - generic [ref=e199]:
+                - generic [ref=e200]: Max +GEX
+                - generic [ref=e201]: 177.92M @ $360.00
+              - generic [ref=e202]:
+                - generic [ref=e203]: Max −GEX
+                - generic [ref=e204]: "-57.02M @ $310.00"
+        - generic [ref=e207]:
+          - generic [ref=e210]:
+            - generic [ref=e211]: Nov 23
+            - generic [ref=e212]: Nov 25
+            - generic [ref=e213]: Nov 27
+            - generic [ref=e214]: Nov 30
+            - generic [ref=e215]: Dec 02
+            - generic [ref=e216]: Dec 04
+            - generic [ref=e217]: Dec 11
+            - generic [ref=e218]: Dec 18
+            - generic [ref=e219]: Dec 24
+            - generic [ref=e220]: Dec 31
+          - generic [ref=e222]:
+            - generic [ref=e223]:
+              - generic [ref=e323]: "445"
+              - generic [ref=e325]: "440"
+              - generic [ref=e225]: "435"
+              - generic [ref=e227]: "430"
+              - generic [ref=e229]: "425"
+              - generic [ref=e231]: "420"
+              - generic [ref=e233]: "415"
+              - generic [ref=e235]: "410"
+              - generic [ref=e237]: "405"
+              - generic [ref=e239]: "400"
+              - generic [ref=e241]: "395"
+              - generic [ref=e243]: "390"
+              - generic [ref=e245]: "385"
+              - generic [ref=e247]: "382.5"
+              - generic [ref=e249]: "380"
+              - generic [ref=e251]: "377.5"
+              - generic [ref=e253]: "375"
+              - generic [ref=e255]: "372.5"
+              - generic [ref=e257]: "370"
+              - generic [ref=e259]: "367.5"
+              - generic [ref=e261]: "365"
+              - generic [ref=e263]: "362.5"
+              - generic [ref=e265]: "360"
+              - generic [ref=e267]: "357.5"
+              - generic [ref=e269]: "355"
+              - generic [ref=e271]: "352.5"
+              - generic [ref=e273]: "350"
+              - generic [ref=e275]: "347.5"
+              - generic [ref=e277]: "345"
+              - generic [ref=e279]: "342.5"
+              - generic [ref=e281]: "340"
+              - generic [ref=e283]: "337.5"
+              - generic [ref=e285]: "335"
+              - generic [ref=e287]: "332.5"
+              - generic [ref=e289]: "330"
+              - generic [ref=e291]: "327.5"
+              - generic [ref=e293]: "325"
+              - generic [ref=e295]: "322.5"
+              - generic [ref=e297]: "320"
+              - generic [ref=e299]: "317.5"
+              - generic [ref=e301]: "315"
+              - generic [ref=e303]: "312.5"
+              - generic [ref=e305]: "310"
+              - generic [ref=e307]: "307.5"
+              - generic [ref=e309]: "305"
+            - img "Net exposure heatmap" [ref=e317] [cursor=pointer]
+      - generic [ref=e327]:
+        - generic [ref=e328]:
+          - generic [ref=e329]:
+            - generic [ref=e330]: AAPL replay
+            - generic [ref=e331]:
+              - button "Previous replay snapshot" [disabled] [ref=e332]
+              - button "Play GEX replay" [ref=e336] [cursor=pointer]
+              - button "Next replay snapshot" [ref=e340] [cursor=pointer]
+            - generic [ref=e344]:
+              - generic [ref=e345]: "Session:"
+              - button "GEX replay session date" [ref=e347] [cursor=pointer]:
+                - generic [ref=e348]: 11/23/26
+            - generic [ref=e353]:
+              - generic [ref=e354]: "Speed:"
+              - combobox "GEX replay speed" [ref=e356]:
+                - option "0.5x"
+                - option "1x" [selected]
+                - option "2x"
+                - option "4x"
+          - generic [ref=e357]: 9:30am ET
+        - generic [ref=e359]:
+          - slider "AAPL GEX replay position" [ref=e360] [cursor=pointer]: "0"
+          - generic [ref=e361]:
+            - generic "9:30am ET" [ref=e362]: 9:30am
+            - generic "9:50am ET" [ref=e363]: 9:50am
+            - generic "10:10am ET" [ref=e364]: 10:10am
+            - generic "10:30am ET" [ref=e365]: 10:30am
+            - generic "10:50am ET" [ref=e366]: 10:50am
+            - generic "11:10am ET" [ref=e367]: 11:10am
+            - generic "11:30am ET" [ref=e368]: 11:30am
+            - generic "11:50am ET" [ref=e369]: 11:50am
+            - generic "12:10pm ET" [ref=e370]: 12:10pm
+            - generic "12:30pm ET" [ref=e371]: 12:30pm
+            - generic "12:50pm ET" [ref=e372]: 12:50pm
+            - generic "1:10pm ET" [ref=e373]: 1:10pm
+            - generic "1:30pm ET" [ref=e374]: 1:30pm
+            - generic "1:50pm ET" [ref=e375]: 1:50pm
+            - generic "2:10pm ET" [ref=e376]: 2:10pm
+            - generic "2:30pm ET" [ref=e377]: 2:30pm
+            - generic "2:50pm ET" [ref=e378]: 2:50pm
+            - generic "3:10pm ET" [ref=e379]: 3:10pm
+            - generic "3:30pm ET" [ref=e380]: 3:30pm
+            - generic "3:50pm ET" [ref=e381]: 3:50pm

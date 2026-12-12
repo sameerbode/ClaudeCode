@@ -1,0 +1,20 @@
+{
+  "ticker": "MSTR",
+  "strategy": "slope_strength",
+  "timeframe": "15min",
+  "timestamp": "2026-03-28T13:26:15.003274",
+  "metrics": {
+    "total_return_pct": -15.26,
+    "total_trades": 56,
+    "win_rate": 33.93,
+    "profit_factor": 0.9,
+    "sharpe_ratio": -0.23,
+    "max_drawdown_pct": -26.7,
+    "avg_trade_pnl_pct": -0.07,
+    "avg_win_pct": 2.84,
+    "avg_loss_pct": -1.57,
+    "max_consecutive_losses": 6,
+    "exposure_pct": 48.52
+  },
+  "num_trades": 56
+}

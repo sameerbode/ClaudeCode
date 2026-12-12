@@ -1,0 +1,80 @@
+{
+  "all_shorts": {
+    "trades": 3637,
+    "n_wins": 863,
+    "n_losses": 2754,
+    "win_rate": 23.73,
+    "profit_factor": 0.861,
+    "avg_win": 0.64525,
+    "avg_loss": -0.23477,
+    "payoff_ratio": 2.748,
+    "net": -89.7068,
+    "max_dd": -90.0639,
+    "net_over_dd": 1.0
+  },
+  "Bull (<5%)": {
+    "trades": 2458,
+    "n_wins": 554,
+    "n_losses": 1887,
+    "win_rate": 22.54,
+    "profit_factor": 0.752,
+    "avg_win": 0.43063,
+    "avg_loss": -0.16809,
+    "payoff_ratio": 2.562,
+    "net": -78.6078,
+    "max_dd": -79.3847,
+    "net_over_dd": 0.99
+  },
+  "Pullback (5-10%)": {
+    "trades": 595,
+    "n_wins": 145,
+    "n_losses": 449,
+    "win_rate": 24.37,
+    "profit_factor": 0.92,
+    "avg_win": 0.8425,
+    "avg_loss": -0.29572,
+    "payoff_ratio": 2.849,
+    "net": -10.6172,
+    "max_dd": -20.9802,
+    "net_over_dd": 0.51
+  },
+  "Correction (10-20%)": {
+    "trades": 493,
+    "n_wins": 139,
+    "n_losses": 352,
+    "win_rate": 28.19,
+    "profit_factor": 1.215,
+    "avg_win": 1.17142,
+    "avg_loss": -0.38084,
+    "payoff_ratio": 3.076,
+    "net": 28.7697,
+    "max_dd": -15.0596,
+    "net_over_dd": 1.91
+  },
+  "Bear (>20%)": {
+    "trades": 91,
+    "n_wins": 25,
+    "n_losses": 66,
+    "win_rate": 27.47,
+    "profit_factor": 0.532,
+    "avg_win": 1.33153,
+    "avg_loss": -0.94757,
+    "payoff_ratio": 1.405,
+    "net": -29.2515,
+    "max_dd": -28.7798,
+    "net_over_dd": 1.02
+  },
+  "All Down (>5% off)": {
+    "trades": 1179,
+    "n_wins": 309,
+    "n_losses": 867,
+    "win_rate": 26.21,
+    "profit_factor": 0.966,
+    "avg_win": 1.03003,
+    "avg_loss": -0.3799,
+    "payoff_ratio": 2.711,
+    "net": -11.0989,
+    "max_dd": -40.5514,
+    "net_over_dd": 0.27
+  }
+}

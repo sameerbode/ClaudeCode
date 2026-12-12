@@ -1,0 +1,61 @@
+//@version=5
+// Big3 Squeeze Momentum - Multi-Timeframe Color-Coded Price Bars
+// Recolors the chart's candles only when two timeframes agree on the Big3
+// Diff sign. When the two timeframes disagree, bars are painted grey.
+//
+// Diff (per TF) = EMA(src,24) - EMA(src,52), minus its 9-EMA signal.
+//
+// Color states (when both TFs aligned):
+//   - both Diff > 0 and both rising  -> Aligned Bull Strong
+//   - both Diff > 0 (any direction)  -> Aligned Bull Weak
+//   - both Diff < 0 and both falling -> Aligned Bear Strong
+//   - both Diff < 0 (any direction)  -> Aligned Bear Weak
+// When the two TFs disagree on sign -> Neutral grey.
+indicator("Big3 Squeeze Momentum MTF Bars", shorttitle="B3 SQZ Mom MTF", overlay=true)
+
+// === Inputs ===
+fastLength = input.int(24, "Fast EMA Length", minval=1, group="Big3 Momentum")
+slowLength = input.int(52, "Slow EMA Length", minval=1, group="Big3 Momentum")
+macdLength = input.int(9,  "Signal Length",   minval=1, group="Big3 Momentum")
+src        = input.source(close, "Source", group="Big3 Momentum")
+
+tf1 = input.timeframe("",   "Timeframe 1 (blank = chart TF)", group="Timeframes")
+tf2 = input.timeframe("60", "Timeframe 2",                    group="Timeframes")
+
+colBullStrong = input.color(color.new(#00E676, 0), "Aligned Bull (both rising)",  group="Bar Colors")
+colBullWeak   = input.color(color.new(#1B5E20, 0), "Aligned Bull (mixed dir)",    group="Bar Colors")
+colBearStrong = input.color(color.new(#FF1744, 0), "Aligned Bear (both falling)", group="Bar Colors")
+colBearWeak   = input.color(color.new(#7F0000, 0), "Aligned Bear (mixed dir)",    group="Bar Colors")
+colNeutral    = input.color(color.new(#808080, 0), "Not Aligned",                 group="Bar Colors")
+
+useLookahead = input.bool(false, "Use lookahead on HTF (for visual study only)", group="Timeframes")
+lh = useLookahead ? barmerge.lookahead_on : barmerge.lookahead_off
+
+// === Per-TF Diff calculation (returns [diff, diffPrev] to detect direction) ===
+diffCalc() =>
+    v = ta.ema(src, fastLength) - ta.ema(src, slowLength)
+    a = ta.ema(v, macdLength)
+    d = v - a
+    [d, d[1]]
+
+[diff1, diff1Prev] = request.security(syminfo.tickerid, tf1, diffCalc(), lookahead=lh)
+[diff2, diff2Prev] = request.security(syminfo.tickerid, tf2, diffCalc(), lookahead=lh)
+
+// === Alignment ===
+bothPos     = diff1 > 0 and diff2 > 0
+bothNeg     = diff1 < 0 and diff2 < 0
+bothRising  = diff1 > diff1Prev and diff2 > diff2Prev
+bothFalling = diff1 < diff1Prev and diff2 < diff2Prev
+
+barCol = bothPos ? (bothRising  ? colBullStrong : colBullWeak)  :
+         bothNeg ? (bothFalling ? colBearStrong : colBearWeak)  :
+         colNeutral
+
+barcolor(barCol)
+
+// Hidden plots for inspection / alerts
+plot(diff1, title="Diff TF1", display=display.none)
+plot(diff2, title="Diff TF2", display=display.none)
+
+alertcondition(bothPos and not bothPos[1], title="MTF aligned bullish",  message="Big3 Diff: both TFs turned bullish")
+alertcondition(bothNeg and not bothNeg[1], title="MTF aligned bearish",  message="Big3 Diff: both TFs turned bearish")

@@ -1,0 +1,20 @@
+{
+  "ticker": "RCAT",
+  "strategy": "zero_cross",
+  "timeframe": "15min",
+  "timestamp": "2026-03-28T13:25:54.009034",
+  "metrics": {
+    "total_return_pct": -52.42,
+    "total_trades": 45,
+    "win_rate": 28.89,
+    "profit_factor": 0.57,
+    "sharpe_ratio": -0.45,
+    "max_drawdown_pct": -60.78,
+    "avg_trade_pnl_pct": -1.22,
+    "avg_win_pct": 8.81,
+    "avg_loss_pct": -5.29,
+    "max_consecutive_losses": 7,
+    "exposure_pct": 69.63
+  },
+  "num_trades": 45
+}

@@ -1,0 +1,20 @@
+{
+  "ticker": "AMZN",
+  "strategy": "momentum_sma",
+  "timeframe": "1d",
+  "timestamp": "2026-03-21T09:06:53.027572",
+  "metrics": {
+    "total_return_pct": -36.03,
+    "total_trades": 24,
+    "win_rate": 16.67,
+    "profit_factor": 0.48,
+    "sharpe_ratio": -0.85,
+    "max_drawdown_pct": -40.31,
+    "avg_trade_pnl_pct": -1.62,
+    "avg_win_pct": 9.95,
+    "avg_loss_pct": -3.93,
+    "max_consecutive_losses": 10,
+    "exposure_pct": 66.47
+  },
+  "num_trades": 24
+}

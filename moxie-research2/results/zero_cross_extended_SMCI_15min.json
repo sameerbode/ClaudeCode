@@ -1,0 +1,20 @@
+{
+  "ticker": "SMCI",
+  "strategy": "zero_cross_extended",
+  "timeframe": "15min",
+  "timestamp": "2026-03-28T14:27:09.766040",
+  "metrics": {
+    "total_return_pct": -30.43,
+    "total_trades": 31,
+    "win_rate": 35.48,
+    "profit_factor": 0.54,
+    "sharpe_ratio": -0.3,
+    "max_drawdown_pct": -49.13,
+    "avg_trade_pnl_pct": -0.81,
+    "avg_win_pct": 4.66,
+    "avg_loss_pct": -3.81,
+    "max_consecutive_losses": 10,
+    "exposure_pct": 88.63
+  },
+  "num_trades": 31
+}

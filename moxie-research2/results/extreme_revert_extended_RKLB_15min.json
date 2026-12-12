@@ -1,0 +1,20 @@
+{
+  "ticker": "RKLB",
+  "strategy": "extreme_revert_extended",
+  "timeframe": "15min",
+  "timestamp": "2026-03-28T14:27:42.646989",
+  "metrics": {
+    "total_return_pct": 31.43,
+    "total_trades": 17,
+    "win_rate": 64.71,
+    "profit_factor": 3.01,
+    "sharpe_ratio": 0.65,
+    "max_drawdown_pct": -8.29,
+    "avg_trade_pnl_pct": 2.02,
+    "avg_win_pct": 4.57,
+    "avg_loss_pct": -2.65,
+    "max_consecutive_losses": 1,
+    "exposure_pct": 21.24
+  },
+  "num_trades": 17
+}

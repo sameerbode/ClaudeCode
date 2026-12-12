@@ -1,0 +1,164 @@
+//@version=5
+indicator("Stage Analysis MTF", shorttitle="Stage MTF", overlay=true)
+
+// ============================================================================
+// Timeframe selectors
+// ============================================================================
+grpTF = "Timeframes"
+tfHTF = input.timeframe("D",  "Higher Timeframe (HTF)", group=grpTF)
+tfLTF = input.timeframe("60", "Lower Timeframe (LTF)",  group=grpTF)
+
+// ============================================================================
+// Inputs — SMA lengths (shared across both TFs)
+// ============================================================================
+grpLen = "SMA Lengths"
+len10 = input.int(10, "SMA 1 Length", minval=1, group=grpLen)
+len20 = input.int(20, "SMA 2 Length", minval=1, group=grpLen)
+len30 = input.int(30, "SMA 3 Length", minval=1, group=grpLen)
+len40 = input.int(40, "SMA 4 Length", minval=1, group=grpLen)
+len50 = input.int(50, "SMA 5 Length", minval=1, group=grpLen)
+src   = input.source(close, "Source", group=grpLen)
+
+// ============================================================================
+// Inputs — HTF SMA visibility + colors
+// ============================================================================
+grpHTF = "HTF SMA Plot Style"
+sH1 = input.bool(true, "Show HTF SMA 1", inline="h1", group=grpHTF)
+cH1 = input.color(color.new(#ff5252, 0), "", inline="h1", group=grpHTF)
+wH1 = input.int(2, "W", minval=1, maxval=5, inline="h1", group=grpHTF)
+
+sH2 = input.bool(true, "Show HTF SMA 2", inline="h2", group=grpHTF)
+cH2 = input.color(color.new(#ff9800, 0), "", inline="h2", group=grpHTF)
+wH2 = input.int(2, "W", minval=1, maxval=5, inline="h2", group=grpHTF)
+
+sH3 = input.bool(true, "Show HTF SMA 3", inline="h3", group=grpHTF)
+cH3 = input.color(color.new(#ffeb3b, 0), "", inline="h3", group=grpHTF)
+wH3 = input.int(2, "W", minval=1, maxval=5, inline="h3", group=grpHTF)
+
+sH4 = input.bool(true, "Show HTF SMA 4", inline="h4", group=grpHTF)
+cH4 = input.color(color.new(#4caf50, 0), "", inline="h4", group=grpHTF)
+wH4 = input.int(2, "W", minval=1, maxval=5, inline="h4", group=grpHTF)
+
+sH5 = input.bool(true, "Show HTF SMA 5", inline="h5", group=grpHTF)
+cH5 = input.color(color.new(#2196f3, 0), "", inline="h5", group=grpHTF)
+wH5 = input.int(2, "W", minval=1, maxval=5, inline="h5", group=grpHTF)
+
+grpHCloud = "HTF Cloud (SMA 1 / SMA 5)"
+showHCloud = input.bool(true, "Show HTF Cloud", group=grpHCloud)
+cHBull     = input.color(color.new(#26a69a, 80), "HTF Bull Cloud", group=grpHCloud)
+cHBear     = input.color(color.new(#ef5350, 80), "HTF Bear Cloud", group=grpHCloud)
+
+// ============================================================================
+// Inputs — LTF SMA visibility + colors
+// ============================================================================
+grpLTF = "LTF SMA Plot Style"
+sL1 = input.bool(true, "Show LTF SMA 1", inline="l1", group=grpLTF)
+cL1 = input.color(color.new(#ff5252, 0), "", inline="l1", group=grpLTF)
+wL1 = input.int(1, "W", minval=1, maxval=5, inline="l1", group=grpLTF)
+
+sL2 = input.bool(true, "Show LTF SMA 2", inline="l2", group=grpLTF)
+cL2 = input.color(color.new(#ff9800, 0), "", inline="l2", group=grpLTF)
+wL2 = input.int(1, "W", minval=1, maxval=5, inline="l2", group=grpLTF)
+
+sL3 = input.bool(true, "Show LTF SMA 3", inline="l3", group=grpLTF)
+cL3 = input.color(color.new(#ffeb3b, 0), "", inline="l3", group=grpLTF)
+wL3 = input.int(1, "W", minval=1, maxval=5, inline="l3", group=grpLTF)
+
+sL4 = input.bool(true, "Show LTF SMA 4", inline="l4", group=grpLTF)
+cL4 = input.color(color.new(#4caf50, 0), "", inline="l4", group=grpLTF)
+wL4 = input.int(1, "W", minval=1, maxval=5, inline="l4", group=grpLTF)
+
+sL5 = input.bool(true, "Show LTF SMA 5", inline="l5", group=grpLTF)
+cL5 = input.color(color.new(#2196f3, 0), "", inline="l5", group=grpLTF)
+wL5 = input.int(1, "W", minval=1, maxval=5, inline="l5", group=grpLTF)
+
+grpLCloud = "LTF Cloud (SMA 1 / SMA 5)"
+showLCloud = input.bool(true, "Show LTF Cloud", group=grpLCloud)
+cLBull     = input.color(color.new(#26a69a, 85), "LTF Bull Cloud", group=grpLCloud)
+cLBear     = input.color(color.new(#ef5350, 85), "LTF Bear Cloud", group=grpLCloud)
+
+// ============================================================================
+// Inputs — candle/wick coloring (9 HTF x LTF combinations)
+// ============================================================================
+grpCandle = "Candle & Wick Coloring"
+paintCandles = input.bool(true, "Paint Candle Bodies", group=grpCandle)
+paintWicks   = input.bool(true, "Paint Wicks",         group=grpCandle)
+
+// Strongest signals — both stacked same way
+cBB = input.color(color.new(#00c853, 0),  "HTF Bull + LTF Bull (strongest bull)", group=grpCandle)
+cRR = input.color(color.new(#d50000, 0),  "HTF Bear + LTF Bear (strongest bear)", group=grpCandle)
+
+// Aligned with HTF, LTF undecided
+cBM = input.color(color.new(#66bb6a, 0),  "HTF Bull + LTF Mixed",                 group=grpCandle)
+cRM = input.color(color.new(#ef5350, 0),  "HTF Bear + LTF Mixed",                 group=grpCandle)
+
+// Conflicting
+cBR = input.color(color.new(#ffb300, 0),  "HTF Bull + LTF Bear (pullback in uptrend)",   group=grpCandle)
+cRB = input.color(color.new(#ab47bc, 0),  "HTF Bear + LTF Bull (bounce in downtrend)",   group=grpCandle)
+
+// HTF undecided
+cMB = input.color(color.new(#80cbc4, 0),  "HTF Mixed + LTF Bull", group=grpCandle)
+cMR = input.color(color.new(#ef9a9a, 0),  "HTF Mixed + LTF Bear", group=grpCandle)
+cMM = input.color(color.new(#9e9e9e, 0),  "HTF Mixed + LTF Mixed (chop)", group=grpCandle)
+
+// ============================================================================
+// Calculations — fetch SMAs from each TF via request.security (no lookahead)
+// ============================================================================
+f_sma(_src, _len) => ta.sma(_src, _len)
+
+[h1, h2, h3, h4, h5] = request.security(syminfo.tickerid, tfHTF,
+     [f_sma(src, len10), f_sma(src, len20), f_sma(src, len30), f_sma(src, len40), f_sma(src, len50)],
+     lookahead = barmerge.lookahead_off)
+
+[l1, l2, l3, l4, l5] = request.security(syminfo.tickerid, tfLTF,
+     [f_sma(src, len10), f_sma(src, len20), f_sma(src, len30), f_sma(src, len40), f_sma(src, len50)],
+     lookahead = barmerge.lookahead_off)
+
+htfBull = h1 > h2 and h2 > h3 and h3 > h4 and h4 > h5
+htfBear = h1 < h2 and h2 < h3 and h3 < h4 and h4 < h5
+ltfBull = l1 > l2 and l2 > l3 and l3 > l4 and l4 > l5
+ltfBear = l1 < l2 and l2 < l3 and l3 < l4 and l4 < l5
+
+// State encoding: 1 = bull stacked, -1 = bear stacked, 0 = mixed
+htfState = htfBull ? 1 : htfBear ? -1 : 0
+ltfState = ltfBull ? 1 : ltfBear ? -1 : 0
+
+stackColor = htfState ==  1 and ltfState ==  1 ? cBB :
+             htfState == -1 and ltfState == -1 ? cRR :
+             htfState ==  1 and ltfState ==  0 ? cBM :
+             htfState == -1 and ltfState ==  0 ? cRM :
+             htfState ==  1 and ltfState == -1 ? cBR :
+             htfState == -1 and ltfState ==  1 ? cRB :
+             htfState ==  0 and ltfState ==  1 ? cMB :
+             htfState ==  0 and ltfState == -1 ? cMR :
+             cMM
+
+// ============================================================================
+// Plots — HTF SMAs + cloud
+// ============================================================================
+pH1 = plot(sH1 ? h1 : na, "HTF SMA 1", color=cH1, linewidth=wH1)
+plot(sH2 ? h2 : na, "HTF SMA 2", color=cH2, linewidth=wH2)
+plot(sH3 ? h3 : na, "HTF SMA 3", color=cH3, linewidth=wH3)
+plot(sH4 ? h4 : na, "HTF SMA 4", color=cH4, linewidth=wH4)
+pH5 = plot(sH5 ? h5 : na, "HTF SMA 5", color=cH5, linewidth=wH5)
+fill(pH1, pH5, color=showHCloud ? (h1 >= h5 ? cHBull : cHBear) : na, title="HTF Cloud")
+
+// ============================================================================
+// Plots — LTF SMAs + cloud
+// ============================================================================
+pL1 = plot(sL1 ? l1 : na, "LTF SMA 1", color=cL1, linewidth=wL1)
+plot(sL2 ? l2 : na, "LTF SMA 2", color=cL2, linewidth=wL2)
+plot(sL3 ? l3 : na, "LTF SMA 3", color=cL3, linewidth=wL3)
+plot(sL4 ? l4 : na, "LTF SMA 4", color=cL4, linewidth=wL4)
+pL5 = plot(sL5 ? l5 : na, "LTF SMA 5", color=cL5, linewidth=wL5)
+fill(pL1, pL5, color=showLCloud ? (l1 >= l5 ? cLBull : cLBear) : na, title="LTF Cloud")
+
+// ============================================================================
+// Candle + wick painting
+// ============================================================================
+barcolor(paintCandles ? stackColor : na, title="Candle Color")
+plotcandle(open, high, low, close,
+     title       = "Painted Candles",
+     color       = paintCandles ? stackColor : na,
+     wickcolor   = paintWicks   ? stackColor : na,
+     bordercolor = paintCandles ? stackColor : na)

@@ -1,0 +1,126 @@
+//@version=5
+indicator("Weekly LE Bounce", overlay=true, max_lines_count=500, max_labels_count=500)
+
+// ─── Inputs ───
+stopPct      = input.float(2.0, "Stop % below LE", minval=0.1, step=0.1) / 100
+showLevels   = input.bool(true, "Show LE / MID / Stop lines")
+showZone     = input.bool(true, "Shade LE→prev-Low support zone")
+alertFirstOnly = input.bool(true, "Alert on first touch of the week only")
+
+leColor   = input.color(color.new(color.lime,   0), "LE line")
+midColor  = input.color(color.new(color.yellow, 0), "MID line")
+stopColor = input.color(color.new(color.red,    0), "Stop line")
+zoneColor = input.color(color.new(color.lime,  85), "Support zone")
+
+// ─── Prior weekly H/L ───
+prevWH = request.security(syminfo.tickerid, "W", high[1], lookahead=barmerge.lookahead_on)
+prevWL = request.security(syminfo.tickerid, "W", low[1],  lookahead=barmerge.lookahead_on)
+
+rng = prevWH - prevWL
+LE  = prevWH - rng * 0.887
+MID = prevWL + rng * 0.5
+STP = LE * (1 - stopPct)
+
+// ─── Weekly trade state machine ───
+var bool   touchedThisWeek = false
+var bool   inTrade         = false
+var float  entryPx         = na
+var float  entryStop       = na
+var float  entryTarget     = na
+
+isNewWeek = ta.change(time("W")) != 0
+if isNewWeek
+    touchedThisWeek := false
+    // Force-close any open trade at week boundary (time stop)
+    inTrade := false
+
+touchNow = low <= LE
+firstTouch = touchNow and not touchedThisWeek
+
+// ENTRY: first touch of LE this week, no open trade
+enterLong = firstTouch and not inTrade
+if enterLong
+    touchedThisWeek := true
+    inTrade         := true
+    entryPx         := LE
+    entryStop       := LE * (1 - stopPct)
+    entryTarget     := MID
+else if touchNow
+    touchedThisWeek := true
+
+// EXITS while in trade
+exitWin  = inTrade and high >= entryTarget
+exitLoss = inTrade and low  <= entryStop
+// If both same bar, assume stop first (conservative — matches backtest)
+exitWinFinal  = exitWin and not exitLoss
+exitLossFinal = exitLoss
+
+if exitLossFinal or exitWinFinal
+    inTrade := false
+
+// ─── Plot levels ───
+plot(showLevels ? LE  : na, "LE",   color=leColor,   linewidth=2, style=plot.style_linebr)
+plot(showLevels ? MID : na, "MID",  color=midColor,  linewidth=1, style=plot.style_linebr)
+plot(showLevels ? STP : na, "Stop", color=stopColor, linewidth=1, style=plot.style_linebr)
+
+// ─── Support zone cloud (LE down to prev weekly low) ───
+zTop = showZone ? LE     : na
+zBot = showZone ? prevWL : na
+fill(plot(zTop, display=display.none), plot(zBot, display=display.none), color=zoneColor, title="LE Zone")
+
+// ─── Trade markers ───
+plotshape(enterLong, title="ENTRY", style=shape.triangleup,
+          location=location.belowbar, color=color.aqua, size=size.normal,
+          text="BUY", textcolor=color.white)
+
+plotshape(exitWinFinal, title="EXIT WIN", style=shape.triangledown,
+          location=location.abovebar, color=color.lime, size=size.normal,
+          text="WIN", textcolor=color.white)
+
+plotshape(exitLossFinal, title="EXIT LOSS", style=shape.xcross,
+          location=location.belowbar, color=color.red, size=size.normal,
+          text="STOP", textcolor=color.white)
+
+// Re-touches (informational, not entries)
+plotshape(touchNow and not enterLong and not inTrade[1], title="Re-touch",
+          style=shape.circle, location=location.belowbar,
+          color=color.new(color.lime, 50), size=size.tiny)
+
+// ─── Status label (right edge) ───
+var label statusLbl = na
+if barstate.islast
+    label.delete(statusLbl)
+    dist = (close - LE) / LE * 100
+    state = touchedThisWeek ? (close > LE ? "TRIGGERED ✓" : "IN ZONE") :
+            (dist < 1 ? "APPROACHING" : "FAR")
+    txt = syminfo.ticker + "  " + state +
+          "\nLE  " + str.tostring(LE,  format.mintick) +
+          "\nMID " + str.tostring(MID, format.mintick) +
+          "\nStp " + str.tostring(STP, format.mintick) +
+          "\ndist " + str.tostring(dist, "#.##") + "%"
+    statusLbl := label.new(bar_index, close, txt,
+                           xloc=xloc.bar_index, yloc=yloc.price,
+                           style=label.style_label_left,
+                           color=color.new(color.black, 20),
+                           textcolor=color.white, size=size.small)
+
+// ─── Alerts ───
+alertcondition(enterLong,
+     title="ENTRY: Weekly LE Touch",
+     message="{{ticker}} ENTRY - weekly LE touched, long at LE, target MID, stop below LE")
+
+alertcondition(exitWinFinal,
+     title="EXIT WIN: MID Reached",
+     message="{{ticker}} EXIT WIN - MID target reached")
+
+alertcondition(exitLossFinal,
+     title="EXIT LOSS: Stop Hit",
+     message="{{ticker}} EXIT LOSS - stop hit below LE")
+
+alertcondition(touchedThisWeek and ta.crossover(close, LE),
+     title="LE Trigger Confirm",
+     message="{{ticker}} closed back above weekly LE after touch — confirmation entry")
+
+alertcondition(touchedThisWeek and ta.crossover(high, MID),
+     title="MID Target Reached",
+     message="{{ticker}} reached weekly MID target after LE touch")

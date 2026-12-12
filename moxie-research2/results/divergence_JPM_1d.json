@@ -1,0 +1,20 @@
+{
+  "ticker": "JPM",
+  "strategy": "divergence",
+  "timeframe": "1d",
+  "timestamp": "2026-03-21T09:27:29.080658",
+  "metrics": {
+    "total_return_pct": -19.63,
+    "total_trades": 5,
+    "win_rate": 20.0,
+    "profit_factor": 0.08,
+    "sharpe_ratio": -1.11,
+    "max_drawdown_pct": -21.21,
+    "avg_trade_pnl_pct": -4.19,
+    "avg_win_pct": 2.21,
+    "avg_loss_pct": -5.78,
+    "max_consecutive_losses": 4,
+    "exposure_pct": 8.58
+  },
+  "num_trades": 5
+}

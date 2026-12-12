@@ -1,0 +1,20 @@
+{
+  "ticker": "META",
+  "strategy": "moxie_trend_ride",
+  "timeframe": "1d",
+  "timestamp": "2026-03-22T12:48:36.927001",
+  "metrics": {
+    "total_return_pct": -16.4,
+    "total_trades": 14,
+    "win_rate": 28.57,
+    "profit_factor": 0.64,
+    "sharpe_ratio": -0.5,
+    "max_drawdown_pct": -21.75,
+    "avg_trade_pnl_pct": -0.98,
+    "avg_win_pct": 7.08,
+    "avg_loss_pct": -4.2,
+    "max_consecutive_losses": 4,
+    "exposure_pct": 42.91
+  },
+  "num_trades": 14
+}

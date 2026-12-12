@@ -1,0 +1,313 @@
+//@version=5
+// Big3 Squeeze Momentum Bars (TF) + MA Cloud
+//
+// Bar color = function of TWO things:
+//   1) Big3 Diff regime on the selected calc TF (4 states):
+//        A) Positive & Rising
+//        B) Positive & Falling
+//        C) Negative & Falling
+//        D) Negative & Rising
+//   2) MA cloud direction on the selected cloud TF (2 states):
+//        F) Fast MA > Slow MA  (bull cloud)
+//        S) Fast MA < Slow MA  (bear cloud)
+//
+// 8 total combos. Defaults:
+//   A + F  -> bright green   (regime + cloud in agreement, bullish)
+//   C + S  -> bright red     (regime + cloud in agreement, bearish)
+//   other 6 -> grey (each individually user-customizable)
+indicator("Big3 Squeeze Momentum Bars + MA Cloud (TF)", shorttitle="B3 SQZ Mom + MA", overlay=true)
+
+// ========================================================================
+// === Big3 Momentum inputs (same as TF version) ==========================
+// ========================================================================
+fastLength = input.int(24, "Fast EMA Length", minval=1, group="Big3 Momentum")
+slowLength = input.int(52, "Slow EMA Length", minval=1, group="Big3 Momentum")
+macdLength = input.int(9,  "Signal Length",   minval=1, group="Big3 Momentum")
+src        = input.source(close, "Source", group="Big3 Momentum")
+
+tf            = input.timeframe("", "Big3 Calc Timeframe (blank = chart TF)", group="Big3 Momentum")
+useLookahead  = input.bool(false, "Use lookahead on HTF (visual study only)", group="Big3 Momentum")
+big3UsePrev   = input.bool(false, "Big3: use PREVIOUS closed HTF bar (stable, no intra-bar swing)", group="Big3 Momentum")
+
+// ========================================================================
+// === MA Cloud inputs ====================================================
+// ========================================================================
+fastMaLen  = input.int(8,  "Fast MA Length", minval=1, group="MA Cloud")
+fastMaType = input.string("EMA", "Fast MA Type", options=["SMA","EMA","WMA","HMA","RMA","VWMA"], group="MA Cloud")
+slowMaLen  = input.int(21, "Slow MA Length", minval=1, group="MA Cloud")
+slowMaType = input.string("EMA", "Slow MA Type", options=["SMA","EMA","WMA","HMA","RMA","VWMA"], group="MA Cloud")
+maSrc      = input.source(close, "MA Source", group="MA Cloud")
+maTf       = input.timeframe("", "MA Cloud Timeframe (blank = chart TF)", group="MA Cloud")
+maUsePrev  = input.bool(false, "MA Cloud: use PREVIOUS closed HTF bar (stable, no intra-bar swing)", group="MA Cloud")
+
+showCloud   = input.bool(true,  "Plot MA cloud on chart",       group="MA Cloud")
+cloudBullCol = input.color(color.new(color.green, 70), "Cloud Bull Fill (Fast>Slow)", group="MA Cloud")
+cloudBearCol = input.color(color.new(color.red,   70), "Cloud Bear Fill (Fast<Slow)", group="MA Cloud")
+fastLineCol  = input.color(color.aqua,   "Fast MA Line", group="MA Cloud")
+slowLineCol  = input.color(color.orange, "Slow MA Line", group="MA Cloud")
+
+// ========================================================================
+// === Bar color inputs (8 combos) ========================================
+// ========================================================================
+// "In agreement" defaults (regime and MA cloud both point the same direction)
+colPR_FAS = input.color(defval=color.new(#00E676, 0), title="STRONG BULL  -  Big3 above 0 & rising, Fast MA above Slow MA", group="Bar Colors - In Agreement")
+colNF_FBS = input.color(defval=color.new(#FF1744, 0), title="STRONG BEAR  -  Big3 below 0 & falling, Fast MA below Slow MA", group="Bar Colors - In Agreement")
+
+// The other 6 combos (default grey) - regime vs MA cloud disagree, or momentum is stalling
+greyDefault = color.new(#808080, 0)
+colPR_FBS = input.color(defval=greyDefault, title="DIVERGENCE BULL  -  Big3 above 0 & rising, but Fast MA below Slow MA", group="Bar Colors - Conflicted")
+colPF_FAS = input.color(defval=greyDefault, title="BULL STALLING    -  Big3 above 0 & falling, Fast MA above Slow MA",   group="Bar Colors - Conflicted")
+colPF_FBS = input.color(defval=greyDefault, title="BULL BREAKDOWN   -  Big3 above 0 & falling, Fast MA below Slow MA",   group="Bar Colors - Conflicted")
+colNF_FAS = input.color(defval=greyDefault, title="DIVERGENCE BEAR  -  Big3 below 0 & falling, but Fast MA above Slow MA", group="Bar Colors - Conflicted")
+colNR_FAS = input.color(defval=greyDefault, title="BEAR REVERSAL    -  Big3 below 0 & rising, Fast MA above Slow MA",    group="Bar Colors - Conflicted")
+colNR_FBS = input.color(defval=greyDefault, title="BEAR STALLING    -  Big3 below 0 & rising, Fast MA below Slow MA",    group="Bar Colors - Conflicted")
+
+// ========================================================================
+// === Zero-cross label inputs ============================================
+// ========================================================================
+showLabels  = input.bool(true,  "Show Big3 zero-cross labels", group="Zero-Cross Labels")
+bullText    = input.string("BULL",  "Bullish cross text", group="Zero-Cross Labels")
+bearText    = input.string("BEAR",  "Bearish cross text", group="Zero-Cross Labels")
+labelSize   = input.string("small", "Label size", options=["tiny","small","normal","large"], group="Zero-Cross Labels")
+bullLblBg   = input.color(color.new(#00E676, 0), "Bullish label background", group="Zero-Cross Labels")
+bearLblBg   = input.color(color.new(#FF1744, 0), "Bearish label background", group="Zero-Cross Labels")
+lblTextCol  = input.color(color.white, "Label text color",    group="Zero-Cross Labels")
+
+// ========================================================================
+// === Regime Banner inputs ===============================================
+// ========================================================================
+showBanner    = input.bool(true, "Show regime banner", group="Regime Banner")
+bannerPosStr  = input.string("top right", "Banner position",
+     options=["top right","middle right","bottom right","top left","middle left","bottom left","top center","middle center","bottom center"],
+     group="Regime Banner")
+bannerSizeStr = input.string("normal", "Banner text size", options=["tiny","small","normal","large","huge"], group="Regime Banner")
+
+colStrongBuy  = input.color(color.new(#00E676, 0), "STRONG BUY color",  group="Regime Banner")
+colStrongSell = input.color(color.new(#FF1744, 0), "STRONG SELL color", group="Regime Banner")
+colOkBuy      = input.color(color.new(#2E7D32, 0), "OK BUY color",      group="Regime Banner")
+colOkSell     = input.color(color.new(#B71C1C, 0), "OK SELL color",     group="Regime Banner")
+colNeutral    = input.color(color.new(#616161, 0), "NEUTRAL color",     group="Regime Banner")
+bannerTextCol = input.color(color.white, "Banner text color",           group="Regime Banner")
+
+// ========================================================================
+// === Entry / Exit Signal inputs =========================================
+// ========================================================================
+showStrongBuyLbl  = input.bool(true,  "Show STRONG BUY entry label",  group="Entry / Exit Signals")
+showOkBuyLbl      = input.bool(true,  "Show OK BUY entry label",      group="Entry / Exit Signals")
+showStrongSellLbl = input.bool(true,  "Show STRONG SELL entry label", group="Entry / Exit Signals")
+showOkSellLbl     = input.bool(true,  "Show OK SELL entry label",     group="Entry / Exit Signals")
+showExitLongLbl   = input.bool(true,  "Show EXIT LONG label",         group="Entry / Exit Signals")
+showExitShortLbl  = input.bool(true,  "Show EXIT SHORT label",        group="Entry / Exit Signals")
+signalSizeStr     = input.string("small", "Signal label size", options=["tiny","small","normal","large"], group="Entry / Exit Signals")
+exitLblBg         = input.color(color.new(color.gray, 20), "EXIT label background", group="Entry / Exit Signals")
+
+// ========================================================================
+// === MA dispatcher ======================================================
+// ========================================================================
+maPick(s, len, t) =>
+    t == "SMA"  ? ta.sma(s, len) :
+     t == "EMA"  ? ta.ema(s, len) :
+     t == "WMA"  ? ta.wma(s, len) :
+     t == "HMA"  ? ta.hma(s, len) :
+     t == "RMA"  ? ta.rma(s, len) :
+     t == "VWMA" ? ta.vwma(s, len) :
+     ta.ema(s, len)
+
+// ========================================================================
+// === Big3 Diff on selected TF ===========================================
+// ========================================================================
+// offs = 0 -> current (forming) HTF bar; offs = 1 -> previous closed HTF bar
+diffCalc(offs) =>
+    v = ta.ema(src, fastLength) - ta.ema(src, slowLength)
+    a = ta.ema(v, macdLength)
+    d = v - a
+    cur  = d[offs]
+    prev = d[offs + 1]
+    // Cross detection at the chosen offset
+    cu = cur > 0 and prev <= 0
+    cd = cur < 0 and prev >= 0
+    [cur, prev, cu, cd]
+
+lh = useLookahead ? barmerge.lookahead_on : barmerge.lookahead_off
+big3Offset = big3UsePrev ? 1 : 0
+[diff, diffPrev, htfCrossUp, htfCrossDn] = request.security(syminfo.tickerid, tf, diffCalc(big3Offset), lookahead=lh)
+
+regimePosRising  = diff >= 0 and diff >  diffPrev
+regimePosFalling = diff >= 0 and diff <= diffPrev
+regimeNegFalling = diff <  0 and diff <  diffPrev
+regimeNegRising  = diff <  0 and diff >= diffPrev
+
+// ========================================================================
+// === MA cloud on selected TF ============================================
+// ========================================================================
+maCalc(offs) =>
+    f = maPick(maSrc, fastMaLen, fastMaType)
+    s = maPick(maSrc, slowMaLen, slowMaType)
+    [f[offs], s[offs]]
+
+maOffset = maUsePrev ? 1 : 0
+[fastMa, slowMa] = request.security(syminfo.tickerid, maTf, maCalc(maOffset), lookahead=lh)
+
+fastAboveSlow = fastMa > slowMa
+fastBelowSlow = fastMa < slowMa
+
+// ========================================================================
+// === Combo -> bar color =================================================
+// One barcolor() call per combo so each shows up named in the Style tab.
+// na = "don't paint" -> next non-na call wins.
+// ========================================================================
+isStrongBull     = regimePosRising  and fastAboveSlow
+isStrongBear     = regimeNegFalling and fastBelowSlow
+isDivergenceBull = regimePosRising  and fastBelowSlow
+isBullStalling   = regimePosFalling and fastAboveSlow
+isBullBreakdown  = regimePosFalling and fastBelowSlow
+isDivergenceBear = regimeNegFalling and fastAboveSlow
+isBearReversal   = regimeNegRising  and fastAboveSlow
+isBearStalling   = regimeNegRising  and fastBelowSlow
+
+barcolor(isStrongBull     ? colPR_FAS : na, title="STRONG BULL  (Big3 +rising, Fast>Slow)")
+barcolor(isStrongBear     ? colNF_FBS : na, title="STRONG BEAR  (Big3 -falling, Fast<Slow)")
+barcolor(isDivergenceBull ? colPR_FBS : na, title="DIVERGENCE BULL  (Big3 +rising, Fast<Slow)")
+barcolor(isBullStalling   ? colPF_FAS : na, title="BULL STALLING  (Big3 +falling, Fast>Slow)")
+barcolor(isBullBreakdown  ? colPF_FBS : na, title="BULL BREAKDOWN  (Big3 +falling, Fast<Slow)")
+barcolor(isDivergenceBear ? colNF_FAS : na, title="DIVERGENCE BEAR  (Big3 -falling, Fast>Slow)")
+barcolor(isBearReversal   ? colNR_FAS : na, title="BEAR REVERSAL  (Big3 -rising, Fast>Slow)")
+barcolor(isBearStalling   ? colNR_FBS : na, title="BEAR STALLING  (Big3 -rising, Fast<Slow)")
+
+// ========================================================================
+// === Cloud plot + fill ==================================================
+// ========================================================================
+fastP = plot(showCloud ? fastMa : na, "Fast MA", color=fastLineCol, linewidth=1)
+slowP = plot(showCloud ? slowMa : na, "Slow MA", color=slowLineCol, linewidth=1)
+fill(fastP, slowP, color = fastAboveSlow ? cloudBullCol : cloudBearCol, title="MA Cloud")
+
+// ========================================================================
+// === Zero-cross labels (Big3 Diff only) =================================
+// ========================================================================
+crossUp = htfCrossUp and not htfCrossUp[1]
+crossDn = htfCrossDn and not htfCrossDn[1]
+
+sizeMap = labelSize == "tiny"  ? size.tiny  :
+          labelSize == "small" ? size.small :
+          labelSize == "large" ? size.large : size.normal
+
+if showLabels and crossUp
+    label.new(bar_index, low,  bullText, yloc=yloc.belowbar, color=bullLblBg, textcolor=lblTextCol, style=label.style_label_up,   size=sizeMap)
+
+if showLabels and crossDn
+    label.new(bar_index, high, bearText, yloc=yloc.abovebar, color=bearLblBg, textcolor=lblTextCol, style=label.style_label_down, size=sizeMap)
+
+// Hidden plot of Big3 Diff so its value is accessible in the Data Window / alerts.
+// (Fast MA and Slow MA are already plotted above, so no duplicate hidden plots.)
+plot(diff, title="Big3 Diff value", display=display.none)
+
+// ========================================================================
+// === Regime category (5-state) ==========================================
+// 8 combos collapse into 5 actionable categories:
+//   STRONG BUY  = isStrongBull  (Big3 +rising & cloud bull)
+//   STRONG SELL = isStrongBear  (Big3 -falling & cloud bear)
+//   OK BUY      = bull stalling OR bear reversal (cloud bull, but Big3 not strongest)
+//   OK SELL     = bull breakdown OR bear stalling (cloud bear, but Big3 not strongest)
+//   NEUTRAL     = divergence bull or bear (regime and cloud disagree)
+// ========================================================================
+isOkBuy   = isBullStalling   or isBearReversal
+isOkSell  = isBullBreakdown  or isBearStalling
+isNeutral = isDivergenceBull or isDivergenceBear
+
+regimeText = isStrongBull ? "STRONG BUY"  :
+             isStrongBear ? "STRONG SELL" :
+             isOkBuy      ? "OK BUY"      :
+             isOkSell     ? "OK SELL"     :
+             isNeutral    ? "NEUTRAL"     : "-"
+
+regimeBgCol = isStrongBull ? colStrongBuy  :
+              isStrongBear ? colStrongSell :
+              isOkBuy      ? colOkBuy      :
+              isOkSell     ? colOkSell     :
+              isNeutral    ? colNeutral    : color.gray
+
+// Transitions (fire once per fresh entry into state)
+newStrongBuy  = isStrongBull  and not isStrongBull[1]
+newStrongSell = isStrongBear  and not isStrongBear[1]
+newOkBuy      = isOkBuy       and not isOkBuy[1]
+newOkSell     = isOkSell      and not isOkSell[1]
+newNeutral    = isNeutral     and not isNeutral[1]
+
+// Sides + exits
+isLongSide  = isStrongBull or isOkBuy
+isShortSide = isStrongBear or isOkSell
+exitLong  = isLongSide[1]  and not isLongSide
+exitShort = isShortSide[1] and not isShortSide
+
+// ========================================================================
+// === Entry / Exit labels ================================================
+// ========================================================================
+sigSize = signalSizeStr == "tiny"  ? size.tiny  :
+          signalSizeStr == "small" ? size.small :
+          signalSizeStr == "large" ? size.large : size.normal
+
+if showStrongBuyLbl and newStrongBuy
+    label.new(bar_index, low,  "STRONG BUY",  yloc=yloc.belowbar, color=colStrongBuy,  textcolor=bannerTextCol, style=label.style_label_up,   size=sigSize)
+if showOkBuyLbl and newOkBuy
+    label.new(bar_index, low,  "OK BUY",      yloc=yloc.belowbar, color=colOkBuy,      textcolor=bannerTextCol, style=label.style_label_up,   size=sigSize)
+if showStrongSellLbl and newStrongSell
+    label.new(bar_index, high, "STRONG SELL", yloc=yloc.abovebar, color=colStrongSell, textcolor=bannerTextCol, style=label.style_label_down, size=sigSize)
+if showOkSellLbl and newOkSell
+    label.new(bar_index, high, "OK SELL",     yloc=yloc.abovebar, color=colOkSell,     textcolor=bannerTextCol, style=label.style_label_down, size=sigSize)
+if showExitLongLbl and exitLong
+    label.new(bar_index, high, "EXIT L",      yloc=yloc.abovebar, color=exitLblBg,     textcolor=bannerTextCol, style=label.style_label_down, size=sigSize)
+if showExitShortLbl and exitShort
+    label.new(bar_index, low,  "EXIT S",      yloc=yloc.belowbar, color=exitLblBg,     textcolor=bannerTextCol, style=label.style_label_up,   size=sigSize)
+
+// ========================================================================
+// === Regime Banner (single color-coded box in chosen corner) ============
+// ========================================================================
+bannerPos = bannerPosStr == "top right"      ? position.top_right     :
+            bannerPosStr == "middle right"   ? position.middle_right  :
+            bannerPosStr == "bottom right"   ? position.bottom_right  :
+            bannerPosStr == "top left"       ? position.top_left      :
+            bannerPosStr == "middle left"    ? position.middle_left   :
+            bannerPosStr == "bottom left"    ? position.bottom_left   :
+            bannerPosStr == "top center"     ? position.top_center    :
+            bannerPosStr == "middle center"  ? position.middle_center :
+            position.bottom_center
+
+bannerSize = bannerSizeStr == "tiny"  ? size.tiny  :
+             bannerSizeStr == "small" ? size.small :
+             bannerSizeStr == "large" ? size.large :
+             bannerSizeStr == "huge"  ? size.huge  : size.normal
+
+var table regimeBanner = table.new(bannerPos, 1, 1, border_width=1, border_color=color.new(color.black, 50))
+
+if barstate.islast and showBanner
+    table.cell(regimeBanner, 0, 0, regimeText, text_color=bannerTextCol, bgcolor=regimeBgCol, text_size=bannerSize)
+
+// ========================================================================
+// === Alerts =============================================================
+// ========================================================================
+// Zero-cross alerts (Big3 Diff sign change)
+alertcondition(crossUp, title="Big3 Diff: Negative -> Positive", message="Big3 Diff crossed ABOVE zero on {{ticker}} TF={{interval}}")
+alertcondition(crossDn, title="Big3 Diff: Positive -> Negative", message="Big3 Diff crossed BELOW zero on {{ticker}} TF={{interval}}")
+alertcondition(crossUp or crossDn, title="Big3 Diff: Zero cross (either)", message="Big3 Diff crossed zero on {{ticker}} TF={{interval}}")
+
+// Regime entry alerts
+alertcondition(newStrongBuy,  title="STRONG BUY entry",  message="STRONG BUY on {{ticker}} TF={{interval}} at {{close}}")
+alertcondition(newOkBuy,      title="OK BUY entry",      message="OK BUY on {{ticker}} TF={{interval}} at {{close}}")
+alertcondition(newStrongSell, title="STRONG SELL entry", message="STRONG SELL on {{ticker}} TF={{interval}} at {{close}}")
+alertcondition(newOkSell,     title="OK SELL entry",     message="OK SELL on {{ticker}} TF={{interval}} at {{close}}")
+alertcondition(newNeutral,    title="NEUTRAL (sit out)", message="NEUTRAL on {{ticker}} TF={{interval}} at {{close}}")
+
+// Exit alerts
+alertcondition(exitLong,  title="EXIT LONG",  message="EXIT LONG on {{ticker}} TF={{interval}} at {{close}}")
+alertcondition(exitShort, title="EXIT SHORT", message="EXIT SHORT on {{ticker}} TF={{interval}} at {{close}}")
+
+// Combined alerts
+// 1) Strong + OK Buy/Sell entries with exits (broad - acts on every category change worth trading)
+alertcondition(newStrongBuy or newOkBuy or newStrongSell or newOkSell or exitLong or exitShort,
+     title="Strong+OK Buy/Sell + Exits",
+     message="Big3+MA signal on {{ticker}} TF={{interval}} at {{close}}")
+
+// 2) Strong-only Buy/Sell entries with exits (conservative - only fires on Strong entries and any exit)
+alertcondition(newStrongBuy or newStrongSell or exitLong or exitShort,
+     title="Strong Buy/Sell + Exits",
+     message="Big3+MA STRONG signal on {{ticker}} TF={{interval}} at {{close}}")

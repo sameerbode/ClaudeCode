@@ -1,0 +1,20 @@
+{
+  "ticker": "XOM",
+  "strategy": "moxie_fade_v3_tight",
+  "timeframe": "1d",
+  "timestamp": "2026-03-22T12:48:35.676991",
+  "metrics": {
+    "total_return_pct": -5.23,
+    "total_trades": 3,
+    "win_rate": 0.0,
+    "profit_factor": 0.0,
+    "sharpe_ratio": -1.14,
+    "max_drawdown_pct": -5.71,
+    "avg_trade_pnl_pct": -1.67,
+    "avg_win_pct": 0,
+    "avg_loss_pct": -1.67,
+    "max_consecutive_losses": 3,
+    "exposure_pct": 0.8
+  },
+  "num_trades": 3
+}

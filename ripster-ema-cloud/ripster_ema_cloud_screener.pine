@@ -1,0 +1,35 @@
+//@version=5
+indicator("Ripster EMA Cloud — Screener", shorttitle="EMA Cloud Scr", overlay=true)
+
+// ── Inputs (match the main indicator) ──────────────────────────────────
+len1 = input.int(5,  "EMA 1", minval=1)
+len2 = input.int(12, "EMA 2", minval=1)
+len3 = input.int(21, "EMA 3", minval=1)
+len4 = input.int(34, "EMA 4", minval=1)
+len5 = input.int(50, "EMA 5", minval=1)
+src  = input.source(close, "Source")
+
+// ── Calculations ────────────────────────────────────────────────────────
+ema1 = ta.ema(src, len1)
+ema2 = ta.ema(src, len2)
+ema3 = ta.ema(src, len3)
+ema4 = ta.ema(src, len4)
+ema5 = ta.ema(src, len5)
+
+shortBull = ema1 >= ema2
+longBull  = ema4 >= ema5
+bothBull  = shortBull and longBull
+bothBear  = not shortBull and not longBull
+pctVs21   = (close - ema3) / ema3 * 100     // % distance from 21 EMA
+
+// ── Plots (these become Screener columns) ──────────────────────────────
+// Booleans plot as 1 (true) / 0 (false). display.data_window keeps them
+// off the chart price scale but visible to the Pine Screener.
+plot(shortBull ? 1 : 0, "5/12 Bull",   color=shortBull ? color.lime : color.red,     display=display.data_window)
+plot(longBull  ? 1 : 0, "34/50 Bull",  color=longBull  ? color.aqua : color.fuchsia, display=display.data_window)
+plot(bothBull  ? 1 : 0, "Both Bull",   color=color.lime, display=display.data_window)
+plot(bothBear  ? 1 : 0, "Both Bear",   color=color.red,  display=display.data_window)
+plot(pctVs21,           "% vs 21 EMA", color=color.gray, display=display.data_window)
+
+// Faint on-chart lines so the main clouds are still on your regular indicator instance.
+plot(ema3, "21 EMA (ref)", color=color.new(color.yellow, 60), display=display.none)

@@ -1,0 +1,20 @@
+{
+  "ticker": "GS",
+  "strategy": "extreme_revert_extended",
+  "timeframe": "15min",
+  "timestamp": "2026-03-28T14:27:49.147693",
+  "metrics": {
+    "total_return_pct": -3.52,
+    "total_trades": 22,
+    "win_rate": 45.45,
+    "profit_factor": 1.04,
+    "sharpe_ratio": -0.15,
+    "max_drawdown_pct": -11.37,
+    "avg_trade_pnl_pct": 0.05,
+    "avg_win_pct": 1.78,
+    "avg_loss_pct": -1.4,
+    "max_consecutive_losses": 4,
+    "exposure_pct": 33.4
+  },
+  "num_trades": 22
+}

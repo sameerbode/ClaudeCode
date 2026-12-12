@@ -1,0 +1,20 @@
+{
+  "ticker": "BA",
+  "strategy": "power_dots",
+  "timeframe": "15min",
+  "timestamp": "2026-03-28T13:25:33.811409",
+  "metrics": {
+    "total_return_pct": 2.85,
+    "total_trades": 15,
+    "win_rate": 33.33,
+    "profit_factor": 1.48,
+    "sharpe_ratio": 0.15,
+    "max_drawdown_pct": -8.52,
+    "avg_trade_pnl_pct": 0.39,
+    "avg_win_pct": 3.33,
+    "avg_loss_pct": -1.09,
+    "max_consecutive_losses": 4,
+    "exposure_pct": 32.94
+  },
+  "num_trades": 15
+}

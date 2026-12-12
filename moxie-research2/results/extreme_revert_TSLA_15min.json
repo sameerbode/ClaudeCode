@@ -1,0 +1,20 @@
+{
+  "ticker": "TSLA",
+  "strategy": "extreme_revert",
+  "timeframe": "15min",
+  "timestamp": "2026-03-28T13:26:20.569069",
+  "metrics": {
+    "total_return_pct": 6.9,
+    "total_trades": 20,
+    "win_rate": 70.0,
+    "profit_factor": 2.42,
+    "sharpe_ratio": 0.33,
+    "max_drawdown_pct": -7.27,
+    "avg_trade_pnl_pct": 0.65,
+    "avg_win_pct": 1.54,
+    "avg_loss_pct": -1.43,
+    "max_consecutive_losses": 2,
+    "exposure_pct": 31.1
+  },
+  "num_trades": 20
+}

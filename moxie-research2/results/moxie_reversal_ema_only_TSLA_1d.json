@@ -1,0 +1,20 @@
+{
+  "ticker": "TSLA",
+  "strategy": "moxie_reversal_ema_only",
+  "timeframe": "1d",
+  "timestamp": "2026-03-22T15:37:53.311916",
+  "metrics": {
+    "total_return_pct": 16.02,
+    "total_trades": 3,
+    "win_rate": 33.33,
+    "profit_factor": 2.72,
+    "sharpe_ratio": 0.5,
+    "max_drawdown_pct": -12.54,
+    "avg_trade_pnl_pct": 6.75,
+    "avg_win_pct": 30.62,
+    "avg_loss_pct": -5.18,
+    "max_consecutive_losses": 2,
+    "exposure_pct": 15.37
+  },
+  "num_trades": 3
+}

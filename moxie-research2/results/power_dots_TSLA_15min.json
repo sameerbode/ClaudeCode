@@ -1,0 +1,20 @@
+{
+  "ticker": "TSLA",
+  "strategy": "power_dots",
+  "timeframe": "15min",
+  "timestamp": "2026-03-28T13:25:26.264095",
+  "metrics": {
+    "total_return_pct": -7.43,
+    "total_trades": 15,
+    "win_rate": 33.33,
+    "profit_factor": 0.63,
+    "sharpe_ratio": -0.45,
+    "max_drawdown_pct": -15.41,
+    "avg_trade_pnl_pct": -0.35,
+    "avg_win_pct": 1.81,
+    "avg_loss_pct": -1.43,
+    "max_consecutive_losses": 6,
+    "exposure_pct": 22.55
+  },
+  "num_trades": 15
+}

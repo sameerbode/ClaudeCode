@@ -1,0 +1,20 @@
+{
+  "ticker": "AMD",
+  "strategy": "slope_strength_extended",
+  "timeframe": "15min",
+  "timestamp": "2026-03-28T14:27:23.359468",
+  "metrics": {
+    "total_return_pct": -25.67,
+    "total_trades": 52,
+    "win_rate": 34.62,
+    "profit_factor": 0.62,
+    "sharpe_ratio": -0.73,
+    "max_drawdown_pct": -33.15,
+    "avg_trade_pnl_pct": -0.37,
+    "avg_win_pct": 2.08,
+    "avg_loss_pct": -1.67,
+    "max_consecutive_losses": 8,
+    "exposure_pct": 44.05
+  },
+  "num_trades": 52
+}

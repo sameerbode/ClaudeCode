@@ -1,0 +1,65 @@
+[
+  {
+    "ticker": "MARA",
+    "signal": "SHORT",
+    "source": "regime_rider",
+    "price_when_added": 8.58,
+    "entry_price": 8.28,
+    "added_date": "2026-03-26",
+    "notes": ""
+  },
+  {
+    "ticker": "MRNA",
+    "signal": "LONG",
+    "source": "regime_rider",
+    "price_when_added": 53.57,
+    "entry_price": 27.7,
+    "added_date": "2026-03-26",
+    "notes": ""
+  },
+  {
+    "ticker": "XOM",
+    "signal": "LONG",
+    "source": "regime_rider",
+    "price_when_added": 165.43,
+    "entry_price": 112.96,
+    "added_date": "2026-03-26",
+    "notes": ""
+  },
+  {
+    "ticker": "META",
+    "signal": "SHORT",
+    "source": "regime_rider",
+    "price_when_added": 547.54,
+    "entry_price": 644.31,
+    "added_date": "2026-03-26",
+    "notes": ""
+  },
+  {
+    "ticker": "RCAT",
+    "signal": "LONG",
+    "source": "regime_rider",
+    "price_when_added": 14,
+    "entry_price": 13.67,
+    "added_date": "2026-03-26",
+    "notes": ""
+  },
+  {
+    "ticker": "ASTS",
+    "signal": "SHORT",
+    "source": "regime_rider",
+    "price_when_added": 87.86,
+    "entry_price": 87.86,
+    "added_date": "2026-03-26",
+    "notes": ""
+  },
+  {
+    "ticker": "MRK",
+    "signal": "",
+    "source": "decision_zone",
+    "price_when_added": 119.63,
+    "entry_price": 0,
+    "added_date": "2026-03-27",
+    "notes": ""
+  }
+]

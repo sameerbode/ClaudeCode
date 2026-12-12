@@ -1,0 +1,65 @@
+//@version=5
+indicator("Ripster HTF Cloud @SamB", overlay=true)
+
+// ── Inputs ──────────────────────────────────────────────────────────────
+grp1 = "EMA Lengths"
+len1 = input.int(5,  "EMA 1 (short cloud top/bottom)", minval=1, group=grp1)
+len2 = input.int(12, "EMA 2 (short cloud top/bottom)", minval=1, group=grp1)
+len3 = input.int(21, "EMA 3 (mid line)",               minval=1, group=grp1)
+len4 = input.int(34, "EMA 4 (long cloud top/bottom)",  minval=1, group=grp1)
+len5 = input.int(50, "EMA 5 (long cloud top/bottom)",  minval=1, group=grp1)
+
+src = input.source(close, "Source", group=grp1)
+
+grpHTF = "HTF Confirmation"
+htf    = input.timeframe("60", "Higher Timeframe", group=grpHTF)
+
+grp2 = "Colors"
+midColor  = input.color(color.yellow,               "21 EMA line",  group=grp2)
+bullShort = input.color(color.new(color.green, 70), "5/12 Bull",    group=grp2)
+bearShort = input.color(color.new(color.red,   70), "5/12 Bear",    group=grp2)
+bullLong  = input.color(color.new(color.aqua,  75), "34/50 Bull",   group=grp2)
+bearLong  = input.color(color.new(color.fuchsia,75), "34/50 Bear",   group=grp2)
+
+grp3 = "Candle Coloring (LTF + HTF aligned)"
+colorCandles  = input.bool(true, "Color candles",                     group=grp3)
+colStrongBull = input.color(color.new(#00c853, 0), "Strong Bull  (5>12 & 34>50)", group=grp3)
+colStrongBear = input.color(color.new(#d50000, 0), "Strong Bear  (5<12 & 34<50)", group=grp3)
+colEarlyBull  = input.color(color.new(#ffb300, 0), "Early Bull   (5>12 & 34<50)", group=grp3)
+colEarlyBear  = input.color(color.new(#ab47bc, 0), "Early Bear   (5<12 & 34>50)", group=grp3)
+colNeutral    = input.color(color.new(#9e9e9e, 60), "HTF/LTF mismatch (grey)",    group=grp3)
+
+// ── LTF calculations ────────────────────────────────────────────────────
+ema1 = ta.ema(src, len1)
+ema2 = ta.ema(src, len2)
+ema3 = ta.ema(src, len3)
+ema4 = ta.ema(src, len4)
+ema5 = ta.ema(src, len5)
+
+// ── Plots ───────────────────────────────────────────────────────────────
+p1 = plot(ema1, "EMA 1", color=color.new(color.lime,    0))
+p2 = plot(ema2, "EMA 2", color=color.new(color.green,   0))
+plot(ema3,      "EMA 3 (mid)", color=midColor, linewidth=2)
+p4 = plot(ema4, "EMA 4", color=color.new(color.aqua,    0))
+p5 = plot(ema5, "EMA 5", color=color.new(color.fuchsia, 0))
+
+fill(p1, p2, color = ema1 >= ema2 ? bullShort : bearShort, title="5/12 Cloud")
+fill(p4, p5, color = ema4 >= ema5 ? bullLong  : bearLong,  title="34/50 Cloud")
+
+// ── HTF direction (no repaint: uses last CLOSED HTF bar) ────────────────
+htfBull = request.security(syminfo.tickerid, htf, (ta.ema(src, len1) >= ta.ema(src, len2))[1], lookahead=barmerge.lookahead_off)
+
+// ── LTF state ───────────────────────────────────────────────────────────
+shortBull = ema1 >= ema2
+longBull  = ema4 >= ema5
+ltfBull   = shortBull
+
+stackColor = shortBull  and longBull        ? colStrongBull :
+             not shortBull and not longBull ? colStrongBear :
+             shortBull  and not longBull    ? colEarlyBull  :
+                                              colEarlyBear
+
+aligned  = ltfBull == htfBull
+candleCol = aligned ? stackColor : colNeutral
+
+barcolor(colorCandles ? candleCol : na, title="HTF-gated bar color")

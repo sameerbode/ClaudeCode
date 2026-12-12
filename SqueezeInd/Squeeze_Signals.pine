@@ -1,0 +1,19 @@
+//@version=5
+indicator("ST Big3 Squeeze Signals", shorttitle="Sqz Signals", overlay=true)
+
+fastLength  = input.int(24, "Fast EMA Length")
+slowLength  = input.int(52, "Slow EMA Length")
+macdLength  = input.int(9,  "Signal EMA Length")
+
+value = ta.ema(close, fastLength) - ta.ema(close, slowLength)
+avg   = ta.ema(value, macdLength)
+diff  = value - avg
+
+buySignal  = ta.crossover(diff, 0)
+sellSignal = ta.crossunder(diff, 0)
+
+plotshape(buySignal,  title="BUY",  location=location.belowbar, style=shape.triangleup,   size=size.small, color=color.green, text="BUY",  textcolor=color.white)
+plotshape(sellSignal, title="SELL", location=location.abovebar, style=shape.triangledown, size=size.small, color=color.red,   text="SELL", textcolor=color.white)
+
+alertcondition(buySignal,  title="Squeeze BUY",  message="Squeeze BUY: Diff crossed above 0 on {{ticker}} {{interval}}")
+alertcondition(sellSignal, title="Squeeze SELL", message="Squeeze SELL: Diff crossed below 0 on {{ticker}} {{interval}}")

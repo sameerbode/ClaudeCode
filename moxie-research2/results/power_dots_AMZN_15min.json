@@ -1,0 +1,20 @@
+{
+  "ticker": "AMZN",
+  "strategy": "power_dots",
+  "timeframe": "15min",
+  "timestamp": "2026-03-28T13:25:28.425873",
+  "metrics": {
+    "total_return_pct": -1.63,
+    "total_trades": 15,
+    "win_rate": 33.33,
+    "profit_factor": 1.15,
+    "sharpe_ratio": -0.04,
+    "max_drawdown_pct": -7.69,
+    "avg_trade_pnl_pct": 0.11,
+    "avg_win_pct": 1.94,
+    "avg_loss_pct": -0.81,
+    "max_consecutive_losses": 3,
+    "exposure_pct": 23.93
+  },
+  "num_trades": 15
+}

@@ -1,0 +1,20 @@
+{
+  "ticker": "AAPL",
+  "strategy": "moxie_reversal_ema_only",
+  "timeframe": "1d",
+  "timestamp": "2026-03-22T15:37:53.193254",
+  "metrics": {
+    "total_return_pct": 22.56,
+    "total_trades": 1,
+    "win_rate": 100.0,
+    "profit_factor": 227679958.28,
+    "sharpe_ratio": 1.19,
+    "max_drawdown_pct": -5.17,
+    "avg_trade_pnl_pct": 23.97,
+    "avg_win_pct": 23.97,
+    "avg_loss_pct": 0,
+    "max_consecutive_losses": 0,
+    "exposure_pct": 18.56
+  },
+  "num_trades": 1
+}

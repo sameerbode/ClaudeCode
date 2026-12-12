@@ -1,0 +1,20 @@
+{
+  "ticker": "AAPL",
+  "strategy": "moxie_sizing",
+  "timeframe": "1d",
+  "timestamp": "2026-03-21T09:27:31.194584",
+  "metrics": {
+    "total_return_pct": 5.36,
+    "total_trades": 67,
+    "win_rate": 47.76,
+    "profit_factor": 1.15,
+    "sharpe_ratio": 0.23,
+    "max_drawdown_pct": -31.97,
+    "avg_trade_pnl_pct": 0.3,
+    "avg_win_pct": 3.58,
+    "avg_loss_pct": -2.7,
+    "max_consecutive_losses": 6,
+    "exposure_pct": 98.6
+  },
+  "num_trades": 67
+}

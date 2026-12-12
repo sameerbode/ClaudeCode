@@ -1,0 +1,20 @@
+{
+  "ticker": "META",
+  "strategy": "moxie_reversal_ema_only_10y",
+  "timeframe": "1d",
+  "timestamp": "2026-03-22T15:59:24.506938",
+  "metrics": {
+    "total_return_pct": -23.39,
+    "total_trades": 10,
+    "win_rate": 40.0,
+    "profit_factor": 0.37,
+    "sharpe_ratio": -0.33,
+    "max_drawdown_pct": -33.93,
+    "avg_trade_pnl_pct": -2.4,
+    "avg_win_pct": 3.36,
+    "avg_loss_pct": -6.24,
+    "max_consecutive_losses": 4,
+    "exposure_pct": 8.03
+  },
+  "num_trades": 10
+}

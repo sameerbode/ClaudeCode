@@ -1,0 +1,20 @@
+{
+  "ticker": "AMD",
+  "strategy": "moxie_reversal_10y",
+  "timeframe": "1d",
+  "timestamp": "2026-03-22T15:59:31.695046",
+  "metrics": {
+    "total_return_pct": 27.06,
+    "total_trades": 16,
+    "win_rate": 37.5,
+    "profit_factor": 1.4,
+    "sharpe_ratio": 0.24,
+    "max_drawdown_pct": -33.44,
+    "avg_trade_pnl_pct": 2.73,
+    "avg_win_pct": 19.79,
+    "avg_loss_pct": -7.51,
+    "max_consecutive_losses": 4,
+    "exposure_pct": 4.02
+  },
+  "num_trades": 16
+}

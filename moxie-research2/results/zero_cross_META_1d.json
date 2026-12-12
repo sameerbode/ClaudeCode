@@ -1,0 +1,20 @@
+{
+  "ticker": "META",
+  "strategy": "zero_cross",
+  "timeframe": "1d",
+  "timestamp": "2026-03-21T09:06:50.590470",
+  "metrics": {
+    "total_return_pct": 22.5,
+    "total_trades": 10,
+    "win_rate": 50.0,
+    "profit_factor": 1.49,
+    "sharpe_ratio": 0.59,
+    "max_drawdown_pct": -24.02,
+    "avg_trade_pnl_pct": 1.9,
+    "avg_win_pct": 10.09,
+    "avg_loss_pct": -6.28,
+    "max_consecutive_losses": 3,
+    "exposure_pct": 34.53
+  },
+  "num_trades": 10
+}

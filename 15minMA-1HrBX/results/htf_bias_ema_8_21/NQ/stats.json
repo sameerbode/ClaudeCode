@@ -1,0 +1,23 @@
+{
+  "trades": 11013,
+  "n_wins": 3019,
+  "n_losses": 7967,
+  "win_rate": 27.41,
+  "profit_factor": 1.07,
+  "avg_win": 85.07883,
+  "avg_loss": -30.13415,
+  "expectancy": 1.52313,
+  "net": 16774.25,
+  "max_dd": -4751.5,
+  "net_over_dd": 3.53,
+  "symbol": "NQ",
+  "contract": "Micro E-mini Nasdaq-100 (MNQ)",
+  "usd_per_point": 2.0,
+  "total_pnl_usd": 33548.5,
+  "max_dd_usd": -9503.0,
+  "avg_bars_held": 21.59,
+  "n_longs": 5510,
+  "n_shorts": 5503,
+  "start": "2016-04-11 05:30:00+00:00",
+  "end": "2026-04-10 21:00:00+00:00"
+}

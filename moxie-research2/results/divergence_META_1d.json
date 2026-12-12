@@ -1,0 +1,20 @@
+{
+  "ticker": "META",
+  "strategy": "divergence",
+  "timeframe": "1d",
+  "timestamp": "2026-03-21T09:27:28.987685",
+  "metrics": {
+    "total_return_pct": -17.3,
+    "total_trades": 7,
+    "win_rate": 14.29,
+    "profit_factor": 0.19,
+    "sharpe_ratio": -0.85,
+    "max_drawdown_pct": -23.0,
+    "avg_trade_pnl_pct": -2.57,
+    "avg_win_pct": 5.06,
+    "avg_loss_pct": -3.84,
+    "max_consecutive_losses": 6,
+    "exposure_pct": 10.98
+  },
+  "num_trades": 7
+}

@@ -1,0 +1,17 @@
+{
+  "mcp": {
+    "servers": {
+      "playwright": {
+        "type": "local",
+        "command": [
+          "npx",
+          "@playwright/mcp@latest",
+          "--browser",
+          "chromium",
+          "--cdp-endpoint",
+          "http://127.0.0.1:9222"
+        ]
+      }
+    }
+  }
+}

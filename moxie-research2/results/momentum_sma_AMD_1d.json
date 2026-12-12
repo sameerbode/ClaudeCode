@@ -1,0 +1,20 @@
+{
+  "ticker": "AMD",
+  "strategy": "momentum_sma",
+  "timeframe": "1d",
+  "timestamp": "2026-03-21T09:06:53.583590",
+  "metrics": {
+    "total_return_pct": -36.25,
+    "total_trades": 30,
+    "win_rate": 20.0,
+    "profit_factor": 0.67,
+    "sharpe_ratio": -0.39,
+    "max_drawdown_pct": -50.07,
+    "avg_trade_pnl_pct": -1.14,
+    "avg_win_pct": 16.9,
+    "avg_loss_pct": -5.64,
+    "max_consecutive_losses": 10,
+    "exposure_pct": 62.87
+  },
+  "num_trades": 30
+}

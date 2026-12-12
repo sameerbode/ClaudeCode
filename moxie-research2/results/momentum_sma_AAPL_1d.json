@@ -1,0 +1,20 @@
+{
+  "ticker": "AAPL",
+  "strategy": "momentum_sma",
+  "timeframe": "1d",
+  "timestamp": "2026-03-21T09:06:52.671007",
+  "metrics": {
+    "total_return_pct": -20.53,
+    "total_trades": 21,
+    "win_rate": 19.05,
+    "profit_factor": 0.64,
+    "sharpe_ratio": -0.41,
+    "max_drawdown_pct": -36.36,
+    "avg_trade_pnl_pct": -0.89,
+    "avg_win_pct": 12.27,
+    "avg_loss_pct": -3.99,
+    "max_consecutive_losses": 8,
+    "exposure_pct": 60.68
+  },
+  "num_trades": 21
+}

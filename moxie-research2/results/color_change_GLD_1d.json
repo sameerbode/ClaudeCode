@@ -1,0 +1,20 @@
+{
+  "ticker": "GLD",
+  "strategy": "color_change",
+  "timeframe": "1d",
+  "timestamp": "2026-03-21T09:06:52.466855",
+  "metrics": {
+    "total_return_pct": 2.04,
+    "total_trades": 19,
+    "win_rate": 31.58,
+    "profit_factor": 0.83,
+    "sharpe_ratio": 0.14,
+    "max_drawdown_pct": -14.47,
+    "avg_trade_pnl_pct": -0.19,
+    "avg_win_pct": 5.15,
+    "avg_loss_pct": -2.65,
+    "max_consecutive_losses": 5,
+    "exposure_pct": 50.3
+  },
+  "num_trades": 19
+}

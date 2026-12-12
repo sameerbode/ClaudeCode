@@ -1,0 +1,20 @@
+{
+  "ticker": "WMT",
+  "strategy": "s1_v1.2_dual_tf",
+  "timeframe": "1d",
+  "timestamp": "2026-03-21T10:28:32.773923",
+  "metrics": {
+    "total_return_pct": -3.17,
+    "total_trades": 16,
+    "win_rate": 37.5,
+    "profit_factor": 1.0,
+    "sharpe_ratio": -0.1,
+    "max_drawdown_pct": -23.05,
+    "avg_trade_pnl_pct": 0.06,
+    "avg_win_pct": 4.16,
+    "avg_loss_pct": -2.41,
+    "max_consecutive_losses": 5,
+    "exposure_pct": 30.34
+  },
+  "num_trades": 16
+}

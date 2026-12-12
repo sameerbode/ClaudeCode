@@ -1,0 +1,189 @@
+//@version=5
+indicator("Inside Bar Breakout + Retest", overlay=true, max_boxes_count=500, max_labels_count=500)
+
+// ─── Zone Settings ───
+grpZone     = "Zone Settings"
+zoneExtend  = input.int(50, "Extend Zone (bars)", minval=5, maxval=500, group=grpZone)
+zonePadPct  = input.float(0.1, "Zone Padding %", minval=0, maxval=5, step=0.05, group=grpZone, tooltip="Expand zone top/bottom by this % of zone height")
+maxZones    = input.int(20, "Max Active Zones", minval=5, maxval=50, group=grpZone)
+killOnTouch = input.bool(true, "Remove Zone After Retest Signal", group=grpZone)
+
+// ─── Signal Settings ───
+grpSig      = "Signal Settings"
+retestType  = input.string("Wick Touch", "Retest Trigger", options=["Wick Touch", "Close Inside", "Close Through"], group=grpSig)
+showRetestLabels = input.bool(true, "Show Retest Buy/Sell Labels", group=grpSig)
+
+// ─── Colors ───
+grpColor    = "Colors"
+pendingColor = input.color(color.new(#ffeb3b, 80), "Pending Zone Fill (not yet fired)", group=grpColor)
+pendingBord  = input.color(color.new(#ffeb3b, 40), "Pending Zone Border", group=grpColor)
+upZoneColor  = input.color(color.new(#00c853, 80), "Fired Up Zone Fill", group=grpColor)
+upBorder     = input.color(color.new(#00c853, 40), "Fired Up Zone Border", group=grpColor)
+dnZoneColor  = input.color(color.new(#ff1744, 80), "Fired Down Zone Fill", group=grpColor)
+dnBorder     = input.color(color.new(#ff1744, 40), "Fired Down Zone Border", group=grpColor)
+
+// ─── Inside Bar Detection ───
+isInside = high <= high[1] and low >= low[1]
+
+// First inside bar = the bar where isInside becomes true after a non-inside bar
+firstInside = isInside and not isInside[1]
+
+// Previous candle = the bar right before the first inside bar
+// Its high/low defines the range that must be broken
+prevH = high[1]  // on the firstInside bar, [1] is the Previous Candle
+prevL = low[1]
+
+// ─── Zone Tracking ───
+var box[]   zoneBoxes  = array.new_box()
+var float[] zoneTops   = array.new_float()   // zone upper boundary
+var float[] zoneBots   = array.new_float()   // zone lower boundary
+var float[] zonePrevH  = array.new_float()   // previous candle high (breakout level)
+var float[] zonePrevL  = array.new_float()   // previous candle low (breakdown level)
+var int[]   zoneTypes  = array.new_int()     // 0 = pending, +1 = fired up, -1 = fired down
+var int[]   zoneBars   = array.new_int()     // bar_index when created
+var int[]   zoneExpiry = array.new_int()     // bar_index when zone expires
+
+// ─── Create Zone on FIRST Inside Bar ───
+if firstInside
+    zTop = high    // inside bar high
+    zBot = low     // inside bar low
+    pad  = (zTop - zBot) * zonePadPct / 100
+    zTop := zTop + pad
+    zBot := zBot - pad
+    b = box.new(bar_index, zTop, bar_index + zoneExtend, zBot,
+         bgcolor=pendingColor, border_color=pendingBord, border_width=1)
+    array.push(zoneBoxes, b)
+    array.push(zoneTops, zTop)
+    array.push(zoneBots, zBot)
+    array.push(zonePrevH, prevH)
+    array.push(zonePrevL, prevL)
+    array.push(zoneTypes, 0)
+    array.push(zoneBars, bar_index)
+    array.push(zoneExpiry, bar_index + zoneExtend)
+
+// ─── Expand Zone if More Inside Bars Follow ───
+// If current bar is also inside AND the most recent zone is still pending,
+// widen the zone box to include this bar's range
+if isInside and not firstInside and array.size(zoneBoxes) > 0
+    lastIdx = array.size(zoneBoxes) - 1
+    if array.get(zoneTypes, lastIdx) == 0
+        bx    = array.get(zoneBoxes, lastIdx)
+        curTop = array.get(zoneTops, lastIdx)
+        curBot = array.get(zoneBots, lastIdx)
+        pad    = (high - low) * zonePadPct / 100
+        newTop = math.max(curTop, high + pad)
+        newBot = math.min(curBot, low - pad)
+        array.set(zoneTops, lastIdx, newTop)
+        array.set(zoneBots, lastIdx, newBot)
+        box.set_top(bx, newTop)
+        box.set_bottom(bx, newBot)
+
+// Cap total zones
+while array.size(zoneBoxes) > maxZones
+    box.delete(array.shift(zoneBoxes))
+    array.shift(zoneTops)
+    array.shift(zoneBots)
+    array.shift(zonePrevH)
+    array.shift(zonePrevL)
+    array.shift(zoneTypes)
+    array.shift(zoneBars)
+    array.shift(zoneExpiry)
+
+// ─── Check for Firing + Retests ───
+var bool retestBuy  = false
+var bool retestSell = false
+retestBuy  := false
+retestSell := false
+
+if array.size(zoneBoxes) > 0
+    for i = array.size(zoneBoxes) - 1 to 0
+        if i >= array.size(zoneBoxes)
+            continue
+
+        zTop  = array.get(zoneTops, i)
+        zBot  = array.get(zoneBots, i)
+        zType = array.get(zoneTypes, i)
+        zExp  = array.get(zoneExpiry, i)
+        zBar  = array.get(zoneBars, i)
+        zpH   = array.get(zonePrevH, i)
+        zpL   = array.get(zonePrevL, i)
+
+        // Expire old zones
+        if bar_index > zExp
+            box.delete(array.get(zoneBoxes, i))
+            array.remove(zoneBoxes, i)
+            array.remove(zoneTops, i)
+            array.remove(zoneBots, i)
+            array.remove(zonePrevH, i)
+            array.remove(zonePrevL, i)
+            array.remove(zoneTypes, i)
+            array.remove(zoneBars, i)
+            array.remove(zoneExpiry, i)
+            continue
+
+        // ── PENDING zones: check if this bar fires it ──
+        if zType == 0 and bar_index > zBar
+            // Not inside anymore = potential firing bar
+            if not isInside
+                if close > zpH  // Fired UP
+                    array.set(zoneTypes, i, 1)
+                    bx = array.get(zoneBoxes, i)
+                    box.set_bgcolor(bx, upZoneColor)
+                    box.set_border_color(bx, upBorder)
+                    label.new(bar_index, low, "▲ FIRED UP",
+                         style=label.style_label_up, color=color.new(#00c853, 20),
+                         textcolor=color.white, size=size.tiny)
+
+                else if close < zpL  // Fired DOWN
+                    array.set(zoneTypes, i, -1)
+                    bx = array.get(zoneBoxes, i)
+                    box.set_bgcolor(bx, dnZoneColor)
+                    box.set_border_color(bx, dnBorder)
+                    label.new(bar_index, high, "▼ FIRED DOWN",
+                         style=label.style_label_down, color=color.new(#ff1744, 20),
+                         textcolor=color.white, size=size.tiny)
+
+                // Closed between prev high and prev low = not a firing bar,
+                // could still be another inside-ish bar, zone stays pending
+
+        // ── FIRED zones: check for retest ──
+        else if zType != 0 and bar_index > zBar + 1
+            touched = switch retestType
+                "Wick Touch"    => (zType == 1 ? (low <= zTop and low >= zBot) : (high >= zBot and high <= zTop))
+                "Close Inside"  => close >= zBot and close <= zTop
+                "Close Through" => close >= zBot and close <= zTop
+                => (zType == 1 ? (low <= zTop and low >= zBot) : (high >= zBot and high <= zTop))
+
+            if touched
+                if zType == 1
+                    retestBuy := true
+                    if showRetestLabels
+                        label.new(bar_index, low, "BUY",
+                             style=label.style_label_up, color=color.new(#00c853, 0),
+                             textcolor=color.white, size=size.normal)
+                else
+                    retestSell := true
+                    if showRetestLabels
+                        label.new(bar_index, high, "SELL",
+                             style=label.style_label_down, color=color.new(#ff1744, 0),
+                             textcolor=color.white, size=size.normal)
+
+                if killOnTouch
+                    box.delete(array.get(zoneBoxes, i))
+                    array.remove(zoneBoxes, i)
+                    array.remove(zoneTops, i)
+                    array.remove(zoneBots, i)
+                    array.remove(zonePrevH, i)
+                    array.remove(zonePrevL, i)
+                    array.remove(zoneTypes, i)
+                    array.remove(zoneBars, i)
+                    array.remove(zoneExpiry, i)
+
+// ─── Bar Coloring ───
+barcolor(isInside ? color.new(#ffeb3b, 0) : na)
+barcolor(retestBuy ? color.new(#00e676, 0) : retestSell ? color.new(#ff5252, 0) : na)
+
+// ─── Alerts ───
+alertcondition(firstInside,  "Inside Bar Formed", "Inside bar detected on {{ticker}} {{interval}}")
+alertcondition(retestBuy,    "Retest BUY",        "Price retested demand zone — BUY on {{ticker}} {{interval}}")
+alertcondition(retestSell,   "Retest SELL",        "Price retested supply zone — SELL on {{ticker}} {{interval}}")

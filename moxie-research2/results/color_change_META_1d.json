@@ -1,0 +1,20 @@
+{
+  "ticker": "META",
+  "strategy": "color_change",
+  "timeframe": "1d",
+  "timestamp": "2026-03-21T09:06:51.833844",
+  "metrics": {
+    "total_return_pct": -2.52,
+    "total_trades": 12,
+    "win_rate": 41.67,
+    "profit_factor": 0.99,
+    "sharpe_ratio": 0.05,
+    "max_drawdown_pct": -23.21,
+    "avg_trade_pnl_pct": 0.35,
+    "avg_win_pct": 9.08,
+    "avg_loss_pct": -5.89,
+    "max_consecutive_losses": 4,
+    "exposure_pct": 33.53
+  },
+  "num_trades": 12
+}

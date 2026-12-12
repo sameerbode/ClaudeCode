@@ -1,0 +1,331 @@
+//@version=5
+// ST_HiLoElite (TradingView Pine v5 port of ST_HiLoEliteSTUDY.ts)
+// (c) 2026 SimplerTrading, LLC — Created by Sam Shames
+// Last update 5/5/26
+indicator("ST_HiLoElite", shorttitle="HiLoElite", overlay=false)
+
+// ─── Colors ─────────────────────────────────────────────────────────────
+color BULL    = color.rgb(0, 191, 0)
+color BEAR    = color.red
+color NEUTRAL = color.gray
+color BULL2   = color.rgb(0, 115, 255)
+color BEAR2   = color.rgb(0, 115, 255)
+color HIDE    = color.new(color.black, 100)
+
+// ─── TF Buckets ─────────────────────────────────────────────────────────
+tfSec        = timeframe.in_seconds()
+isWeeklyPlus = tfSec > 86400
+isDaily      = tfSec == 86400
+
+// ─── Stochastic Periods ─────────────────────────────────────────────────
+A1const = 80
+A2const = 20
+
+// Main stoch: KPeriod = P1, DPeriod = P2, slowing = P3
+P1 = isWeeklyPlus ? 50 : isDaily ? 99 : 50
+P2 = 3
+P3 = 3
+
+// "X" stoch: KPeriod = 20, DPeriod = 50, slowing = 3 (constant for all TFs)
+KPeriodX = 20
+DPeriodX = 50
+
+// ─── OB / OS Levels per TF ──────────────────────────────────────────────
+OB1  = isWeeklyPlus ? 28.66 : isDaily ? 29.5  : 27.6
+OB2  = isWeeklyPlus ? 34.45 : isDaily ? 33.0  : 32.0
+OB3  = isWeeklyPlus ? 37.25 : isDaily ? 34.94 : 34.9
+OB4  = isWeeklyPlus ? 40.0  : isDaily ? 38.2  : 38.0
+OB5  = isWeeklyPlus ? 43.4  : isDaily ? 41.9  : 40.0
+OB6  = isWeeklyPlus ? 47.4  : isDaily ? 43.9  : 43.9
+OB7  = isWeeklyPlus ? 50.11 : isDaily ? 49.2  : 47.9
+OB8  = isWeeklyPlus ? 55.9  : isDaily ? 52.5  : 52.4
+OB9  = isWeeklyPlus ? 58.75 : isDaily ? 55.0  : 57.05
+OB10 = isWeeklyPlus ? 62.4  : isDaily ? 59.7  : 61.0
+OB11 = isWeeklyPlus ? 65.3  : isDaily ? 62.67 : 65.4
+OB12 = isWeeklyPlus ? 67.03 : isDaily ? 65.75 : 67.9
+OB13 = isWeeklyPlus ? 68.8  : isDaily ? 68.24 : 69.95
+OB14 = isWeeklyPlus ? 72.35 : isDaily ? 71.9  : 73.0
+OB15 = isWeeklyPlus ? 73.25 : isDaily ? 73.6  : 74.5
+
+OS1  = isWeeklyPlus ? 76.25 : isDaily ? 77.95 : 75.65
+OS2  = isWeeklyPlus ? 72.55 : isDaily ? 74.0  : 73.4
+OS3  = isWeeklyPlus ? 70.11 : isDaily ? 72.36 : 71.1
+OS4  = isWeeklyPlus ? 67.5  : isDaily ? 70.0  : 70.0
+OS5  = isWeeklyPlus ? 65.85 : isDaily ? 67.07 : 67.95
+OS6  = isWeeklyPlus ? 62.6  : isDaily ? 66.22 : 65.5
+OS7  = isWeeklyPlus ? 60.5  : isDaily ? 65.5  : 63.6
+OS8  = isWeeklyPlus ? 56.4  : isDaily ? 64.5  : 62.45
+OS9  = isWeeklyPlus ? 53.0  : isDaily ? 63.0  : 59.9
+OS10 = isWeeklyPlus ? 45.3  : isDaily ? 60.3  : 58.1
+OS11 = isWeeklyPlus ? 42.5  : isDaily ? 57.0  : 55.9
+OS12 = isWeeklyPlus ? 40.0  : isDaily ? 51.67 : 48.01
+OS13 = isWeeklyPlus ? 37.4  : isDaily ? 44.25 : 45.0
+OS14 = isWeeklyPlus ? 35.15 : isDaily ? 41.95 : 42.0
+OS15 = isWeeklyPlus ? 33.2  : isDaily ? 40.0  : 39.9
+
+// ─── StochasticFull (TOS-style) ─────────────────────────────────────────
+// FastK = 100 * (close - lowest(low, KPeriod)) / (highest(high, KPeriod) - lowest(low, KPeriod))
+// FullK = EMA(FastK, slowing); FullD = EMA(FullK, DPeriod)
+stochFull(_h, _l, _c, simple int kPeriod, simple int dPeriod, simple int slowing) =>
+    ll  = ta.lowest(_l, kPeriod)
+    hh  = ta.highest(_h, kPeriod)
+    rng = hh - ll
+    fastK = rng != 0 ? 100 * (_c - ll) / rng : 50.0
+    fullK = ta.ema(fastK, slowing)
+    fullD = ta.ema(fullK, dPeriod)
+    [fullK, fullD]
+
+[SlowK,    SlowD]   = stochFull(high, low, close, P1,        P2,        P3)
+[SlowK_X,  SlowD_X] = stochFull(high, low, close, KPeriodX,  DPeriodX,  3)
+
+// ─── Crossover Defs ─────────────────────────────────────────────────────
+upD1   = ta.crossover(SlowD, OS1)
+upD2   = ta.crossover(SlowD, OS2)
+upD3   = ta.crossover(SlowD, OS3)
+upD4   = ta.crossover(SlowD, OS4)
+upD5   = ta.crossover(SlowD, OS5)
+upD6   = ta.crossover(SlowD, OS6)
+upD7   = ta.crossover(SlowD, OS7)
+upD8   = ta.crossover(SlowD, OS8)
+upD9   = ta.crossover(SlowD, OS9)
+upD10  = ta.crossover(SlowD, OS10)
+upD11  = ta.crossover(SlowD, OS11)
+upD12  = ta.crossover(SlowD, OS12)
+upD13  = ta.crossover(SlowD, OS13)
+upD14  = ta.crossover(SlowD, OS14)
+upD15  = ta.crossover(SlowD, OS15)
+
+downD1  = ta.crossunder(SlowD, OB1)
+downD2  = ta.crossunder(SlowD, OB2)
+downD3  = ta.crossunder(SlowD, OB3)
+downD4  = ta.crossunder(SlowD, OB4)
+downD5  = ta.crossunder(SlowD, OB5)
+downD6  = ta.crossunder(SlowD, OB6)
+downD7  = ta.crossunder(SlowD, OB7)
+downD8  = ta.crossunder(SlowD, OB8)
+downD9  = ta.crossunder(SlowD, OB9)
+downD10 = ta.crossunder(SlowD, OB10)
+downD11 = ta.crossunder(SlowD, OB11)
+downD12 = ta.crossunder(SlowD, OB12)
+downD13 = ta.crossunder(SlowD, OB13)
+downD14 = ta.crossunder(SlowD, OB14)
+downD15 = ta.crossunder(SlowD, OB15)
+
+// ─── OB / OS Overrides + RoC ────────────────────────────────────────────
+SlowDDiff = SlowD - SlowD[1]
+
+OBSell  = SlowD >= 85.71 and SlowD <= 87.38  and SlowDDiff <= -1.88
+OBSell2 = SlowD >= 92.11 and SlowD <= 94.329 and SlowDDiff <= -2.11
+OBSell3 = SlowD >= 80.6  and SlowD <= 100    and SlowDDiff <= -2.73
+OBSell4 = SlowD >= 87.39 and SlowD <= 91.08  and SlowDDiff <= -2.11
+
+OBBuy  = SlowD >= 90.68 and SlowD <= 93.16 and SlowDDiff >= 2.08
+OBBuy2 = SlowD >= 87    and SlowD <= 96    and SlowDDiff >= 2.5
+OBBuy3 = SlowD >= 93.48 and SlowD <= 95.43 and SlowDDiff >= 1.405
+OBBuy4 = SlowD >= 81    and SlowD <= 100   and SlowDDiff >= 3.14
+
+OSSell  = SlowD <= 24.6 and SlowD >= 12.75 and SlowDDiff <= -3.3
+OSSell2 = SlowD <= 76   and SlowD >= 1     and SlowDDiff <= -4.6
+OSSell3 = SlowD <= 100  and SlowD >= 1     and SlowDDiff <= -6
+
+OSBuy  = SlowD <= 100 and SlowD >= 37.6 and SlowDDiff >= 4
+OSBuy2 = SlowD <= 100 and SlowD >= 20.5 and SlowDDiff >= 5.05
+
+DoubleBuy  = SlowD >= SlowD[1] * 1.42 and SlowD >= 10
+DoubleBuy2 = SlowD >= SlowD[1] * 1.57 and SlowD >= 7.5 and SlowD < 10
+DoubleSell = SlowD <= SlowD[1] * 0.86 and SlowD >= 10
+
+// ─── Up / Down Aggregates ───────────────────────────────────────────────
+anyBuy = upD1 or upD2 or upD3 or upD4 or upD5 or upD6 or upD7 or upD8 or upD9 or upD10 or upD11 or upD12 or upD13 or upD14 or upD15 or OBBuy or OBBuy2 or OBBuy3 or OBBuy4 or OSBuy or OSBuy2 or DoubleBuy or DoubleBuy2
+
+anySell = downD1 or downD2 or downD3 or downD4 or downD5 or downD6 or downD7 or downD8 or downD9 or downD10 or downD11 or downD12 or downD13 or downD14 or downD15 or OSSell or OSSell2 or OSSell3 or OBSell or OBSell2 or OBSell3 or OBSell4 or DoubleSell
+
+// ─── Thrust State ───────────────────────────────────────────────────────
+var int thrust = 0
+thrust := anyBuy ? 1 : anySell ? -1 : thrust
+
+slowDColor = thrust == 1 ? BULL : thrust == -1 ? BEAR : NEUTRAL
+
+isNewBuyThrust  = thrust[1] != 1
+isNewSellThrust = thrust[1] != -1
+
+// ─── Arrow Levels ───────────────────────────────────────────────────────
+buyArrowLevel = upD1  and isNewBuyThrust ? OS1  :
+                 upD2  and isNewBuyThrust ? OS2  :
+                 upD3  and isNewBuyThrust ? OS3  :
+                 upD4  and isNewBuyThrust ? OS4  :
+                 upD5  and isNewBuyThrust ? OS5  :
+                 upD6  and isNewBuyThrust ? OS6  :
+                 upD7  and isNewBuyThrust ? OS7  :
+                 upD8  and isNewBuyThrust ? OS8  :
+                 upD9  and isNewBuyThrust ? OS9  :
+                 upD10 and isNewBuyThrust ? OS10 :
+                 upD11 and isNewBuyThrust ? OS11 :
+                 upD12 and isNewBuyThrust ? OS12 :
+                 upD13 and isNewBuyThrust ? OS13 :
+                 upD14 and isNewBuyThrust ? OS14 :
+                 upD15 and isNewBuyThrust ? OS15 :
+                 OBBuy      and isNewBuyThrust ? SlowD :
+                 OBBuy2     and isNewBuyThrust ? SlowD :
+                 OBBuy3     and isNewBuyThrust ? SlowD :
+                 OBBuy4     and isNewBuyThrust ? SlowD :
+                 OSBuy      and isNewBuyThrust ? SlowD :
+                 OSBuy2     and isNewBuyThrust ? SlowD :
+                 DoubleBuy  and isNewBuyThrust ? SlowD :
+                 DoubleBuy2 and isNewBuyThrust ? SlowD : na
+
+sellArrowLevel = downD1  and isNewSellThrust ? OB1  :
+                 downD2  and isNewSellThrust ? OB2  :
+                 downD3  and isNewSellThrust ? OB3  :
+                 downD4  and isNewSellThrust ? OB4  :
+                 downD5  and isNewSellThrust ? OB5  :
+                 downD6  and isNewSellThrust ? OB6  :
+                 downD7  and isNewSellThrust ? OB7  :
+                 downD8  and isNewSellThrust ? OB8  :
+                 downD9  and isNewSellThrust ? OB9  :
+                 downD10 and isNewSellThrust ? OB10 :
+                 downD11 and isNewSellThrust ? OB11 :
+                 downD12 and isNewSellThrust ? OB12 :
+                 downD13 and isNewSellThrust ? OB13 :
+                 downD14 and isNewSellThrust ? OB14 :
+                 downD15 and isNewSellThrust ? OB15 :
+                 OBSell     and isNewSellThrust ? SlowD :
+                 OBSell2    and isNewSellThrust ? SlowD :
+                 OBSell3    and isNewSellThrust ? SlowD :
+                 OBSell4    and isNewSellThrust ? SlowD :
+                 OSSell     and isNewSellThrust ? SlowD :
+                 OSSell2    and isNewSellThrust ? SlowD :
+                 OSSell3    and isNewSellThrust ? SlowD :
+                 DoubleSell and isNewSellThrust ? SlowD : na
+
+// ─── Plots ──────────────────────────────────────────────────────────────
+plot(SlowD, "SlowD", color=slowDColor, linewidth=4)
+hline(80, "OverBought", color=color.white, linewidth=4)
+hline(20, "OverSold",   color=color.white, linewidth=4)
+hline(50, "MidLine",    color=color.white, linewidth=4)
+
+plotshape(buyArrowLevel,  title="BuyArrow",  location=location.absolute, style=shape.triangleup,   color=color.white, size=size.small)
+plotshape(sellArrowLevel, title="SellArrow", location=location.absolute, style=shape.triangledown, color=color.white, size=size.small)
+
+// ─── Strong Thrust Detection ────────────────────────────────────────────
+buyCount = (upD1   and isNewBuyThrust ? 1 : 0) +
+           (upD2   and isNewBuyThrust ? 1 : 0) +
+           (upD3   and isNewBuyThrust ? 1 : 0) +
+           (upD4   and isNewBuyThrust ? 1 : 0) +
+           (upD5   and isNewBuyThrust ? 1 : 0) +
+           (upD6   and isNewBuyThrust ? 1 : 0) +
+           (upD7   and isNewBuyThrust ? 1 : 0) +
+           (upD8   and isNewBuyThrust ? 1 : 0) +
+           (upD9   and isNewBuyThrust ? 1 : 0) +
+           (upD10  and isNewBuyThrust ? 1 : 0) +
+           (upD11  and isNewBuyThrust ? 1 : 0) +
+           (upD12  and isNewBuyThrust ? 1 : 0) +
+           (upD13  and isNewBuyThrust ? 1 : 0) +
+           (upD14  and isNewBuyThrust ? 1 : 0) +
+           (upD15  and isNewBuyThrust ? 1 : 0) +
+           (OBBuy      and isNewBuyThrust ? 1 : 0) +
+           (OBBuy2     and isNewBuyThrust ? 1 : 0) +
+           (OBBuy3     and isNewBuyThrust ? 1 : 0) +
+           (OBBuy4     and isNewBuyThrust ? 1 : 0) +
+           (OSBuy      and isNewBuyThrust ? 1 : 0) +
+           (OSBuy2     and isNewBuyThrust ? 1 : 0) +
+           (DoubleBuy  and isNewBuyThrust ? 1 : 0) +
+           (DoubleBuy2 and isNewBuyThrust ? 1 : 0)
+
+sellCount = (downD1  and isNewSellThrust ? 1 : 0) +
+             (downD2  and isNewSellThrust ? 1 : 0) +
+             (downD3  and isNewSellThrust ? 1 : 0) +
+             (downD4  and isNewSellThrust ? 1 : 0) +
+             (downD5  and isNewSellThrust ? 1 : 0) +
+             (downD6  and isNewSellThrust ? 1 : 0) +
+             (downD7  and isNewSellThrust ? 1 : 0) +
+             (downD8  and isNewSellThrust ? 1 : 0) +
+             (downD9  and isNewSellThrust ? 1 : 0) +
+             (downD10 and isNewSellThrust ? 1 : 0) +
+             (downD11 and isNewSellThrust ? 1 : 0) +
+             (downD12 and isNewSellThrust ? 1 : 0) +
+             (downD13 and isNewSellThrust ? 1 : 0) +
+             (downD14 and isNewSellThrust ? 1 : 0) +
+             (downD15 and isNewSellThrust ? 1 : 0) +
+             (OBSell     and isNewSellThrust ? 1 : 0) +
+             (OBSell2    and isNewSellThrust ? 1 : 0) +
+             (OBSell3    and isNewSellThrust ? 1 : 0) +
+             (OBSell4    and isNewSellThrust ? 1 : 0) +
+             (OSSell     and isNewSellThrust ? 1 : 0) +
+             (OSSell2    and isNewSellThrust ? 1 : 0) +
+             (OSSell3    and isNewSellThrust ? 1 : 0) +
+             (DoubleSell and isNewSellThrust ? 1 : 0)
+
+upArrowsThisBar   = buyCount
+downArrowsThisBar = sellCount
+
+strongUpTrigger   = upArrowsThisBar   >= 2
+strongDownTrigger = downArrowsThisBar >= 2
+
+var int strongDirection = 0
+strongDirection := strongUpTrigger   ? 1 :
+                   strongDownTrigger ? -1 :
+                   strongDirection ==  1 and downArrowsThisBar >= 1 ? 0 :
+                   strongDirection == -1 and upArrowsThisBar   >= 1 ? 0 :
+                   strongDirection
+isStrong = strongDirection != 0
+
+// ─── Slingshot ──────────────────────────────────────────────────────────
+bn = bar_index + 1
+
+var int lastBuyBar  = 0
+var int lastSellBar = 0
+if anyBuy
+    lastBuyBar  := bn
+if anySell
+    lastSellBar := bn
+
+validZone = SlowD <= 40 or SlowD >= 60
+bullSlingshotEvent = anyBuy  and (bn - lastSellBar <= 2) and validZone
+bearSlingshotEvent = anySell and (bn - lastBuyBar  <= 2) and validZone
+
+var int bullSlingshotSticky = 0
+bullSlingshotSticky := bullSlingshotEvent ? 1 : anySell ? 0 : bullSlingshotSticky
+
+var int bearSlingshotSticky = 0
+bearSlingshotSticky := bearSlingshotEvent ? 1 : anyBuy ? 0 : bearSlingshotSticky
+
+// ─── Cycle / Confirmation ───────────────────────────────────────────────
+BullCycle  = SlowD > SlowD_X
+BearCycle  = SlowD < SlowD_X
+isConfirmed = (thrust == 1 and BullCycle) or (thrust == -1 and BearCycle)
+
+confirmedColor = BullCycle ? BULL : BearCycle ? BEAR : NEUTRAL
+
+BullCycle2 = SlowD_X > 80
+BearCycle2 = SlowD_X < 20
+extremeShow  = BullCycle2 or BearCycle2
+extremeColor = BullCycle2 ? BULL2 : BEAR2
+
+// ─── Labels Table ───────────────────────────────────────────────────────
+var table labelTable = table.new(position.top_right, 3, 1, border_width=0)
+
+if barstate.islast
+    // Thrust label
+    thrustText  = bullSlingshotSticky == 1 and isStrong ? "Strong Thrust *" :
+                  bearSlingshotSticky == 1 and isStrong ? "Strong Thrust *" :
+                  bullSlingshotSticky == 1                ? "Thrust *" :
+                  bearSlingshotSticky == 1                ? "Thrust *" :
+                  isStrong                                ? "Strong Thrust" :
+                  (thrust == 1 or thrust == -1)           ? "Thrust" : ""
+    thrustColor = (thrust == 1  or bullSlingshotSticky == 1) ? BULL :
+                  (thrust == -1 or bearSlingshotSticky == 1) ? BEAR : NEUTRAL
+    thrustShow = thrustText != ""
+    table.cell(labelTable, 0, 0, thrustText,
+               text_color=thrustShow ? color.white : HIDE,
+               bgcolor=thrustShow ? thrustColor : HIDE)
+
+    // Confirmed / Unconfirmed
+    confText  = isConfirmed ? "Confirmed" : "Unconfirmed"
+    confColor = isConfirmed ? confirmedColor : NEUTRAL
+    table.cell(labelTable, 1, 0, confText, text_color=color.white, bgcolor=confColor)
+
+    // Extreme
+    table.cell(labelTable, 2, 0, extremeShow ? "Extreme" : "",
+               text_color=extremeShow ? color.white : HIDE,
+               bgcolor=extremeShow ? extremeColor : HIDE)

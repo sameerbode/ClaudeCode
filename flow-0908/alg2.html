@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>Alg2 Signals — Sept 1–2</title>
+<style>
+  :root {
+    --bg: #0b0f14;
+    --panel: #131922;
+    --panel-2: #1a212c;
+    --border: #232c3a;
+    --text: #e7ecf3;
+    --dim: #8894a5;
+    --dim-2: #5a6472;
+    --green: #22c55e;
+    --red: #ef4444;
+    --amber: #f59e0b;
+    --blue: #3b82f6;
+    --violet: #8b5cf6;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0;
+    background: var(--bg);
+    color: var(--text);
+    font: 13px/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  }
+  header {
+    padding: 20px 28px 12px;
+    border-bottom: 1px solid var(--border);
+    background: linear-gradient(180deg, #131a25 0%, #0b0f14 100%);
+    position: sticky; top: 0; z-index: 20;
+  }
+  h1 {
+    margin: 0 0 8px; font-size: 20px; font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+  h1 .date { color: var(--dim); font-weight: 400; margin-left: 8px; }
+  .nav a {
+    color: var(--dim); text-decoration: none; margin-right: 14px;
+    font-size: 12px;
+  }
+  .nav a.active { color: var(--blue); }
+  .stats {
+    display: flex; gap: 24px; flex-wrap: wrap;
+    color: var(--dim); font-size: 12px; margin-top: 6px;
+  }
+  .stats b { color: var(--text); font-size: 14px; font-weight: 600; }
+
+  .controls {
+    display: flex; gap: 12px; padding: 12px 28px;
+    background: var(--panel);
+    border-bottom: 1px solid var(--border);
+    align-items: center; flex-wrap: wrap;
+    position: sticky; top: 108px; z-index: 15;
+  }
+  .controls input, .controls select {
+    background: var(--panel-2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 7px 10px;
+    border-radius: 6px;
+    font-size: 12px;
+    outline: none;
+  }
+  .controls input:focus, .controls select:focus { border-color: var(--blue); }
+  .controls input[type="search"] { width: 200px; }
+  .controls .pill {
+    padding: 5px 10px; background: var(--panel-2);
+    border: 1px solid var(--border); border-radius: 999px;
+    font-size: 11px; cursor: pointer; user-select: none;
+    color: var(--dim);
+  }
+  .pill.active { background: #1e3a5f; color: var(--text); border-color: var(--blue); }
+  .pill.bull.active { background: #14532d; color: #86efac; border-color: var(--green); }
+  .pill.bear.active { background: #7f1d1d; color: #fca5a5; border-color: var(--red); }
+  .count { color: var(--dim); font-size: 12px; margin-left: auto; }
+
+  /* Sector strip */
+  .sectors {
+    padding: 12px 28px; display: flex; gap: 8px; overflow-x: auto;
+    border-bottom: 1px solid var(--border);
+    background: var(--panel);
+  }
+  .sec {
+    flex: 0 0 auto; padding: 8px 12px;
+    background: var(--panel-2); border: 1px solid var(--border);
+    border-radius: 8px; min-width: 145px;
+  }
+  .sec .name { font-size: 11px; color: var(--dim); text-transform: uppercase; letter-spacing: .05em; }
+  .sec .val { font-size: 13.5px; font-weight: 600; margin-top: 2px; }
+  .sec .bar { height: 4px; background: #202832; border-radius: 2px; margin-top: 6px; overflow: hidden; position: relative; }
+  .sec .bar > i { position: absolute; top: 0; bottom: 0; left: 50%; }
+  .sec .bar > i.bull { background: var(--green); }
+  .sec .bar > i.bear { background: var(--red); right: 50%; left: auto; }
+
+  table {
+    width: 100%; border-collapse: collapse; font-size: 12.5px;
+  }
+  th {
+    text-align: left; font-weight: 500;
+    color: var(--dim); font-size: 11px;
+    padding: 10px 10px; border-bottom: 1px solid var(--border);
+    background: #0f141c; cursor: pointer;
+    user-select: none; white-space: nowrap;
+    position: sticky; top: 258px; z-index: 10;
+  }
+  th.num { text-align: right; }
+  th:hover { color: var(--text); }
+  th.sorted { color: var(--blue); }
+  th.sorted.asc::after  { content: " ▲"; }
+  th.sorted.desc::after { content: " ▼"; }
+  td {
+    padding: 8px 10px; border-bottom: 1px solid #1a2028;
+    white-space: nowrap; vertical-align: middle;
+  }
+  td.num { text-align: right; font-variant-numeric: tabular-nums; }
+  tr.tk:hover { background: #171e29; }
+  tr.tk.open { background: #101823; }
+  tr.detail td {
+    background: #0e141d; padding: 14px 20px 18px;
+    border-bottom: 2px solid var(--border);
+  }
+  .ticker { font-weight: 600; font-size: 13.5px; color: #f3f6fa; }
+  .badge {
+    display: inline-block; padding: 1px 6px; border-radius: 4px;
+    font-size: 10.5px; font-weight: 500; margin-left: 6px;
+  }
+  .badge.earn   { background: #3b2f0e; color: #fbbf24; }
+  .badge.sector { background: #1e293b; color: #93c5fd; }
+  .sentiment {
+    display: inline-block; width: 120px; height: 8px;
+    background: #202832; border-radius: 999px;
+    overflow: hidden; position: relative;
+    vertical-align: middle;
+  }
+  .sentiment .fill {
+    position: absolute; top: 0; bottom: 0; left: 50%;
+    background: var(--green);
+  }
+  .sentiment .fill.bear { left: auto; right: 50%; background: var(--red); }
+  .sentiment .center {
+    position: absolute; left: 50%; top: -1px; bottom: -1px;
+    width: 1px; background: var(--dim-2);
+  }
+  .netdir.bull { color: #4ade80; }
+  .netdir.bear { color: #f87171; }
+  .eod.pos { color: #4ade80; }
+  .eod.neg { color: #f87171; }
+  .conv-bar {
+    display: inline-block; width: 40px; height: 4px;
+    background: #202832; border-radius: 2px;
+    margin-left: 6px; vertical-align: middle; overflow: hidden;
+  }
+  .conv-bar > i { display: block; height: 100%; background: var(--amber); }
+  .split { display: inline-flex; align-items: center; gap: 6px; }
+  .split-bar {
+    display: inline-flex; width: 100px; height: 10px;
+    background: #202832; border-radius: 3px; overflow: hidden;
+    vertical-align: middle;
+  }
+  .split-bar > i { display:block; height:100%; }
+  .split-bar > i.green { background: #22c55e; }
+  .split-bar > i.red   { background: #ef4444; }
+  .split-pct {
+    font-size: 10.5px; color: var(--dim);
+    font-variant-numeric: tabular-nums; min-width: 42px;
+  }
+  .split-pct b.g { color: #86efac; }
+  .split-pct b.r { color: #fca5a5; }
+  .cp { color: var(--dim); font-size: 11px; }
+  .expand { color: var(--dim); font-size: 11px; padding-right: 4px; }
+  tr.tk.open .expand { color: var(--blue); }
+
+  .detail-grid {
+    display: grid; grid-template-columns: 1.5fr 1fr 1fr; gap: 24px;
+  }
+  .detail-grid h3 {
+    margin: 0 0 8px; font-size: 11px; font-weight: 600;
+    color: var(--dim); text-transform: uppercase; letter-spacing: 0.06em;
+  }
+  .detail-grid table { font-size: 11.5px; width: 100%; }
+  .detail-grid td {
+    padding: 4px 8px; border-bottom: 1px solid #1a2028;
+    white-space: nowrap;
+  }
+  .detail-grid th {
+    position: static; padding: 5px 8px;
+    background: transparent; border-bottom: 1px solid var(--border);
+    font-size: 10px;
+  }
+  .tag { display: inline-block; padding: 1px 5px; border-radius: 3px; font-size: 10px; font-weight: 500; }
+  .tag.C  { background: #14532d; color: #86efac; }
+  .tag.P  { background: #7f1d1d; color: #fca5a5; }
+  .tag.bull { background: #14532d; color: #86efac; }
+  .tag.bear { background: #7f1d1d; color: #fca5a5; }
+  .tag.sw { background: #1e3a5f; color: #93c5fd; }
+  .tag.bl { background: #3f2a5f; color: #c4b5fd; }
+  .footer {
+    padding: 24px; text-align: center;
+    color: var(--dim-2); font-size: 11px;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="nav">
+    <a href="index.html">Flow (2026-09-08)</a>
+    <a class="active">Alg2 Signals</a>
+  </div>
+  <h1>Alg2 Signals<span class="date" id="date">—</span></h1>
+  <div class="stats">
+    <span>Tickers <b id="s-tickers">—</b></span>
+    <span>Trades <b id="s-trades">—</b></span>
+    <span>Total Premium <b id="s-prem">—</b></span>
+    <span>Sectors <b id="s-sec">—</b></span>
+    <span>Filtered <b id="s-filtered">—</b></span>
+  </div>
+</header>
+
+<div class="sectors" id="secStrip"></div>
+
+<div class="controls">
+  <input type="search" id="q" placeholder="Search ticker…" autocomplete="off" />
+  <label style="color:var(--dim);font-size:11px">Min $</label>
+  <select id="minPrem">
+    <option value="0">Any</option>
+    <option value="100000">$100k</option>
+    <option value="500000" selected>$500k</option>
+    <option value="1000000">$1M</option>
+    <option value="5000000">$5M</option>
+    <option value="10000000">$10M</option>
+  </select>
+  <label style="color:var(--dim);font-size:11px">Min Conv</label>
+  <select id="minConv">
+    <option value="0">Any</option>
+    <option value="20">20%</option>
+    <option value="40">40%</option>
+    <option value="60">60%</option>
+    <option value="80">80%</option>
+  </select>
+  <label style="color:var(--dim);font-size:11px">Min #Tr</label>
+  <select id="minCnt">
+    <option value="0">Any</option>
+    <option value="10">10</option>
+    <option value="25" selected>25</option>
+    <option value="50">50</option>
+    <option value="100">100</option>
+  </select>
+  <label style="color:var(--dim);font-size:11px">Sector</label>
+  <select id="sector"><option value="">All</option></select>
+  <span class="pill" data-sent="all">All</span>
+  <span class="pill bull" data-sent="bull">Bullish</span>
+  <span class="pill bear" data-sent="bear">Bearish</span>
+  <span class="count" id="count">—</span>
+</div>
+
+<table id="tbl">
+  <thead>
+    <tr>
+      <th></th>
+      <th data-k="t">Ticker</th>
+      <th data-k="sector">Sector</th>
+      <th class="num" data-k="spot">Spot</th>
+      <th data-k="earn">Earnings</th>
+      <th class="num" data-k="total">Total $</th>
+      <th class="num" data-k="c">C / P %</th>
+      <th class="num" data-k="bull">Bull / Bear %</th>
+      <th class="num" data-k="netdir">Net Dir $</th>
+      <th class="num" data-k="cnt">#Tr</th>
+      <th class="num" data-k="edge">Edge %</th>
+      <th class="num" data-k="hitRate">Hit %</th>
+    </tr>
+  </thead>
+  <tbody id="body"></tbody>
+</table>
+
+<div class="footer">
+  Alg2 signal file · <code>tks +1 = bullish, −1 = bearish</code> · Edge = premium-weighted signed EOD return · Hit = % of signals whose EOD moved in the tagged direction · CORRECTIONs filtered
+</div>
+
+<script src="alg2_data.js"></script>
+<script>
+const M = window.ALG2_META, D = window.ALG2_DATA, S = window.ALG2_SECTORS;
+
+const $ = id => document.getElementById(id);
+const fmt$ = n => {
+  const a = Math.abs(n);
+  if (a >= 1e9) return (n/1e9).toFixed(2) + "B";
+  if (a >= 1e6) return (n/1e6).toFixed(2) + "M";
+  if (a >= 1e3) return (n/1e3).toFixed(0) + "k";
+  return n.toFixed(0);
+};
+const fmtSigned = n => (n>0?"+":"") + "$" + fmt$(n);
+const pct = v => v === null ? "—" : (v>0?"+":"") + v.toFixed(1) + "%";
+
+$("date").textContent = " — " + M.generated;
+$("s-tickers").textContent = M.tickerCount.toLocaleString();
+$("s-trades").textContent  = M.totalRows.toLocaleString();
+$("s-prem").textContent    = "$" + fmt$(M.totalPremium);
+$("s-sec").textContent     = M.sectorCount;
+
+// Sector strip
+$("secStrip").innerHTML = S.map(s => {
+  const t = s.total || 1;
+  const bullPct = Math.min(60, 60 * Math.max(0, s.bull/t));
+  const bearPct = Math.min(60, 60 * Math.max(0, s.bear/t));
+  const netCls = s.net >= 0 ? "bull" : "bear";
+  return `<div class="sec">
+    <div class="name">${s.sector}</div>
+    <div class="val">$${fmt$(s.total)}</div>
+    <div style="font-size:11px" class="netdir ${netCls}">${fmtSigned(s.net)}</div>
+    <div class="bar">
+      <i class="bull" style="width:${bullPct}%"></i>
+      <i class="bear" style="width:${bearPct}%"></i>
+    </div>
+    <div style="font-size:10px;color:var(--dim);margin-top:4px">${s.tickers} tks · ${s.cnt} tr</div>
+  </div>`;
+}).join("");
+
+// Sector dropdown
+const uniqSectors = [...new Set(D.map(x => x.sector).filter(s => s && s !== "—"))].sort();
+$("sector").insertAdjacentHTML("beforeend",
+  uniqSectors.map(s => `<option value="${s}">${s}</option>`).join(""));
+
+let sortKey = "total", sortDir = -1;
+let sentiment = "all";
+const state = { q:"", minPrem:500000, minConv:0, minCnt:25, sector:"" };
+
+function sentimentBar(row) {
+  const t = row.total || 1;
+  const pct = Math.min(1, Math.abs(row.netdir) / t);
+  const w = (pct * 60).toFixed(1);
+  const cls = row.netdir >= 0 ? "" : "bear";
+  return `<span class="sentiment"><span class="fill ${cls}" style="width:${w}px"></span><span class="center"></span></span>`;
+}
+function convBar(v) {
+  return `<span class="conv-bar"><i style="width:${Math.min(100,v)}%"></i></span>`;
+}
+function eodCls(v) { return v === null ? "" : (v >= 0 ? "eod pos" : "eod neg"); }
+function tagSpread(s) {
+  s = (s||"").toLowerCase();
+  if (s.includes("above ask") || s === "ask" || s.includes("at ask")) return `<span class="tag bull">Ask+</span>`;
+  if (s.includes("below bid") || s === "bid" || s.includes("at bid")) return `<span class="tag bear">Bid−</span>`;
+  if (s.includes("ask")) return `<span class="tag bull">Ask</span>`;
+  if (s.includes("bid")) return `<span class="tag bear">Bid</span>`;
+  return `<span class="tag" style="background:#1e293b;color:#94a3b8">Mid</span>`;
+}
+
+function splitBar(a, b, labelA, labelB) {
+  const t = (a + b) || 1;
+  const pa = 100*a/t, pb = 100*b/t;
+  return `<span class="split" title="${labelA}: $${fmt$(a)} (${pa.toFixed(0)}%)  ·  ${labelB}: $${fmt$(b)} (${pb.toFixed(0)}%)">
+    <span class="split-bar">
+      <i class="green" style="width:${pa}%"></i>
+      <i class="red"   style="width:${pb}%"></i>
+    </span>
+    <span class="split-pct"><b class="g">${pa.toFixed(0)}</b>/<b class="r">${pb.toFixed(0)}</b></span>
+  </span>`;
+}
+
+function renderRow(r) {
+  const dirCls = r.netdir >= 0 ? "bull" : "bear";
+  const earnHtml = r.earn && r.earn !== "N/A"
+    ? `<span class="badge earn">${r.earn}</span>` : `<span style="color:var(--dim-2)">—</span>`;
+  return `
+    <tr class="tk" data-i="${D.indexOf(r)}">
+      <td class="expand">▸</td>
+      <td class="ticker">${r.t}</td>
+      <td><span class="badge sector">${r.sector}</span></td>
+      <td class="num">$${r.spot.toFixed(2)}</td>
+      <td>${earnHtml}</td>
+      <td class="num">$${fmt$(r.total)}</td>
+      <td class="num">${splitBar(r.c||0, r.p||0, "Calls", "Puts")}</td>
+      <td class="num">${splitBar(r.bull, r.bear, "Bullish (tks+1)", "Bearish (tks−1)")}</td>
+      <td class="num netdir ${dirCls}">${fmtSigned(r.netdir)}</td>
+      <td class="num cp">${r.cnt}</td>
+      <td class="num ${eodCls(r.edge)}">${pct(r.edge)}</td>
+      <td class="num ${r.hitRate!==null && r.hitRate>=50 ? 'eod pos' : (r.hitRate!==null?'eod neg':'')}">${r.hitRate===null?'—':r.hitRate.toFixed(0)+'%'}</td>
+    </tr>`;
+}
+
+function renderDetail(r) {
+  const trades = (r.top || []).map(t => `
+    <tr>
+      <td><span class="tag ${t.tks===1?'bull':t.tks===-1?'bear':''}">${t.tks>0?'▲':(t.tks<0?'▼':'—')}</span></td>
+      <td><span class="tag ${t.opt}">${t.opt}</span></td>
+      <td class="num">$${t.strike}</td>
+      <td>${t.exp}</td>
+      <td>${tagSpread(t.spread)}</td>
+      <td><span class="tag ${t.type==='SWEEP'?'sw':'bl'}">${t.type}</span></td>
+      <td class="num">$${fmt$(t.prem)}</td>
+      <td class="num">${t.size}</td>
+      <td class="num">${t.price}</td>
+      <td class="num">${t.iv}</td>
+      <td class="num ${eodCls(t.eod)}">${t.eod===null?'—':pct(t.eod)}</td>
+    </tr>`).join("");
+  const exps = (r.exps||[]).map(e => {
+    const cls = e.net >= 0 ? "bull" : "bear";
+    return `<tr><td>${e.exp}</td><td class="num">$${fmt$(e.total)}</td><td class="num netdir ${cls}">${fmtSigned(e.net)}</td></tr>`;
+  }).join("");
+  const cs = (r.topC||[]).filter(x=>x.v>0).map(s=>`<tr><td class="num">$${s.k}</td><td class="num netdir bull">${fmtSigned(s.v)}</td></tr>`).join("");
+  const ps = (r.topP||[]).filter(x=>x.v<0).map(s=>`<tr><td class="num">$${s.k}</td><td class="num netdir bear">${fmtSigned(s.v)}</td></tr>`).join("");
+  const mc = r.mcap ? (r.mcap >= 1e9 ? "$"+(r.mcap/1e9).toFixed(1)+"B" : "$"+(r.mcap/1e6).toFixed(0)+"M") : "—";
+
+  return `<tr class="detail"><td colspan="14">
+    <div class="detail-grid">
+      <div>
+        <h3>Top 8 Trades (by premium)</h3>
+        <table>
+          <thead><tr>
+            <th>Sig</th><th>Side</th><th class="num">Strike</th><th>Exp</th>
+            <th>Spread</th><th>Type</th><th class="num">Prem</th>
+            <th class="num">Size</th><th class="num">Price</th><th class="num">IV</th><th class="num">EOD %</th>
+          </tr></thead><tbody>${trades}</tbody>
+        </table>
+        <div style="margin-top:10px;color:var(--dim);font-size:11px">
+          Sector <b style="color:#93c5fd">${r.sector}</b> · Mkt Cap <b>${mc}</b> ·
+          Sweep <b style="color:#93c5fd">$${fmt$(r.sweep)}</b> · Block <b style="color:#c4b5fd">$${fmt$(r.block)}</b> ·
+          Bull EOD <b class="${eodCls(r.bullEod)}">${pct(r.bullEod)}</b> ·
+          Bear EOD <b class="${eodCls(r.bearEod)}">${pct(r.bearEod)}</b>
+        </div>
+      </div>
+      <div>
+        <h3>Top Expirations</h3>
+        <table>
+          <thead><tr><th>Exp</th><th class="num">Total $</th><th class="num">Net Dir</th></tr></thead>
+          <tbody>${exps || "<tr><td colspan=3 style='color:var(--dim)'>—</td></tr>"}</tbody>
+        </table>
+      </div>
+      <div>
+        <h3>Bullish-Weighted Call Strikes</h3>
+        <table><thead><tr><th class="num">Strike</th><th class="num">Net</th></tr></thead>
+          <tbody>${cs || "<tr><td colspan=2 style='color:var(--dim)'>—</td></tr>"}</tbody>
+        </table>
+        <h3 style="margin-top:12px">Bearish-Weighted Put Strikes</h3>
+        <table><thead><tr><th class="num">Strike</th><th class="num">Net</th></tr></thead>
+          <tbody>${ps || "<tr><td colspan=2 style='color:var(--dim)'>—</td></tr>"}</tbody>
+        </table>
+      </div>
+    </div>
+  </td></tr>`;
+}
+
+function render() {
+  const q = state.q.trim().toUpperCase();
+  let list = D.filter(r => {
+    if (r.total < state.minPrem) return false;
+    if (r.conv  < state.minConv) return false;
+    if (r.cnt   < state.minCnt)  return false;
+    if (state.sector && r.sector !== state.sector) return false;
+    if (sentiment === "bull" && r.netdir <= 0) return false;
+    if (sentiment === "bear" && r.netdir >= 0) return false;
+    if (q && !r.t.includes(q)) return false;
+    return true;
+  });
+  const dir = sortDir;
+  list.sort((a,b) => {
+    let av = a[sortKey], bv = b[sortKey];
+    if (typeof av === "string") return (av||"").localeCompare(bv||"") * dir;
+    if (av === null) av = -Infinity;
+    if (bv === null) bv = -Infinity;
+    return (av - bv) * dir;
+  });
+
+  $("count").textContent = `${list.length} tickers`;
+  $("s-filtered").textContent = list.length.toLocaleString();
+
+  $("body").innerHTML = list.map(renderRow).join("");
+  document.querySelectorAll("th").forEach(th => {
+    th.classList.remove("sorted","asc","desc");
+    if (th.dataset.k === sortKey) th.classList.add("sorted", dir === 1 ? "asc" : "desc");
+  });
+}
+
+$("q").addEventListener("input",       e => { state.q = e.target.value; render(); });
+$("minPrem").addEventListener("change", e => { state.minPrem = +e.target.value; render(); });
+$("minConv").addEventListener("change", e => { state.minConv = +e.target.value; render(); });
+$("minCnt").addEventListener("change",  e => { state.minCnt  = +e.target.value; render(); });
+$("sector").addEventListener("change",  e => { state.sector  = e.target.value; render(); });
+document.querySelectorAll(".pill").forEach(p => {
+  p.addEventListener("click", () => {
+    sentiment = p.dataset.sent;
+    document.querySelectorAll(".pill").forEach(x => x.classList.remove("active"));
+    p.classList.add("active"); render();
+  });
+});
+document.querySelector('.pill[data-sent="all"]').classList.add("active");
+document.querySelectorAll("th[data-k]").forEach(th => {
+  th.addEventListener("click", () => {
+    const k = th.dataset.k;
+    if (sortKey === k) sortDir = -sortDir; else { sortKey = k; sortDir = -1; }
+    render();
+  });
+});
+$("body").addEventListener("click", e => {
+  const tr = e.target.closest("tr.tk");
+  if (!tr) return;
+  const i = +tr.dataset.i;
+  const next = tr.nextElementSibling;
+  if (next && next.classList.contains("detail")) {
+    next.remove(); tr.classList.remove("open");
+    tr.querySelector(".expand").textContent = "▸";
+  } else {
+    document.querySelectorAll("tr.detail").forEach(d => d.remove());
+    document.querySelectorAll("tr.tk.open").forEach(t => {
+      t.classList.remove("open"); t.querySelector(".expand").textContent = "▸";
+    });
+    tr.insertAdjacentHTML("afterend", renderDetail(D[i]));
+    tr.classList.add("open"); tr.querySelector(".expand").textContent = "▾";
+  }
+});
+
+render();
+</script>
+</body>
+</html>

@@ -1,0 +1,133 @@
+//@version=5
+indicator("Inside Candle Area", overlay=true, max_boxes_count=500, max_lines_count=500)
+
+// ─── Inputs ───
+maxInsideBars = input.int(5, "Max Inside Bars", minval=1)
+boxExtendBars = input.int(50, "Box Extend Bars", minval=1)
+showInsideHL  = input.bool(true, "Highlight Inside Candles")
+buyColor      = input.color(color.new(color.green, 75), "Buy Box")
+sellColor     = input.color(color.new(color.red,   75), "Sell Box")
+insideColor   = input.color(color.new(color.yellow, 0), "Inside Bar Color")
+
+// ─── Inside candle = close inside prior body ───
+prevBodyTop = math.max(open[1], close[1])
+prevBodyBot = math.min(open[1], close[1])
+isInside    = close <= prevBodyTop and close >= prevBodyBot
+
+barcolor(showInsideHL and isInside ? insideColor : na)
+
+// ─── Run of consecutive inside bars ENDING ON THE PRIOR bar ───
+var int insideRun = 0
+insideRun := isInside[1] ? insideRun[1] + 1 : 0
+
+motherIdx  = insideRun + 1
+motherHigh = insideRun >= 1 ? high[motherIdx] : na
+motherLow  = insideRun >= 1 ? low[motherIdx]  : na
+
+// ─── One trigger per inside-run (no spam) ───
+var bool triggeredThisRun = false
+if insideRun == 0
+    triggeredThisRun := false
+
+haveSetup   = insideRun >= 1 and motherIdx <= maxInsideBars + 1 and not na(motherHigh)
+triggerBuy  = haveSetup and not triggeredThisRun and close > motherHigh
+triggerSell = haveSetup and not triggeredThisRun and close < motherLow
+
+// ─── Compute extended box: mother + ALL inside bars (full ranges) ───
+float extTop = na
+float extBot = na
+if (triggerBuy or triggerSell)
+    t = motherHigh
+    b = motherLow
+    for i = 1 to motherIdx - 1   // all inside bars (NOT the trigger bar)
+        t := math.max(t, high[i])
+        b := math.min(b, low[i])
+    extTop := t
+    extBot := b
+
+if triggerBuy or triggerSell
+    triggeredThisRun := true
+
+// ─── Persistent boxes (keep all old ones until expiry) ───
+var array<box>   boxes       = array.new<box>()
+var array<float> boxTops     = array.new<float>()
+var array<float> boxBots     = array.new<float>()
+var array<int>   boxDirs     = array.new<int>()
+var array<bool>  boxLeft     = array.new<bool>()
+var array<bool>  boxRetested = array.new<bool>()
+var array<int>   boxExpires  = array.new<int>()
+var array<bool>  boxClosed   = array.new<bool>()
+
+if triggerBuy
+    bx = box.new(left=bar_index - motherIdx, top=extTop,
+                 right=bar_index + boxExtendBars, bottom=extBot,
+                 bgcolor=buyColor, border_color=color.new(color.green, 0), border_width=1)
+    array.push(boxes,       bx)
+    array.push(boxTops,     extTop)
+    array.push(boxBots,     extBot)
+    array.push(boxDirs,     1)
+    array.push(boxLeft,     false)
+    array.push(boxRetested, false)
+    array.push(boxExpires,  bar_index + boxExtendBars)
+    array.push(boxClosed,   false)
+
+if triggerSell
+    bx = box.new(left=bar_index - motherIdx, top=extTop,
+                 right=bar_index + boxExtendBars, bottom=extBot,
+                 bgcolor=sellColor, border_color=color.new(color.red, 0), border_width=1)
+    array.push(boxes,       bx)
+    array.push(boxTops,     extTop)
+    array.push(boxBots,     extBot)
+    array.push(boxDirs,     -1)
+    array.push(boxLeft,     false)
+    array.push(boxRetested, false)
+    array.push(boxExpires,  bar_index + boxExtendBars)
+    array.push(boxClosed,   false)
+
+// ─── Update all active boxes: leftBox flag + first retest detection ───
+bool retestBuyNow  = false
+bool retestSellNow = false
+if array.size(boxes) > 0
+    for i = 0 to array.size(boxes) - 1
+        if bar_index <= array.get(boxExpires, i) and not array.get(boxClosed, i)
+            t   = array.get(boxTops, i)
+            b   = array.get(boxBots, i)
+            d   = array.get(boxDirs, i)
+            lef = array.get(boxLeft, i)
+            ret = array.get(boxRetested, i)
+            bx  = array.get(boxes, i)
+            // Mark "left the box" only in the trigger direction
+            //   buy box → price moved fully ABOVE top
+            //   sell box → price moved fully BELOW bottom
+            leftInDir = (d == 1 and low > t) or (d == -1 and high < b)
+            if leftInDir and not lef
+                array.set(boxLeft, i, true)
+                lef := true
+            // First touch back inside the box AFTER having left = retest
+            touched = (high >= b and low <= t)
+            if lef and touched and not ret
+                array.set(boxRetested, i, true)
+                if d == 1
+                    retestBuyNow := true
+                else
+                    retestSellNow := true
+            // Closed-across invalidation:
+            //   Buy box  → price went up, came back, then closed BELOW box bottom
+            //   Sell box → price went down, came back, then closed ABOVE box top
+            crossClosed = lef and ((d == 1 and close < b) or (d == -1 and close > t))
+            if crossClosed
+                array.set(boxClosed, i, true)
+                // End the box at this candle
+                box.set_right(bx, bar_index)
+
+// ─── Visuals ───
+plotshape(triggerBuy,  title="Buy Trigger",  style=shape.triangleup,   location=location.belowbar, color=color.green, size=size.small)
+plotshape(triggerSell, title="Sell Trigger", style=shape.triangledown, location=location.abovebar, color=color.red,   size=size.small)
+plotshape(retestBuyNow,  title="Buy Retest",  style=shape.circle, location=location.belowbar, color=color.lime,    size=size.small)
+plotshape(retestSellNow, title="Sell Retest", style=shape.circle, location=location.abovebar, color=color.maroon,  size=size.small)
+
+// ─── Alerts ───
+alertcondition(triggerBuy,    "Inside Candle BUY Triggered",  "BUY trigger on {{ticker}} {{interval}}")
+alertcondition(triggerSell,   "Inside Candle SELL Triggered", "SELL trigger on {{ticker}} {{interval}}")
+alertcondition(retestBuyNow,  "Buy Area Retest",              "BUY area RETEST on {{ticker}} {{interval}}")
+alertcondition(retestSellNow, "Sell Area Retest",             "SELL area RETEST on {{ticker}} {{interval}}")

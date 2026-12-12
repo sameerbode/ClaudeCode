@@ -1,0 +1,173 @@
+// This Pine Script® code is subject to the terms of the Mozilla Public License 2.0 at https://mozilla.org/MPL/2.0/
+// © relievedSwift95344
+// Moxie True — No lookahead, no developing values, no repainting
+// Only shows CONFIRMED values from CLOSED HTF bars
+// Line stays flat until the next HTF bar closes, then updates
+//
+// Technique: [1] + lookahead_on = always the last CLOSED HTF bar
+// Color: comparing two closed bars ([1] vs [2]), both confirmed
+//
+// GRAY WINDOW: While an HTF bar is still open, the line is GRAY
+// (you're seeing the old confirmed value — the new one isn't ready yet)
+// Once the HTF bar closes, those bars become GREEN/RED on reload
+// On historical data: everything is GREEN/RED (all bars already closed)
+
+//@version=5
+indicator("Moxie True", shorttitle="Moxie True", overlay=false, max_labels_count=500)
+
+// ─── Inputs ───
+fifteenMinMoxie = input.string("High", "15-Min Moxie Mode", options=["High", "Low"])
+proximityPercent = input.float(10.0, "Proximity Percent", minval=0.1, maxval=100.0)
+
+// ─── Auto Higher Timeframe Detection ───
+currentTF = timeframe.in_seconds()
+
+mTF = if currentTF >= timeframe.in_seconds("W")
+    "M"
+else if currentTF >= timeframe.in_seconds("D")
+    "W"
+else if currentTF >= timeframe.in_seconds("60")
+    "D"
+else if currentTF >= timeframe.in_seconds("15")
+    fifteenMinMoxie == "High" ? "120" : "60"
+else if currentTF >= timeframe.in_seconds("5")
+    "15"
+else if currentTF >= timeframe.in_seconds("1")
+    "5"
+else
+    "D"
+
+sTF = if currentTF >= timeframe.in_seconds("W")
+    "M"
+else if currentTF >= timeframe.in_seconds("D")
+    "W"
+else if currentTF >= timeframe.in_seconds("60")
+    "D"
+else if currentTF >= timeframe.in_seconds("15")
+    fifteenMinMoxie == "High" ? "60" : "30"
+else if currentTF >= timeframe.in_seconds("5")
+    "15"
+else if currentTF >= timeframe.in_seconds("1")
+    "5"
+else
+    "D"
+
+// ─── Moxie Calculation ───
+moxieCalc(src, fast, slow, sig) =>
+    macdLine = ta.ema(src, fast) - ta.ema(src, slow)
+    signalLine = ta.ema(macdLine, sig)
+    (macdLine - signalLine) * 3
+
+// ─── Confirmed HTF Moxie ───
+// [1] + lookahead_on = last CLOSED bar. Never changes. No future data.
+moxieConfirmed     = request.security(syminfo.tickerid, mTF, moxieCalc(close, 12, 26, 9)[1], lookahead=barmerge.lookahead_on)
+moxieConfirmedPrev = request.security(syminfo.tickerid, mTF, moxieCalc(close, 12, 26, 9)[2], lookahead=barmerge.lookahead_on)
+isDown = moxieConfirmed < moxieConfirmedPrev
+
+// ─── Detect HTF bar boundaries (for gray window) ───
+htfTime = request.security(syminfo.tickerid, mTF, time, lookahead=barmerge.lookahead_off)
+isNewHTFBar = ta.change(htfTime) != 0
+
+var int barsSinceHTFOpen = 0
+if isNewHTFBar
+    barsSinceHTFOpen := 0
+else
+    barsSinceHTFOpen := barsSinceHTFOpen + 1
+
+// First bar of new HTF period = HTF just closed = confirmed
+// All other bars = HTF still open = unconfirmed window
+isUnconfirmed = barstate.isrealtime and barsSinceHTFOpen > 0
+
+// ─── Plot ───
+confirmedGreen = color.new(#006400, 0)
+confirmedRed   = color.red
+unconfirmedGray = color.new(color.gray, 20)
+
+moxieColor = isUnconfirmed ? unconfirmedGray : (isDown ? confirmedRed : confirmedGreen)
+moxieWidth = isUnconfirmed ? 1 : 3
+plot(moxieConfirmed, "Moxie", color=moxieColor, linewidth=3)
+
+// Subtle background to mark the unconfirmed window
+bgcolor(isUnconfirmed ? color.new(color.yellow, 93) : na, title="Unconfirmed Window")
+
+// ─── 15-Min Alternate Moxie ───
+is15Min = timeframe.isintraday and currentTF >= timeframe.in_seconds("15") and currentTF < timeframe.in_seconds("60")
+
+moxie15Confirmed     = request.security(syminfo.tickerid, sTF, moxieCalc(close, 12, 26, 9)[1], lookahead=barmerge.lookahead_on)
+moxie15ConfirmedPrev = request.security(syminfo.tickerid, sTF, moxieCalc(close, 12, 26, 9)[2], lookahead=barmerge.lookahead_on)
+is15Down = moxie15Confirmed < moxie15ConfirmedPrev
+
+sTFTime = request.security(syminfo.tickerid, sTF, time, lookahead=barmerge.lookahead_off)
+isNewSTFBar = ta.change(sTFTime) != 0
+var int barsSinceSTFOpen = 0
+if isNewSTFBar
+    barsSinceSTFOpen := 0
+else
+    barsSinceSTFOpen := barsSinceSTFOpen + 1
+
+isUnconfirmed15 = barstate.isrealtime and barsSinceSTFOpen > 0
+moxie15Color = isUnconfirmed15 ? unconfirmedGray : (is15Down ? confirmedRed : confirmedGreen)
+
+plot(is15Min ? moxie15Confirmed : na, "Moxie15", color=moxie15Color, linewidth=3)
+
+// ─── Zero Line ───
+hline(0, "Zero", color=color.gray, linewidth=2)
+
+// ─── PowerDots (confirmed only) ───
+moxieHighest = ta.highest(moxieConfirmed, 100)
+proximityCheck = moxieHighest != 0 ? 100 * math.abs(moxieConfirmed - moxie15Confirmed) / moxieHighest : 100
+showPowerDots = is15Min and proximityCheck < proximityPercent
+
+plot(showPowerDots ? 0 : na, "PowerDots", color=color.yellow, style=plot.style_circles, linewidth=3)
+
+// ─── Trigger Labels (confirmed only) ───
+moxieAboveZero = moxieConfirmed > 0
+triggerUp = moxieAboveZero and not moxieAboveZero[1]
+triggerDown = not moxieAboveZero and moxieAboveZero[1]
+
+var int barsSinceDown = 0
+if moxieAboveZero
+    barsSinceDown := 0
+else if triggerDown
+    barsSinceDown := 1
+else
+    barsSinceDown := nz(barsSinceDown[1]) + 1
+
+triggerUp2D = ta.barssince(triggerUp) < 2 and barsSinceDown == 0
+triggerUp5D = ta.barssince(triggerUp) < 5 and barsSinceDown == 0
+triggerDown2D = ta.barssince(triggerDown) < 2
+triggerDown5D = ta.barssince(triggerDown) < 5
+
+// Trigger background
+triggerBG = triggerUp2D ? color.new(color.green, 70) : triggerUp5D ? color.new(#006400, 70) : triggerDown2D ? color.new(color.red, 70) : triggerDown5D ? color.new(#8B0000, 70) : color.new(color.gray, 90)
+bgcolor(triggerBG)
+
+triggerText = triggerUp2D ? "2D UP" : triggerUp5D ? "5D UP" : triggerDown2D ? "2D DOWN" : triggerDown5D ? "5D DOWN" : ""
+triggerLabelColor = triggerUp2D ? color.green : triggerUp5D ? color.new(#006400, 0) : triggerDown2D ? color.red : triggerDown5D ? color.new(#8B0000, 0) : na
+
+if triggerText != "" and barstate.islast
+    label.new(bar_index, moxieConfirmed, triggerText, color=triggerLabelColor, textcolor=color.white, style=label.style_label_down, size=size.normal)
+
+// ─── Status Table ───
+var table infoTable = table.new(position.top_right, 2, 5, border_width=1)
+if barstate.islast
+    stateText = isDown ? "RED" : "GREEN"
+    stateColor = isDown ? color.red : color.green
+    barNum = barsSinceHTFOpen + 1
+
+    table.cell(infoTable, 0, 0, "Moxie", text_color=color.white, bgcolor=color.gray)
+    table.cell(infoTable, 1, 0, stateText, text_color=stateColor, bgcolor=color.new(color.gray, 80))
+    table.cell(infoTable, 0, 1, "Zero Line", text_color=color.white, bgcolor=color.gray)
+    table.cell(infoTable, 1, 1, moxieAboveZero ? "Above" : "Below", text_color=moxieAboveZero ? color.green : color.red, bgcolor=color.new(color.gray, 80))
+    table.cell(infoTable, 0, 2, "Value", text_color=color.white, bgcolor=color.gray)
+    table.cell(infoTable, 1, 2, str.tostring(moxieConfirmed, "#.##"), text_color=color.white, bgcolor=color.new(color.gray, 80))
+    table.cell(infoTable, 0, 3, "HTF Bar", text_color=color.white, bgcolor=color.gray)
+    table.cell(infoTable, 1, 3, isUnconfirmed ? "OPEN (bar " + str.tostring(barNum) + ")" : "CONFIRMED", text_color=isUnconfirmed ? color.orange : color.green, bgcolor=color.new(color.gray, 80))
+    table.cell(infoTable, 0, 4, "HTF", text_color=color.white, bgcolor=color.gray)
+    table.cell(infoTable, 1, 4, mTF + " min", text_color=color.white, bgcolor=color.new(color.gray, 80))
+
+// ─── Alerts (confirmed only) ───
+alertcondition(triggerUp, "Moxie Trigger UP", "Moxie crossed above zero — confirmed HTF close")
+alertcondition(triggerDown, "Moxie Trigger DOWN", "Moxie crossed below zero — confirmed HTF close")
+alertcondition(triggerUp2D, "Moxie 2D UP", "Moxie 2D UP — confirmed")
+alertcondition(triggerDown2D, "Moxie 2D DOWN", "Moxie 2D DOWN — confirmed")

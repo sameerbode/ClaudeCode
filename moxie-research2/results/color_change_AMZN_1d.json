@@ -1,0 +1,20 @@
+{
+  "ticker": "AMZN",
+  "strategy": "color_change",
+  "timeframe": "1d",
+  "timestamp": "2026-03-21T09:06:51.743150",
+  "metrics": {
+    "total_return_pct": 8.22,
+    "total_trades": 17,
+    "win_rate": 41.18,
+    "profit_factor": 1.31,
+    "sharpe_ratio": 0.31,
+    "max_drawdown_pct": -18.61,
+    "avg_trade_pnl_pct": 0.94,
+    "avg_win_pct": 7.62,
+    "avg_loss_pct": -3.74,
+    "max_consecutive_losses": 3,
+    "exposure_pct": 42.12
+  },
+  "num_trades": 17
+}

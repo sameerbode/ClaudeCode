@@ -1,0 +1,20 @@
+{
+  "ticker": "PLTR",
+  "strategy": "extreme_revert",
+  "timeframe": "15min",
+  "timestamp": "2026-03-28T13:26:31.019434",
+  "metrics": {
+    "total_return_pct": 9.22,
+    "total_trades": 22,
+    "win_rate": 59.09,
+    "profit_factor": 1.65,
+    "sharpe_ratio": 0.29,
+    "max_drawdown_pct": -9.18,
+    "avg_trade_pnl_pct": 0.74,
+    "avg_win_pct": 3.01,
+    "avg_loss_pct": -2.54,
+    "max_consecutive_losses": 3,
+    "exposure_pct": 30.97
+  },
+  "num_trades": 22
+}

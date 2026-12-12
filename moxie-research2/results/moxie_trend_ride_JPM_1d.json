@@ -1,0 +1,20 @@
+{
+  "ticker": "JPM",
+  "strategy": "moxie_trend_ride",
+  "timeframe": "1d",
+  "timestamp": "2026-03-22T12:48:37.027695",
+  "metrics": {
+    "total_return_pct": 19.35,
+    "total_trades": 10,
+    "win_rate": 40.0,
+    "profit_factor": 2.14,
+    "sharpe_ratio": 0.66,
+    "max_drawdown_pct": -11.89,
+    "avg_trade_pnl_pct": 2.33,
+    "avg_win_pct": 10.31,
+    "avg_loss_pct": -2.99,
+    "max_consecutive_losses": 3,
+    "exposure_pct": 48.1
+  },
+  "num_trades": 10
+}

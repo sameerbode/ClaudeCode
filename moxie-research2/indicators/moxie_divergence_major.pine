@@ -1,0 +1,294 @@
+//@version=6
+indicator("Moxie Divergence Major @SamB", shorttitle="MoxieDiv Major", overlay=false, max_lines_count=500, max_labels_count=500)
+
+// ──────────────────────────────────────────────
+// Zigzag Inputs
+// ──────────────────────────────────────────────
+grpZZ = "Zigzag (Reference Points)"
+mode       = input.string("ATR", "Reversal Mode", options=["ATR", "Percent"], group=grpZZ)
+atrTF      = input.timeframe("W", "ATR Timeframe", group=grpZZ, tooltip="Use W for weekly-level turns on daily chart.")
+atrLen     = input.int(14, "ATR Length", minval=1, group=grpZZ)
+atrMult    = input.float(2.0, "ATR Multiplier", minval=0.5, step=0.5, group=grpZZ)
+pctThresh  = input.float(5.0, "Percent Threshold", minval=0.5, step=0.5, group=grpZZ)
+
+// ──────────────────────────────────────────────
+// Moxie Inputs
+// ──────────────────────────────────────────────
+grpMoxie = "Moxie Settings"
+fifteenMinMoxie = input.string("High", "15-Min Moxie Mode", options=["High", "Low"], group=grpMoxie)
+
+// ──────────────────────────────────────────────
+// Divergence Inputs
+// ──────────────────────────────────────────────
+grpDiv = "Divergence"
+showBullish = input.bool(true, "Show Bullish Divergence", group=grpDiv)
+showBearish = input.bool(true, "Show Bearish Divergence", group=grpDiv)
+bullColor   = input.color(color.new(color.lime, 0), "Bullish Color", group=grpDiv)
+bearColor   = input.color(color.new(color.red, 0), "Bearish Color", group=grpDiv)
+formColor   = input.color(color.new(color.yellow, 0), "Forming Color", group=grpDiv)
+
+// ──────────────────────────────────────────────
+// Auto Higher Timeframe for Moxie
+// ──────────────────────────────────────────────
+currentTF = timeframe.in_seconds()
+
+mTF = if currentTF >= timeframe.in_seconds("W")
+    "M"
+else if currentTF >= timeframe.in_seconds("D")
+    "W"
+else if currentTF >= timeframe.in_seconds("60")
+    "D"
+else if currentTF >= timeframe.in_seconds("15")
+    fifteenMinMoxie == "High" ? "120" : "60"
+else if currentTF >= timeframe.in_seconds("5")
+    "15"
+else if currentTF >= timeframe.in_seconds("1")
+    "5"
+else
+    "D"
+
+// ──────────────────────────────────────────────
+// Moxie Calculation
+// ──────────────────────────────────────────────
+moxieCalc(src, fast, slow, sig) =>
+    macdLine = ta.ema(src, fast) - ta.ema(src, slow)
+    signalLine = ta.ema(macdLine, sig)
+    (macdLine - signalLine) * 3
+
+moxieWithColor(src, fast, slow, sig) =>
+    val = moxieCalc(src, fast, slow, sig)
+    isDown = val < val[1]
+    [val, isDown]
+
+[moxieHTF, moxieIsDown] = request.security(syminfo.tickerid, mTF, moxieWithColor(close, 12, 26, 9), lookahead=barmerge.lookahead_on)
+
+// ──────────────────────────────────────────────
+// Plot Moxie
+// ──────────────────────────────────────────────
+moxieColor = moxieIsDown ? color.red : color.new(#006400, 0)
+plot(moxieHTF, "Moxie", color=moxieColor, linewidth=2)
+hline(0, "Zero", color=color.gray, linewidth=1)
+
+// ──────────────────────────────────────────────
+// Zigzag + Moxie tracking
+// ──────────────────────────────────────────────
+htfATR    = request.security(syminfo.tickerid, atrTF, ta.atr(atrLen), lookahead=barmerge.lookahead_off)
+localATR  = ta.atr(atrLen)
+atrVal    = na(htfATR) ? localATR : htfATR
+threshold = mode == "ATR" ? atrMult * atrVal : close * pctThresh / 100.0
+
+var int   zzDir      = 0
+var float extremeHi  = high
+var float extremeLo  = low
+var int   extremeBar = bar_index
+
+// Moxie extremes within current swing
+var float moxieMaxInSwing = na
+var int   moxieMaxBar     = na
+var float moxieMinInSwing = na
+var int   moxieMinBar     = na
+
+// History of confirmed peaks/troughs
+var array<float> peakPrices   = array.new_float(0)
+var array<float> peakMoxies   = array.new_float(0)
+var array<int>   peakBars     = array.new_int(0)
+var array<float> troughPrices = array.new_float(0)
+var array<float> troughMoxies = array.new_float(0)
+var array<int>   troughBars   = array.new_int(0)
+
+if zzDir == 0
+    zzDir := 1
+    extremeHi := high
+    extremeLo := low
+    extremeBar := bar_index
+    moxieMaxInSwing := moxieHTF
+    moxieMaxBar     := bar_index
+
+var bool confirmedPeak   = false
+var bool confirmedTrough = false
+confirmedPeak   := false
+confirmedTrough := false
+
+if zzDir == 1
+    // Tracking up
+    if high > extremeHi
+        extremeHi  := high
+        extremeBar := bar_index
+    if not na(moxieHTF) and (na(moxieMaxInSwing) or moxieHTF > moxieMaxInSwing)
+        moxieMaxInSwing := moxieHTF
+        moxieMaxBar     := bar_index
+
+    if extremeHi - low >= threshold and bar_index != extremeBar
+        // SAVE before resetting
+        float savedPrice = extremeHi
+        float savedMoxie = moxieMaxInSwing
+        int   savedBar   = moxieMaxBar
+
+        array.push(peakPrices, savedPrice)
+        array.push(peakMoxies, savedMoxie)
+        array.push(peakBars, savedBar)
+
+        confirmedPeak := true
+
+        // Now reset for downswing
+        zzDir           := -1
+        extremeLo       := low
+        extremeBar      := bar_index
+        moxieMinInSwing := moxieHTF
+        moxieMinBar     := bar_index
+
+else if zzDir == -1
+    // Tracking down
+    if low < extremeLo
+        extremeLo  := low
+        extremeBar := bar_index
+    if not na(moxieHTF) and (na(moxieMinInSwing) or moxieHTF < moxieMinInSwing)
+        moxieMinInSwing := moxieHTF
+        moxieMinBar     := bar_index
+
+    if high - extremeLo >= threshold and bar_index != extremeBar
+        // SAVE before resetting
+        float savedPrice = extremeLo
+        float savedMoxie = moxieMinInSwing
+        int   savedBar   = moxieMinBar
+
+        array.push(troughPrices, savedPrice)
+        array.push(troughMoxies, savedMoxie)
+        array.push(troughBars, savedBar)
+
+        confirmedTrough := true
+
+        // Now reset for upswing
+        zzDir           := 1
+        extremeHi       := high
+        extremeBar      := bar_index
+        moxieMaxInSwing := moxieHTF
+        moxieMaxBar     := bar_index
+
+// ──────────────────────────────────────────────
+// CONFIRMED Divergence
+// ──────────────────────────────────────────────
+var bool bearDivConfirmed = false
+var bool bullDivConfirmed = false
+bearDivConfirmed := false
+bullDivConfirmed := false
+
+if showBearish and confirmedPeak and array.size(peakPrices) >= 2
+    float currPrice = array.get(peakPrices, array.size(peakPrices) - 1)
+    float prevPrice = array.get(peakPrices, array.size(peakPrices) - 2)
+    float currMoxie = array.get(peakMoxies, array.size(peakMoxies) - 1)
+    float prevMoxie = array.get(peakMoxies, array.size(peakMoxies) - 2)
+    int   currBar   = array.get(peakBars, array.size(peakBars) - 1)
+    int   prevBar   = array.get(peakBars, array.size(peakBars) - 2)
+
+    if currPrice > prevPrice and currMoxie < prevMoxie
+        bearDivConfirmed := true
+        line.new(prevBar, prevMoxie, currBar, currMoxie, color=bearColor, width=3)
+        label.new(currBar, currMoxie, "BEAR\nDIV", color=bearColor, textcolor=color.white, style=label.style_label_down, size=size.normal)
+
+if showBullish and confirmedTrough and array.size(troughPrices) >= 2
+    float currPrice = array.get(troughPrices, array.size(troughPrices) - 1)
+    float prevPrice = array.get(troughPrices, array.size(troughPrices) - 2)
+    float currMoxie = array.get(troughMoxies, array.size(troughMoxies) - 1)
+    float prevMoxie = array.get(troughMoxies, array.size(troughMoxies) - 2)
+    int   currBar   = array.get(troughBars, array.size(troughBars) - 1)
+    int   prevBar   = array.get(troughBars, array.size(troughBars) - 2)
+
+    if currPrice < prevPrice and currMoxie > prevMoxie
+        bullDivConfirmed := true
+        line.new(prevBar, prevMoxie, currBar, currMoxie, color=bullColor, width=3)
+        label.new(currBar, currMoxie, "BULL\nDIV", color=bullColor, textcolor=color.white, style=label.style_label_up, size=size.normal)
+
+// ──────────────────────────────────────────────
+// FORMING Divergence (live, every bar)
+// ──────────────────────────────────────────────
+bool bearForming = false
+if showBearish and array.size(peakPrices) >= 1 and zzDir == 1
+    float lastPeakPrice = array.get(peakPrices, array.size(peakPrices) - 1)
+    float lastPeakMoxie = array.get(peakMoxies, array.size(peakMoxies) - 1)
+
+    if extremeHi > lastPeakPrice and not na(moxieMaxInSwing) and not na(lastPeakMoxie) and moxieMaxInSwing < lastPeakMoxie
+        bearForming := true
+
+bool bullForming = false
+if showBullish and array.size(troughPrices) >= 1 and zzDir == -1
+    float lastTroughPrice = array.get(troughPrices, array.size(troughPrices) - 1)
+    float lastTroughMoxie = array.get(troughMoxies, array.size(troughMoxies) - 1)
+
+    if extremeLo < lastTroughPrice and not na(moxieMinInSwing) and not na(lastTroughMoxie) and moxieMinInSwing > lastTroughMoxie
+        bullForming := true
+
+// ──────────────────────────────────────────────
+// Draw forming lines (redrawn each bar)
+// ──────────────────────────────────────────────
+var line bearFormLine = na
+var label bearFormLabel = na
+var line bullFormLine = na
+var label bullFormLabel = na
+
+if not na(bearFormLine)
+    line.delete(bearFormLine)
+    bearFormLine := na
+if not na(bearFormLabel)
+    label.delete(bearFormLabel)
+    bearFormLabel := na
+if not na(bullFormLine)
+    line.delete(bullFormLine)
+    bullFormLine := na
+if not na(bullFormLabel)
+    label.delete(bullFormLabel)
+    bullFormLabel := na
+
+if bearForming and array.size(peakBars) >= 1
+    int   refBar   = array.get(peakBars, array.size(peakBars) - 1)
+    float refMoxie = array.get(peakMoxies, array.size(peakMoxies) - 1)
+    bearFormLine  := line.new(refBar, refMoxie, moxieMaxBar, moxieMaxInSwing, color=formColor, width=2, style=line.style_dashed)
+    bearFormLabel := label.new(bar_index, moxieMaxInSwing, "BEAR DIV\nFORMING", color=formColor, textcolor=color.black, style=label.style_label_down, size=size.small)
+
+if bullForming and array.size(troughBars) >= 1
+    int   refBar   = array.get(troughBars, array.size(troughBars) - 1)
+    float refMoxie = array.get(troughMoxies, array.size(troughMoxies) - 1)
+    bullFormLine  := line.new(refBar, refMoxie, moxieMinBar, moxieMinInSwing, color=formColor, width=2, style=line.style_dashed)
+    bullFormLabel := label.new(bar_index, moxieMinInSwing, "BULL DIV\nFORMING", color=formColor, textcolor=color.black, style=label.style_label_up, size=size.small)
+
+// ──────────────────────────────────────────────
+// Background
+// ──────────────────────────────────────────────
+bgcolor(bearDivConfirmed ? color.new(bearColor, 80) : bullDivConfirmed ? color.new(bullColor, 80) : bearForming ? color.new(formColor, 90) : bullForming ? color.new(formColor, 90) : na)
+
+// ──────────────────────────────────────────────
+// Debug / Info Table
+// ──────────────────────────────────────────────
+var table infoTable = table.new(position.top_right, 2, 8, bgcolor=color.new(color.black, 80), border_width=1)
+if barstate.islast
+    table.cell(infoTable, 0, 0, "Moxie Divergence", text_color=color.white, text_size=size.small)
+    table.cell(infoTable, 1, 0, "Value", text_color=color.white, text_size=size.small)
+
+    table.cell(infoTable, 0, 1, "Peaks Found", text_color=color.gray, text_size=size.tiny)
+    table.cell(infoTable, 1, 1, str.tostring(array.size(peakPrices)), text_color=color.white, text_size=size.tiny)
+
+    table.cell(infoTable, 0, 2, "Last Peak Price", text_color=color.gray, text_size=size.tiny)
+    table.cell(infoTable, 1, 2, array.size(peakPrices) > 0 ? str.tostring(array.get(peakPrices, array.size(peakPrices) - 1), format.mintick) : "—", text_color=bearColor, text_size=size.tiny)
+
+    table.cell(infoTable, 0, 3, "Last Peak Moxie", text_color=color.gray, text_size=size.tiny)
+    table.cell(infoTable, 1, 3, array.size(peakMoxies) > 0 ? str.tostring(array.get(peakMoxies, array.size(peakMoxies) - 1), "#.##") : "—", text_color=bearColor, text_size=size.tiny)
+
+    table.cell(infoTable, 0, 4, "Current Swing High", text_color=color.gray, text_size=size.tiny)
+    table.cell(infoTable, 1, 4, str.tostring(extremeHi, format.mintick), text_color=color.white, text_size=size.tiny)
+
+    table.cell(infoTable, 0, 5, "Swing Moxie Max", text_color=color.gray, text_size=size.tiny)
+    table.cell(infoTable, 1, 5, not na(moxieMaxInSwing) ? str.tostring(moxieMaxInSwing, "#.##") : "—", text_color=color.white, text_size=size.tiny)
+
+    table.cell(infoTable, 0, 6, "Bear Forming?", text_color=color.gray, text_size=size.tiny)
+    table.cell(infoTable, 1, 6, bearForming ? "YES" : "NO", text_color=bearForming ? formColor : color.gray, text_size=size.tiny)
+
+    table.cell(infoTable, 0, 7, "ZZ Direction", text_color=color.gray, text_size=size.tiny)
+    table.cell(infoTable, 1, 7, zzDir == 1 ? "UP" : "DOWN", text_color=zzDir == 1 ? color.green : color.red, text_size=size.tiny)
+
+// ──────────────────────────────────────────────
+// Alerts
+// ──────────────────────────────────────────────
+alertcondition(bearDivConfirmed, "Bearish Divergence Confirmed", "Confirmed bearish divergence on {{ticker}} {{interval}}")
+alertcondition(bullDivConfirmed, "Bullish Divergence Confirmed", "Confirmed bullish divergence on {{ticker}} {{interval}}")
+alertcondition(bearForming, "Bearish Divergence Forming", "Bearish divergence FORMING on {{ticker}}")
+alertcondition(bullForming, "Bullish Divergence Forming", "Bullish divergence FORMING on {{ticker}}")

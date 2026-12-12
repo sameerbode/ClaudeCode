@@ -1,0 +1,20 @@
+{
+  "ticker": "JNJ",
+  "strategy": "s1_v1.2_dual_tf",
+  "timeframe": "1d",
+  "timestamp": "2026-03-21T10:28:29.932799",
+  "metrics": {
+    "total_return_pct": 37.36,
+    "total_trades": 11,
+    "win_rate": 63.64,
+    "profit_factor": 4.55,
+    "sharpe_ratio": 1.67,
+    "max_drawdown_pct": -6.54,
+    "avg_trade_pnl_pct": 3.44,
+    "avg_win_pct": 6.92,
+    "avg_loss_pct": -2.65,
+    "max_consecutive_losses": 1,
+    "exposure_pct": 31.74
+  },
+  "num_trades": 11
+}

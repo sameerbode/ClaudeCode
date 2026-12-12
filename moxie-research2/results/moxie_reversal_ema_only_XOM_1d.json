@@ -1,0 +1,20 @@
+{
+  "ticker": "XOM",
+  "strategy": "moxie_reversal_ema_only",
+  "timeframe": "1d",
+  "timestamp": "2026-03-22T15:37:54.072363",
+  "metrics": {
+    "total_return_pct": 22.24,
+    "total_trades": 4,
+    "win_rate": 0.0,
+    "profit_factor": 0.0,
+    "sharpe_ratio": 0.91,
+    "max_drawdown_pct": -13.22,
+    "avg_trade_pnl_pct": -3.15,
+    "avg_win_pct": 0,
+    "avg_loss_pct": -3.15,
+    "max_consecutive_losses": 4,
+    "exposure_pct": 29.94
+  },
+  "num_trades": 4
+}

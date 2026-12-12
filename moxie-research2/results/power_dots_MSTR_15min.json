@@ -1,0 +1,20 @@
+{
+  "ticker": "MSTR",
+  "strategy": "power_dots",
+  "timeframe": "15min",
+  "timestamp": "2026-03-28T13:25:38.601842",
+  "metrics": {
+    "total_return_pct": -32.09,
+    "total_trades": 19,
+    "win_rate": 15.79,
+    "profit_factor": 0.2,
+    "sharpe_ratio": -0.94,
+    "max_drawdown_pct": -32.52,
+    "avg_trade_pnl_pct": -1.88,
+    "avg_win_pct": 3.3,
+    "avg_loss_pct": -2.85,
+    "max_consecutive_losses": 6,
+    "exposure_pct": 25.31
+  },
+  "num_trades": 19
+}

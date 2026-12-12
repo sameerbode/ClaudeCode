@@ -1,0 +1,12 @@
+ES  (E-mini S&P 500 (ES))
+  Period            2016-04-11 05:30:00+00:00 -> 2026-04-10 21:00:00+00:00
+  Trades            11,209  (L 5,605  S 5,604)
+  Win rate          27.07%  (3034W / 8072L)
+  Avg win / loss    +19.598 / -7.244 pts
+  Expectancy        +0.0876 pts  ($+4.38 per trade)
+  Profit factor     1.017
+  Total PnL         +982.00 pts  ($+49,100.00)
+  Max drawdown      -1,595.50 pts  ($-79,775.00)
+  Best / worst      +667.50 / -136.75 pts
+  Bars held (median / mean)  14 / 21.22
+  Roll-forced exits          40

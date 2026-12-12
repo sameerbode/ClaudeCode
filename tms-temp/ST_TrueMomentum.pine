@@ -1,0 +1,386 @@
+//@version=5
+// ST_TrueMomentum (TradingView Pine v5 port of ST_TrueMomentumSTUDY.ts)
+// (c) 2026 Simpler Trading, LLC — Created by Sam Shames
+// Last update 5/5/26
+indicator("ST_TrueMomentum1", shorttitle="TrueMomentum", overlay=false)
+
+// ─── Colors ─────────────────────────────────────────────────────────────
+color BULL    = color.rgb(0, 191, 0)
+color BEAR    = color.red
+color NEUTRAL = color.gray
+color BLUE    = color.rgb(0, 115, 255)
+color HIDE    = color.new(color.black, 100)
+
+// ─── Data Inputs ────────────────────────────────────────────────────────
+bn    = bar_index + 1
+tfSec = timeframe.in_seconds()
+
+// AggregationPeriod (seconds): QUARTER=7776000, MONTH=2592000, WEEK=604800,
+// 3D=259200, 2D=172800, DAY=86400, 4H=14400, 2H=7200, HOUR=3600,
+// 30M=1800, 15M=900, 10M=600, 5M=300, 3M=180, 2M=120, MIN=60
+
+htf = tfSec >= 7776000 ? "3M" :
+      tfSec >= 2592000 ? "3M" :
+      tfSec >= 604800  ? "M"  :
+      tfSec >= 259200  ? "W"  :
+      tfSec >= 172800  ? "W"  :
+      tfSec >= 86400   ? "W"  :
+      tfSec >= 14400   ? "3D" :
+      tfSec >= 7200    ? "3D" :
+      tfSec >= 3600    ? "D"  :
+      tfSec >= 1800    ? "240":
+      tfSec >= 900     ? "60" :
+      tfSec >= 600     ? "60" :
+      tfSec >= 300     ? "30" :
+      tfSec >= 180     ? "15" :
+      tfSec >= 120     ? "10" :
+      tfSec >= 60      ? "10" : "D"
+
+L1 = tfSec >= 7776000 ? 20 :
+     tfSec >= 2592000 ? 20 :
+     tfSec >= 604800  ? 15 :
+     tfSec >= 259200  ? 30 :
+     tfSec >= 172800  ? 30 :
+     tfSec >= 86400   ? 21 :
+     tfSec >= 14400   ? 30 :
+     tfSec >= 7200    ? 30 :
+     tfSec >= 3600    ? 30 :
+     tfSec >= 1800    ? 33 :
+     tfSec >= 900     ? 30 :
+     tfSec >= 600     ? 30 :
+     tfSec >= 300     ? 50 :
+     tfSec >= 180     ? 50 :
+     tfSec >= 120     ? 50 :
+     tfSec >= 60      ? 50 : 50
+
+L2 = tfSec >= 7776000 ? 30  :
+     tfSec >= 2592000 ? 23  :
+     tfSec >= 604800  ? 18  :
+     tfSec >= 259200  ? 100 :
+     tfSec >= 172800  ? 80  :
+     tfSec >= 86400   ? 21  :
+     tfSec >= 14400   ? 35  :
+     tfSec >= 7200    ? 30  :
+     tfSec >= 3600    ? 21  :
+     tfSec >= 1800    ? 40  :
+     tfSec >= 900     ? 30  :
+     tfSec >= 600     ? 30  :
+     tfSec >= 300     ? 50  :
+     tfSec >= 180     ? 25  :
+     tfSec >= 120     ? 30  :
+     tfSec >= 60      ? 30  : 30
+
+// TOS `close(period=HTF)` returns the in-progress higher-TF close, which on any
+// chart at-or-below HTF equals the chart's current close. So higherClose-higherClose[1]
+// reduces to the chart's bar-to-bar change. Use `close` directly to match.
+higherClose = close
+
+A1 = ta.ema(higherClose - higherClose[1], L1)
+A2 = ta.ema(math.abs(higherClose - higherClose[1]), L1)
+A3 = A2 > 0 ? A1 / A2 : 0.0
+
+TrueMomentum = 50 * (A3 + 1)
+EMA = ta.ema(TrueMomentum, L2)
+
+crossUp       = ta.crossover(TrueMomentum, EMA)
+crossDown     = ta.crossunder(TrueMomentum, EMA)
+strongBull    = crossUp   and (TrueMomentum - EMA) >= 9
+strongBear    = crossDown and (EMA - TrueMomentum) >= 9
+confirmedBull = crossUp[1]   and TrueMomentum > EMA
+confirmedBear = crossDown[1] and TrueMomentum < EMA
+finalBullSignal = strongBull or confirmedBull
+finalBearSignal = strongBear or confirmedBear
+
+startBar = math.max(L1, L2) + 25
+
+var int trendDirection = 0
+trendDirection := bn < startBar          ? 0 :
+                  finalBullSignal        ? 1 :
+                  finalBearSignal        ? -1 :
+                  trendDirection != 0    ? trendDirection :
+                  TrueMomentum > EMA     ? 1 : -1
+
+newBullSignal = finalBullSignal and trendDirection[1] != 1  and bn >= startBar
+newBearSignal = finalBearSignal and trendDirection[1] != -1 and bn >= startBar
+
+// ─── Plots ──────────────────────────────────────────────────────────────
+tmColor = (trendDirection == 1 or (trendDirection == 0 and TrueMomentum > EMA)) ? BULL : BEAR
+plot(TrueMomentum, "TrueMomentum", color=tmColor, linewidth=4)
+plot(EMA,          "EMA",          color=tmColor, linewidth=4)
+
+plotshape(newBullSignal ? EMA : na, title="UpArrow",   location=location.absolute, style=shape.triangleup,   color=color.white, size=size.small)
+plotshape(newBearSignal ? EMA : na, title="DownArrow", location=location.absolute, style=shape.triangledown, color=color.white, size=size.small)
+
+hline(70, "OverBought", color=color.white, linewidth=3)
+hline(30, "OverSold",   color=color.white, linewidth=3)
+hline(50, "MidLine",    color=color.white, linewidth=3)
+
+// ─── Momo Spreads ───────────────────────────────────────────────────────
+OscHigh = TrueMomentum >= 69
+EmaHigh = EMA          >= 69
+OscLow  = TrueMomentum <= 31
+EmaLow  = EMA          <= 31
+BullDouble  = OscHigh and EmaHigh and (TrueMomentum > EMA)
+BullEmaOnly = (not OscHigh) and EmaHigh
+BullOscOnly = OscHigh and (not EmaHigh)
+BearDouble  = OscLow  and EmaLow  and (TrueMomentum < EMA)
+BearEmaOnly = (not OscLow) and EmaLow
+BearOscOnly = OscLow and (not EmaLow)
+
+PositiveSpreadOverride1 = TrueMomentum >= 65 and EMA >= 65 and (TrueMomentum - EMA) >=  0.1
+NegativeSpreadOverride1 = TrueMomentum <= 35 and EMA <= 35 and (TrueMomentum - EMA) <= -0.1
+PositiveSpreadOverride2 = TrueMomentum >= 60 and EMA >= 60 and (TrueMomentum - EMA) >=  0.8
+NegativeSpreadOverride2 = TrueMomentum <= 40 and EMA <= 40 and (TrueMomentum - EMA) <= -0.8
+
+BullTrend  = TrueMomentum >= 55 and EMA >= 55   and (TrueMomentum - EMA) >=  3
+BullTrend2 = TrueMomentum >= 51 and EMA >= 51   and (TrueMomentum - EMA) >=  3.5
+BearTrend  = TrueMomentum <= 50 and EMA <= 49.9 and (TrueMomentum - EMA) <= -1.5
+BearTrend2 = TrueMomentum <= 45 and EMA <= 45   and (TrueMomentum - EMA) <= -1
+
+BullishOverride = (TrueMomentum - EMA) >=  10
+BearishOverride = (TrueMomentum - EMA) <= -10
+
+TrendActive = PositiveSpreadOverride1 or PositiveSpreadOverride2 or NegativeSpreadOverride1 or NegativeSpreadOverride2 or BullishOverride or BearishOverride or BullTrend or BullTrend2 or BearTrend or BearTrend2 or BullDouble or BearDouble
+
+string momoText = "Neutral"
+if TrendActive
+    momoText := "Momo"
+    if BullDouble or BearDouble
+        momoText := "Momo **"
+    else if (BullOscOnly or BearOscOnly) or (BullishOverride and TrueMomentum >= 69) or (BearishOverride and TrueMomentum <= 31)
+        momoText := "Momo *"
+
+color momoColor = NEUTRAL
+if PositiveSpreadOverride1 or PositiveSpreadOverride2 or BullishOverride or BullTrend or BullTrend2 or BullDouble
+    momoColor := BULL
+else if NegativeSpreadOverride1 or NegativeSpreadOverride2 or BearishOverride or BearTrend or BearTrend2 or BearDouble
+    momoColor := BEAR
+
+cautionShow  = BullEmaOnly or BearEmaOnly
+cautionColor = BullEmaOnly ? BEAR : BearEmaOnly ? BULL : NEUTRAL
+
+// ─── ATR Trailing Stop (Modified, EXPONENTIAL) ──────────────────────────
+atrLen    = 10
+atrFactor = 3.1
+nLoss = ta.ema(ta.tr(true), atrLen) * atrFactor
+
+var float atrTrail = na
+prevTrail = nz(atrTrail[1], close)
+srcPrev   = nz(close[1], close)
+atrTrail := close > prevTrail and srcPrev > prevTrail ? math.max(prevTrail, close - nLoss) :
+             close < prevTrail and srcPrev < prevTrail ? math.min(prevTrail, close + nLoss) :
+             close > prevTrail ? close - nLoss : close + nLoss
+
+atrUp    = close > atrTrail
+atrDown  = close < atrTrail
+atrColor = atrUp ? BULL : atrDown ? BEAR : NEUTRAL
+
+// ─── Momentum Divergence ────────────────────────────────────────────────
+pivotStrength    = 5
+minBarsBetween   = 10
+maxBarsBetween   = 100
+oscDiffThreshold = 0.5
+labelVisibleBars = 20
+
+pivotLow  = ta.lowest(low[pivotStrength],  2 * pivotStrength + 1)
+pivotHigh = ta.highest(high[pivotStrength], 2 * pivotStrength + 1)
+isLow  = low[pivotStrength]  == pivotLow
+isHigh = high[pivotStrength] == pivotHigh
+
+var int   lastLowBN     = 0
+var int   prevLowBN     = 0
+var float lastLowPrice  = low
+var float prevLowPrice  = low
+var float lastLowOsc    = TrueMomentum
+var float prevLowOsc    = TrueMomentum
+
+var int   lastHighBN    = 0
+var int   prevHighBN    = 0
+var float lastHighPrice = high
+var float prevHighPrice = high
+var float lastHighOsc   = TrueMomentum
+var float prevHighOsc   = TrueMomentum
+
+if isLow
+    prevLowBN    := lastLowBN
+    lastLowBN    := bn - pivotStrength
+    prevLowPrice := lastLowPrice
+    lastLowPrice := low[pivotStrength]
+    prevLowOsc   := lastLowOsc
+    lastLowOsc   := TrueMomentum[pivotStrength]
+
+if isHigh
+    prevHighBN    := lastHighBN
+    lastHighBN    := bn - pivotStrength
+    prevHighPrice := lastHighPrice
+    lastHighPrice := high[pivotStrength]
+    prevHighOsc   := lastHighOsc
+    lastHighOsc   := TrueMomentum[pivotStrength]
+
+barsBetweenLows  = prevLowBN  > 0 and lastLowBN  > 0 ? lastLowBN  - prevLowBN  : na
+barsBetweenHighs = prevHighBN > 0 and lastHighBN > 0 ? lastHighBN - prevHighBN : na
+
+bullDiv = prevLowBN > 0 and lastLowBN > 0 and
+   not na(barsBetweenLows) and barsBetweenLows >= minBarsBetween and barsBetweenLows <= maxBarsBetween and
+   lastLowPrice < prevLowPrice and
+   lastLowOsc   > prevLowOsc and
+   (lastLowOsc - prevLowOsc) >= oscDiffThreshold and
+   bn == lastLowBN + pivotStrength
+
+bearDiv = prevHighBN > 0 and lastHighBN > 0 and
+   not na(barsBetweenHighs) and barsBetweenHighs >= minBarsBetween and barsBetweenHighs <= maxBarsBetween and
+   lastHighPrice > prevHighPrice and
+   lastHighOsc   < prevHighOsc and
+   (lastHighOsc - prevHighOsc) <= -oscDiffThreshold and
+   bn == lastHighBN + pivotStrength
+
+var float divRefLowPrice  = na
+var float divRefLowOsc    = na
+var float divRefHighPrice = na
+var float divRefHighOsc   = na
+
+if bullDiv
+    divRefLowPrice := lastLowPrice
+    divRefLowOsc   := prevLowOsc
+if bearDiv
+    divRefHighPrice := lastHighPrice
+    divRefHighOsc   := prevHighOsc
+
+var int divMachine = 0
+prevDivMachine = divMachine
+if bullDiv
+    divMachine := 100
+else if bearDiv
+    divMachine := -100
+else if prevDivMachine > 0
+    if low < divRefLowPrice or TrueMomentum < divRefLowOsc
+        divMachine := 0
+    else if prevDivMachine - 100 + 1 >= labelVisibleBars
+        divMachine := 0
+    else
+        divMachine := prevDivMachine + 1
+else if prevDivMachine < 0
+    if high > divRefHighPrice or TrueMomentum > divRefHighOsc
+        divMachine := 0
+    else if -prevDivMachine - 100 + 1 >= labelVisibleBars
+        divMachine := 0
+    else
+        divMachine := prevDivMachine - 1
+else
+    divMachine := 0
+
+posDivShow = divMachine > 0
+negDivShow = divMachine < 0
+
+// ─── Trap Detection ─────────────────────────────────────────────────────
+isDailyOrHigher = tfSec >= 86400
+lookback    = isDailyOrHigher ? 21 : 34
+maxTrapAge  = isDailyOrHigher ? 8  : 10
+minConfirm  = isDailyOrHigher ? 3  : 5
+labelBars   = isDailyOrHigher ? 5  : 8
+bufferTicks = isDailyOrHigher ? 1  : 3
+tickBuf     = syminfo.mintick * bufferTicks
+
+swingHigh = ta.highest(high[1], lookback)
+swingLow  = ta.lowest(low[1],   lookback)
+newHigh = high > swingHigh[1] and high[1] <= swingHigh[1]
+newLow  = low  < swingLow[1]  and low[1]  >= swingLow[1]
+
+// Bull trap
+var float bullLevel   = na
+var int   bullBN      = 0
+var int   bullInvalid = 0
+
+if newHigh
+    bullLevel   := high
+    bullBN      := bn
+    bullInvalid := 0
+else if not na(bullLevel) and close > bullLevel + tickBuf
+    bullInvalid := 1
+
+bullAge = newHigh ? 0 : bullBN > 0 ? bn - bullBN : na
+bullTrapTrigger = not na(bullLevel) and not na(bullAge) and bullAge >= minConfirm and bullAge <= maxTrapAge and close < bullLevel and nz(bullInvalid[1]) == 0
+
+// Bear trap
+var float bearLevel   = na
+var int   bearBN      = 0
+var int   bearInvalid = 0
+
+if newLow
+    bearLevel   := low
+    bearBN      := bn
+    bearInvalid := 0
+else if not na(bearLevel) and close < bearLevel - tickBuf
+    bearInvalid := 1
+
+bearAge = newLow ? 0 : bearBN > 0 ? bn - bearBN : na
+bearTrapTrigger = not na(bearLevel) and not na(bearAge) and bearAge >= minConfirm and bearAge <= maxTrapAge and close > bearLevel and nz(bearInvalid[1]) == 0
+
+var int activeDir = 0
+prevActiveDir = activeDir
+activeDir := bn == 1            ? 0 :
+             bullTrapTrigger    ? 1 :
+             bearTrapTrigger    ? -1 :
+             activeDir
+
+var float clearanceLevel = na
+clearanceLevel := bullTrapTrigger ? bullLevel :
+                  bearTrapTrigger ? bearLevel :
+                  activeDir != prevActiveDir ? na :
+                  clearanceLevel
+
+var float trapStartBN = na
+trapStartBN := bullTrapTrigger or bearTrapTrigger ? bn :
+               activeDir != prevActiveDir ? na :
+               trapStartBN
+
+var int labelCountdown = 0
+labelCountdown := bullTrapTrigger or bearTrapTrigger ? labelBars :
+                  labelCountdown > 0 ? labelCountdown - 1 : 0
+
+cleared = (activeDir ==  1 and not na(clearanceLevel) and close > clearanceLevel) or
+          (activeDir == -1 and not na(clearanceLevel) and close < clearanceLevel)
+
+var int finalActive = 0
+finalActive := activeDir == 0 or labelCountdown == 0 ? 0 :
+               cleared ? 0 :
+               activeDir
+
+bullTrapShow = finalActive ==  1 and labelCountdown > 0
+bearTrapShow = finalActive == -1 and labelCountdown > 0
+
+// ─── Extreme ────────────────────────────────────────────────────────────
+isBullExtreme   = TrueMomentum > 69
+isBearExtreme   = TrueMomentum < 31
+bothBullExtreme = isBullExtreme and EMA > 69
+bothBearExtreme = isBearExtreme and EMA < 31
+extremeShow = bothBullExtreme or bothBearExtreme
+
+// ─── Labels Table ───────────────────────────────────────────────────────
+var table labelTable = table.new(position.top_right, 6, 1, border_width=0)
+
+if barstate.islast
+    // Caution
+    table.cell(labelTable, 0, 0, cautionShow ? "Caution" : "",
+               text_color=cautionShow ? color.white : HIDE,
+               bgcolor=cautionShow ? cautionColor : HIDE)
+    // Momo / Neutral
+    table.cell(labelTable, 1, 0, momoText, text_color=color.white, bgcolor=momoColor)
+    // ATR
+    table.cell(labelTable, 2, 0, "ATR", text_color=color.white, bgcolor=atrColor)
+    // Pos / Neg Div
+    divText = posDivShow ? "Pos Div" : negDivShow ? "Neg Div" : ""
+    divShow = posDivShow or negDivShow
+    table.cell(labelTable, 3, 0, divText,
+               text_color=divShow ? color.white : HIDE,
+               bgcolor=divShow ? NEUTRAL : HIDE)
+    // Bull / Bear Trap
+    trapText = bullTrapShow ? "Bull Trap" : bearTrapShow ? "Bear Trap" : ""
+    trapShow = bullTrapShow or bearTrapShow
+    table.cell(labelTable, 4, 0, trapText,
+               text_color=trapShow ? color.white : HIDE,
+               bgcolor=trapShow ? NEUTRAL : HIDE)
+    // Extreme
+    table.cell(labelTable, 5, 0, extremeShow ? "Extreme" : "",
+               text_color=extremeShow ? color.white : HIDE,
+               bgcolor=extremeShow ? BLUE : HIDE)

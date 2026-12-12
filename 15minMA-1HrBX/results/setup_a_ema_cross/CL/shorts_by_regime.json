@@ -1,0 +1,56 @@
+{
+  "Bull (<5%)": {
+    "trades": 857,
+    "win_rate": 22.6,
+    "profit_factor": 0.66,
+    "net_pct": -81.84,
+    "max_dd_pct": -81.73,
+    "avg_win_pct": 0.8327,
+    "avg_loss_pct": -0.3705
+  },
+  "Pullback (5-10%)": {
+    "trades": 589,
+    "win_rate": 25.3,
+    "profit_factor": 0.87,
+    "net_pct": -20.58,
+    "max_dd_pct": -36.59,
+    "avg_win_pct": 0.9418,
+    "avg_loss_pct": -0.3708
+  },
+  "Correction (10-20%)": {
+    "trades": 801,
+    "win_rate": 27.7,
+    "profit_factor": 1.14,
+    "net_pct": 36.85,
+    "max_dd_pct": -16.33,
+    "avg_win_pct": 1.3142,
+    "avg_loss_pct": -0.4456
+  },
+  "Bear (>20%)": {
+    "trades": 3390,
+    "win_rate": 26.3,
+    "profit_factor": 1.0,
+    "net_pct": 0.77,
+    "max_dd_pct": -134.69,
+    "avg_win_pct": 1.3931,
+    "avg_loss_pct": -0.5012
+  },
+  "All Down (>5% off)": {
+    "trades": 4780,
+    "win_rate": 26.4,
+    "profit_factor": 1.01,
+    "net_pct": 17.04,
+    "max_dd_pct": -148.01,
+    "avg_win_pct": 1.326,
+    "avg_loss_pct": -0.4758
+  },
+  "All Shorts": {
+    "trades": 5637,
+    "win_rate": 25.8,
+    "profit_factor": 0.97,
+    "net_pct": -64.81,
+    "max_dd_pct": -179.62,
+    "avg_win_pct": 1.2603,
+    "avg_loss_pct": -0.4591
+  }
+}

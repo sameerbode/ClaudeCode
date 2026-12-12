@@ -1,0 +1,20 @@
+{
+  "ticker": "GLD",
+  "strategy": "zero_cross",
+  "timeframe": "1d",
+  "timestamp": "2026-03-21T09:06:51.209515",
+  "metrics": {
+    "total_return_pct": 35.07,
+    "total_trades": 6,
+    "win_rate": 50.0,
+    "profit_factor": 3.41,
+    "sharpe_ratio": 1.47,
+    "max_drawdown_pct": -8.63,
+    "avg_trade_pnl_pct": 6.15,
+    "avg_win_pct": 16.81,
+    "avg_loss_pct": -4.51,
+    "max_consecutive_losses": 1,
+    "exposure_pct": 48.3
+  },
+  "num_trades": 6
+}

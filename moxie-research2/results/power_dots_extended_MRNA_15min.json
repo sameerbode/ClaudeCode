@@ -1,0 +1,20 @@
+{
+  "ticker": "MRNA",
+  "strategy": "power_dots_extended",
+  "timeframe": "15min",
+  "timestamp": "2026-03-28T14:26:55.014033",
+  "metrics": {
+    "total_return_pct": -25.64,
+    "total_trades": 19,
+    "win_rate": 26.32,
+    "profit_factor": 0.39,
+    "sharpe_ratio": -0.73,
+    "max_drawdown_pct": -25.75,
+    "avg_trade_pnl_pct": -1.33,
+    "avg_win_pct": 3.62,
+    "avg_loss_pct": -3.1,
+    "max_consecutive_losses": 5,
+    "exposure_pct": 23.6
+  },
+  "num_trades": 19
+}

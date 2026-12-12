@@ -1,0 +1,12 @@
+NQ  (E-mini Nasdaq-100 (NQ))
+  Period            2016-04-11 05:30:00+00:00 -> 2026-04-10 21:00:00+00:00
+  Trades            11,013  (L 5,510  S 5,503)
+  Win rate          27.41%  (3019W / 7967L)
+  Avg win / loss    +85.079 / -30.134 pts
+  Expectancy        +1.5231 pts  ($+30.46 per trade)
+  Profit factor     1.07
+  Total PnL         +16,774.25 pts  ($+335,485.00)
+  Max drawdown      -4,751.50 pts  ($-95,030.00)
+  Best / worst      +1,787.00 / -599.75 pts
+  Bars held (median / mean)  14 / 21.59
+  Roll-forced exits          40

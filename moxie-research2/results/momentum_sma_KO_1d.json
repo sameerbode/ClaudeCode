@@ -1,0 +1,20 @@
+{
+  "ticker": "KO",
+  "strategy": "momentum_sma",
+  "timeframe": "1d",
+  "timestamp": "2026-03-21T09:06:53.487120",
+  "metrics": {
+    "total_return_pct": 7.43,
+    "total_trades": 14,
+    "win_rate": 28.57,
+    "profit_factor": 1.43,
+    "sharpe_ratio": 0.36,
+    "max_drawdown_pct": -14.34,
+    "avg_trade_pnl_pct": 0.93,
+    "avg_win_pct": 9.11,
+    "avg_loss_pct": -2.34,
+    "max_consecutive_losses": 5,
+    "exposure_pct": 67.47
+  },
+  "num_trades": 14
+}

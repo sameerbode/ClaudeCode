@@ -1,0 +1,47 @@
+{
+  "all": {
+    "trades": 11209,
+    "n_wins": 3034,
+    "n_losses": 8072,
+    "win_rate": 27.07,
+    "profit_factor": 1.009,
+    "avg_win_pct": 0.50053,
+    "avg_loss_pct": -0.18645,
+    "payoff_ratio": 2.685,
+    "net_return_pct": 13.57,
+    "max_dd_pct": -35.04,
+    "net_over_dd": 0.39,
+    "gross_win_pct": 1518.62,
+    "gross_loss_pct": -1505.04
+  },
+  "long": {
+    "trades": 5605,
+    "n_wins": 1664,
+    "n_losses": 3883,
+    "win_rate": 29.69,
+    "profit_factor": 1.095,
+    "avg_win_pct": 0.48325,
+    "avg_loss_pct": -0.18918,
+    "payoff_ratio": 2.554,
+    "net_return_pct": 69.55,
+    "max_dd_pct": -21.13,
+    "net_over_dd": 3.29,
+    "gross_win_pct": 804.14,
+    "gross_loss_pct": -734.58
+  },
+  "short": {
+    "trades": 5604,
+    "n_wins": 1370,
+    "n_losses": 4189,
+    "win_rate": 24.45,
+    "profit_factor": 0.927,
+    "avg_win_pct": 0.52152,
+    "avg_loss_pct": -0.18393,
+    "payoff_ratio": 2.835,
+    "net_return_pct": -55.98,
+    "max_dd_pct": -63.84,
+    "net_over_dd": 0.88,
+    "gross_win_pct": 714.48,
+    "gross_loss_pct": -770.46
+  }
+}

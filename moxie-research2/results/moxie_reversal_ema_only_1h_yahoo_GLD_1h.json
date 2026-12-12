@@ -1,0 +1,20 @@
+{
+  "ticker": "GLD",
+  "strategy": "moxie_reversal_ema_only_1h_yahoo",
+  "timeframe": "1h",
+  "timestamp": "2026-03-22T16:29:54.174933",
+  "metrics": {
+    "total_return_pct": -0.81,
+    "total_trades": 20,
+    "win_rate": 35.0,
+    "profit_factor": 1.33,
+    "sharpe_ratio": -0.01,
+    "max_drawdown_pct": -8.5,
+    "avg_trade_pnl_pct": 0.17,
+    "avg_win_pct": 1.83,
+    "avg_loss_pct": -0.73,
+    "max_consecutive_losses": 4,
+    "exposure_pct": 10.2
+  },
+  "num_trades": 20
+}

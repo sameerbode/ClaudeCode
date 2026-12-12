@@ -1,0 +1,20 @@
+{
+  "ticker": "AMZN",
+  "strategy": "extreme_revert",
+  "timeframe": "1d",
+  "timestamp": "2026-03-21T09:27:30.253700",
+  "metrics": {
+    "total_return_pct": 17.86,
+    "total_trades": 7,
+    "win_rate": 57.14,
+    "profit_factor": 2.47,
+    "sharpe_ratio": 0.65,
+    "max_drawdown_pct": -15.66,
+    "avg_trade_pnl_pct": 2.94,
+    "avg_win_pct": 8.36,
+    "avg_loss_pct": -4.29,
+    "max_consecutive_losses": 3,
+    "exposure_pct": 14.97
+  },
+  "num_trades": 7
+}

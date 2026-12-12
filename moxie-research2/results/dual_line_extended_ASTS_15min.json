@@ -1,0 +1,20 @@
+{
+  "ticker": "ASTS",
+  "strategy": "dual_line_extended",
+  "timeframe": "15min",
+  "timestamp": "2026-03-28T14:26:34.986584",
+  "metrics": {
+    "total_return_pct": 20.8,
+    "total_trades": 46,
+    "win_rate": 45.65,
+    "profit_factor": 1.22,
+    "sharpe_ratio": 0.28,
+    "max_drawdown_pct": -35.9,
+    "avg_trade_pnl_pct": 0.51,
+    "avg_win_pct": 4.52,
+    "avg_loss_pct": -2.86,
+    "max_consecutive_losses": 6,
+    "exposure_pct": 65.55
+  },
+  "num_trades": 46
+}

@@ -1,0 +1,20 @@
+{
+  "ticker": "MRNA",
+  "strategy": "dual_line",
+  "timeframe": "15min",
+  "timestamp": "2026-03-28T13:25:13.968784",
+  "metrics": {
+    "total_return_pct": -12.14,
+    "total_trades": 42,
+    "win_rate": 47.62,
+    "profit_factor": 0.9,
+    "sharpe_ratio": -0.13,
+    "max_drawdown_pct": -26.99,
+    "avg_trade_pnl_pct": -0.1,
+    "avg_win_pct": 3.2,
+    "avg_loss_pct": -3.1,
+    "max_consecutive_losses": 4,
+    "exposure_pct": 65.94
+  },
+  "num_trades": 42
+}

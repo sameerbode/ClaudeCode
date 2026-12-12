@@ -1,0 +1,31 @@
+//@version=5
+indicator("Inside Candle", overlay=true)
+
+// ─── Inputs ───
+insideColor = input.color(color.new(#ffeb3b, 0), "Inside Candle Color")
+markStyle   = input.string("Both", "Mark Style", options=["Bar Color", "Background", "Dot Below", "Both"])
+insideMode  = input.string("Close Inside Body", "Detection Mode", options=["Close Inside Body", "Body Inside Body", "Wick Inside Wick"], tooltip="Close Inside Body = candle closed within prior body.\nBody Inside Body = entire body within prior body.\nWick Inside Wick = entire range (wicks) within prior range.")
+
+// ─── Previous candle body ───
+prevBodyTop = math.max(open[1], close[1])
+prevBodyBot = math.min(open[1], close[1])
+curBodyTop  = math.max(open, close)
+curBodyBot  = math.min(open, close)
+
+// ─── Detection ───
+isInside = switch insideMode
+    "Close Inside Body"  => close <= prevBodyTop and close >= prevBodyBot
+    "Body Inside Body"   => curBodyTop <= prevBodyTop and curBodyBot >= prevBodyBot
+    "Wick Inside Wick"   => high <= high[1] and low >= low[1]
+    => close <= prevBodyTop and close >= prevBodyBot
+
+// ─── Visuals ───
+barcolor(markStyle == "Bar Color" or markStyle == "Both" ? (isInside ? insideColor : na) : na)
+bgcolor(markStyle == "Background" or markStyle == "Both" ? (isInside ? color.new(insideColor, 85) : na) : na)
+plotshape(markStyle == "Dot Below" and isInside, style=shape.circle, location=location.belowbar, color=insideColor, size=size.tiny)
+
+// ─── Alerts ───
+// When creating the alert in TradingView, pick:
+//   "Once Per Bar Close" = confirmed inside bar (recommended)
+//   "Once Per Bar"       = fires in real-time while bar is still forming
+alertcondition(isInside, "Inside Candle Formed", "Inside candle on {{ticker}} {{interval}}")

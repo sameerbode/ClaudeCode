@@ -1,0 +1,20 @@
+{
+  "ticker": "BA",
+  "strategy": "divergence",
+  "timeframe": "1d",
+  "timestamp": "2026-03-21T09:27:29.596020",
+  "metrics": {
+    "total_return_pct": 13.83,
+    "total_trades": 10,
+    "win_rate": 50.0,
+    "profit_factor": 1.89,
+    "sharpe_ratio": 0.62,
+    "max_drawdown_pct": -14.82,
+    "avg_trade_pnl_pct": 1.75,
+    "avg_win_pct": 7.18,
+    "avg_loss_pct": -3.68,
+    "max_consecutive_losses": 3,
+    "exposure_pct": 15.17
+  },
+  "num_trades": 10
+}

@@ -1,0 +1,20 @@
+{
+  "ticker": "WMT",
+  "strategy": "power_dots",
+  "timeframe": "15min",
+  "timestamp": "2026-03-28T13:25:40.995872",
+  "metrics": {
+    "total_return_pct": 3.67,
+    "total_trades": 19,
+    "win_rate": 36.84,
+    "profit_factor": 1.76,
+    "sharpe_ratio": 0.2,
+    "max_drawdown_pct": -6.7,
+    "avg_trade_pnl_pct": 0.42,
+    "avg_win_pct": 2.57,
+    "avg_loss_pct": -0.83,
+    "max_consecutive_losses": 3,
+    "exposure_pct": 30.77
+  },
+  "num_trades": 19
+}

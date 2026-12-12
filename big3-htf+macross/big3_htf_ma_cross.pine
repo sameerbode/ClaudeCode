@@ -1,0 +1,79 @@
+//@version=6
+indicator("Big3 HTF + MA Cross @SamB", overlay = true)
+
+// ── Inputs ────────────────────────────────────────────────────────────
+tf      = input.timeframe("", "Big3 Signal Timeframe")
+fastLen = input.int(8,  "Fast MA Length", minval = 1)
+slowLen = input.int(21, "Slow MA Length", minval = 1)
+maType  = input.string("EMA", "MA Type", options = ["EMA", "SMA", "WMA", "RMA", "VWMA"])
+showCloud = input.bool(true, "Show MA Cloud")
+cloudOpacity = input.int(80, "Cloud Opacity", minval = 0, maxval = 100)
+
+// ── Color inputs ──────────────────────────────────────────────────────
+colorBull    = input.color(#00FF66, "Bull Color",    group = "Colors")
+colorBear    = input.color(#FF0000, "Bear Color",    group = "Colors")
+colorNeutral = input.color(#808080, "Neutral Color", group = "Colors")
+
+// ── Helpers ───────────────────────────────────────────────────────────
+f_ma(src, len, t) =>
+    t == "EMA" ? ta.ema(src, len) :
+     t == "SMA" ? ta.sma(src, len) :
+     t == "WMA" ? ta.wma(src, len) :
+     t == "RMA" ? ta.rma(src, len) :
+     ta.vwma(src, len)
+
+f_macd() =>
+    val = ta.ema(close, 24) - ta.ema(close, 52)
+    avg = ta.ema(val, 9)
+    [val, avg]
+
+// ── Big3 histogram from HTF ───────────────────────────────────────────
+[value, avgLine] = request.security(syminfo.tickerid, tf, f_macd(), lookahead = barmerge.lookahead_off)
+diff = value - avgLine
+
+// ── MA on chart timeframe ─────────────────────────────────────────────
+fastMA = f_ma(close, fastLen, maType)
+slowMA = f_ma(close, slowLen, maType)
+trendUp   = fastMA > slowMA
+trendDown = fastMA < slowMA
+
+// ── Confluence color logic ────────────────────────────────────────────
+bullish = diff > 0 and trendUp
+bearish = diff < 0 and trendDown
+
+barColor = bullish ? colorBull : bearish ? colorBear : colorNeutral
+// barcolor() paints body + wicks; plotcandle() overlays a fully solid
+// candle so body, wick, and border all share the chosen color.
+barcolor(barColor)
+plotcandle(open, high, low, close, title = "Confluence Candles", color = barColor, wickcolor = barColor, bordercolor = barColor)
+
+// ── MA cloud ──────────────────────────────────────────────────────────
+fastPlot = plot(showCloud ? fastMA : na, "Fast MA", color = color.new(color.aqua,   100), display = display.none)
+slowPlot = plot(showCloud ? slowMA : na, "Slow MA", color = color.new(color.orange, 100), display = display.none)
+cloudColor = trendUp ? color.new(colorBull, cloudOpacity) : color.new(colorBear, cloudOpacity)
+fill(fastPlot, slowPlot, color = cloudColor, title = "MA Cloud")
+
+// ── Entry signals (confluence) ────────────────────────────────────────
+bool maCrossUp   = ta.crossover(fastMA, slowMA)
+bool maCrossDown = ta.crossunder(fastMA, slowMA)
+
+bool bullEntry = maCrossUp   and diff > 0
+bool bearEntry = maCrossDown and diff < 0
+
+plotshape(bullEntry, title = "Bull Confluence", style = shape.labelup,   location = location.belowbar, color = colorBull, size = size.small, text = "L")
+plotshape(bearEntry, title = "Bear Confluence", style = shape.labeldown, location = location.abovebar, color = colorBear, size = size.small, text = "S")
+
+// ── Exit signals ──────────────────────────────────────────────────────
+// Exit fires the moment confluence breaks: either the histogram flips
+// or the MA cross reverses.
+bool exitLong  = bullish[1] and not bullish
+bool exitShort = bearish[1] and not bearish
+
+plotshape(exitLong,  title = "Exit Long",  style = shape.xcross, location = location.abovebar, color = colorBull, size = size.tiny, text = "X")
+plotshape(exitShort, title = "Exit Short", style = shape.xcross, location = location.belowbar, color = colorBear, size = size.tiny, text = "X")
+
+// ── Alerts ────────────────────────────────────────────────────────────
+alertcondition(bullEntry, title = "Bull Confluence", message = "Big3+MA Bullish Confluence on {{ticker}} {{interval}}")
+alertcondition(bearEntry, title = "Bear Confluence", message = "Big3+MA Bearish Confluence on {{ticker}} {{interval}}")
+alertcondition(exitLong,  title = "Exit Long",       message = "Big3+MA Exit Long on {{ticker}} {{interval}}")
+alertcondition(exitShort, title = "Exit Short",      message = "Big3+MA Exit Short on {{ticker}} {{interval}}")

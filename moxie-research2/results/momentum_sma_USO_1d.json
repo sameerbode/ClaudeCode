@@ -1,0 +1,20 @@
+{
+  "ticker": "USO",
+  "strategy": "momentum_sma",
+  "timeframe": "1d",
+  "timestamp": "2026-03-21T09:06:53.867223",
+  "metrics": {
+    "total_return_pct": -12.88,
+    "total_trades": 29,
+    "win_rate": 20.69,
+    "profit_factor": 0.8,
+    "sharpe_ratio": -0.16,
+    "max_drawdown_pct": -50.83,
+    "avg_trade_pnl_pct": -0.14,
+    "avg_win_pct": 12.59,
+    "avg_loss_pct": -3.47,
+    "max_consecutive_losses": 7,
+    "exposure_pct": 54.89
+  },
+  "num_trades": 29
+}

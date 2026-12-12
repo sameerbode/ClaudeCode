@@ -1,0 +1,71 @@
+//@version=6
+// Moxie Bar Color
+// Pine Script conversion of ST_MoxieIndicator (Eric Purdy / Moxie Trader, LLC)
+// Faithful port of the ToS study, applied as PRICE BAR COLORS instead of a lower plot.
+//   - Computes a MACD-style "Moxie" value on a higher (mapped) timeframe.
+//   - Bar is GREEN while Moxie is rising/flat (long state), RED while Moxie is falling (short state).
+//
+// Key to matching ToS: ToS's close(period=mTF) feeds the DEVELOPING higher-timeframe bar into the
+// EMAs, so Moxie re-evaluates on every chart bar. request.security() alone only returns one value
+// per HTF bar (a step function), which makes the rising/falling test read "flat" -> all green.
+// We fix that by reconstructing the developing HTF EMA each chart bar.
+indicator("Moxie Bar Color", overlay = true)
+
+// Matches ToS input: fifteenMinMoxie = {default "High", "Low"}
+fifteenMinMoxie = input.string("High", "15min Moxie", options = ["High", "Low"])
+
+// --- Current timeframe -> higher timeframe (mTF) mapping (mirrors the ToS if/else chain) ---
+cTF = timeframe.in_seconds()
+
+SEC_MIN  = 60
+SEC_5    = 300
+SEC_15   = 900
+SEC_HOUR = 3600
+SEC_DAY  = 86400
+SEC_WEEK = 604800
+
+mTF = "1D"
+if cTF >= SEC_WEEK
+    mTF := "1M"                                          // weekly+  -> MONTH
+else if cTF >= SEC_DAY
+    mTF := "1W"                                          // daily    -> WEEK
+else if cTF >= SEC_HOUR
+    mTF := "1D"                                          // hourly   -> DAY
+else if cTF >= SEC_15
+    mTF := fifteenMinMoxie == "High" ? "120" : "60"      // 15min    -> 2H (High) / 1H (Low)
+else if cTF >= SEC_5
+    mTF := "15"                                          // 5min     -> 15MIN
+else if cTF >= SEC_MIN
+    mTF := "5"                                           // 1min     -> 5MIN
+else
+    mTF := "1D"                                          // fallback -> DAY
+
+// --- EMA smoothing factors (12 / 26 / 9), same as ToS ExpAverage / Pine ta.ema ---
+a12 = 2.0 / (12.0 + 1.0)
+a26 = 2.0 / (26.0 + 1.0)
+a9  = 2.0 / (9.0  + 1.0)
+
+// Confirmed HTF EMA values THROUGH THE LAST COMPLETED higher-timeframe bar (lookahead off = no future data).
+e12c = request.security(syminfo.tickerid, mTF, ta.ema(close, 12), lookahead = barmerge.lookahead_off)
+e26c = request.security(syminfo.tickerid, mTF, ta.ema(close, 26), lookahead = barmerge.lookahead_off)
+sigc = request.security(syminfo.tickerid, mTF, ta.ema(ta.ema(close, 12) - ta.ema(close, 26), 9), lookahead = barmerge.lookahead_off)
+
+// Developing HTF values: the in-progress HTF bar's "close" is the current chart close, so advance
+// each EMA one step from its last-confirmed value. This is the value ToS shows on each chart bar.
+e12 = a12 * close + (1.0 - a12) * e12c
+e26 = a26 * close + (1.0 - a26) * e26c
+vc1 = e12 - e26
+va1 = a9 * vc1 + (1.0 - a9) * sigc
+moxie = (vc1 - va1) * 3.0
+
+// --- State machine (ToS): short when Moxie < Moxie[1], otherwise long ---
+isShort = moxie < moxie[1]
+
+// Colors from the ToS study: DARK_GREEN up, RED down
+upColor   = color.new(#006400, 0)
+downColor = color.new(#ff0000, 0)
+
+barcolor(isShort ? downColor : upColor)
+
+// Debug: inspect the reconstructed Moxie in the Data Window (no clutter on the chart)
+plot(moxie, "Moxie", display = display.data_window)

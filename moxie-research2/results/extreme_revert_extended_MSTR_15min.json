@@ -1,0 +1,20 @@
+{
+  "ticker": "MSTR",
+  "strategy": "extreme_revert_extended",
+  "timeframe": "15min",
+  "timestamp": "2026-03-28T14:27:46.201550",
+  "metrics": {
+    "total_return_pct": 0.6,
+    "total_trades": 24,
+    "win_rate": 62.5,
+    "profit_factor": 1.13,
+    "sharpe_ratio": 0.05,
+    "max_drawdown_pct": -15.91,
+    "avg_trade_pnl_pct": 0.28,
+    "avg_win_pct": 2.87,
+    "avg_loss_pct": -4.05,
+    "max_consecutive_losses": 3,
+    "exposure_pct": 31.03
+  },
+  "num_trades": 24
+}

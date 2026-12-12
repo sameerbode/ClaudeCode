@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HiLo Elite MTF Strips</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { background: #0a0a0f; color: #e0e0e0; font-family: 'Segoe UI', system-ui, sans-serif; }
+  .bar { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; padding: 12px 16px; border-bottom: 1px solid #1c1c26; }
+  h1 { font-size: 15px; font-weight: 600; margin-right: 8px; }
+  button, select { background: #151520; color: #e0e0e0; border: 1px solid #2a2a3a; border-radius: 6px; padding: 5px 10px; font-size: 13px; cursor: pointer; }
+  button.on { background: #24304a; border-color: #4a6aa8; }
+  .legend { display: flex; gap: 12px; margin-left: auto; font-size: 12px; color: #aab; flex-wrap: wrap; }
+  .legend i { display: inline-block; width: 11px; height: 11px; border-radius: 2px; margin-right: 4px; vertical-align: -1px; }
+  .wrap { position: relative; padding: 8px 16px 16px; }
+  canvas { width: 100%; display: block; cursor: crosshair; }
+  #tip { position: absolute; pointer-events: none; background: #11111aee; border: 1px solid #2f2f44; border-radius: 6px; padding: 8px 10px; font-size: 12px; line-height: 1.55; display: none; white-space: nowrap; z-index: 5; }
+  .note { padding: 0 16px 16px; font-size: 12px; color: #7d7d92; max-width: 900px; }
+</style>
+</head>
+<body>
+<div class="bar">
+  <h1>HiLo Elite · 4H + 5m strips</h1>
+  <select id="sym"></select>
+  <button id="ytd" class="on">Last 2M</button>
+  <button id="y12">12M</button>
+  <button id="rst">Reset zoom</button>
+  <div class="legend">
+    <span><i style="background:#00bf00"></i>Bull confirmed</span>
+    <span><i style="background:#1f6b32"></i>Bull unconfirmed</span>
+    <span><i style="background:#ff3b3b"></i>Bear confirmed</span>
+    <span><i style="background:#7a2c2c"></i>Bear unconfirmed</span>
+    <span><i style="background:#0073ff"></i>Extreme (slow line &gt;80 / &lt;20)</span>
+  </div>
+</div>
+<div class="wrap"><canvas id="cv"></canvas><div id="tip"></div></div>
+<div class="note">Drag across the chart to select a part and it zooms to it; double-click or Reset to go back. Hover = all timeframes at that moment. Each strip shows the HiLo thrust state after each bar of that timeframe closes; all rows share one time axis. Bars use the CME session (18:00 ET start), not stock RTH. Data: cached 1-min futures (UTC), ends <span id="endd"></span>.</div>
+
+<script src="data.js"></script>
+<script>
+const ROWS = ["4H","5m"];
+const COL = {0:"#1b1b26",1:"#00bf00",2:"#1f6b32",3:"#ff3b3b",4:"#7a2c2c"};
+const LBL = {W:"Weekly",D:"Daily"};
+const LEFT = 52, PRICE_H = 90, ROW_H = 44, GAP = 6, AXIS_H = 26;
+const cv = document.getElementById("cv"), ctx = cv.getContext("2d"), tip = document.getElementById("tip");
+const symSel = document.getElementById("sym");
+Object.keys(HILO).forEach(s => symSel.add(new Option(s, s)));
+let sym = Object.keys(HILO)[0], t0, t1, full0, full1, mouseX = null, drag = null;
+
+function H(){ return PRICE_H + GAP + ROWS.length*(ROW_H+GAP) + AXIS_H; }
+function size(){
+  const dpr = devicePixelRatio || 1, w = cv.parentElement.clientWidth - 32;
+  cv.width = w*dpr; cv.height = H()*dpr; cv.style.height = H()+"px"; ctx.setTransform(dpr,0,0,dpr,0,0); draw();
+}
+function setRange(a,b){ t0=a; t1=b; draw(); }
+function d(){ return HILO[sym]; }
+function bounds(){
+  const D = d(); full0 = D.D[0][0]; full1 = D.end;
+  document.getElementById("endd").textContent = new Date(full1).toISOString().slice(0,10);
+}
+function useYTD(){ bounds(); setRange(Math.max(full0, full1 - 61*864e5), full1); mark("ytd"); }
+function use12(){ bounds(); setRange(full0, full1); mark("y12"); }
+function mark(id){ ["ytd","y12"].forEach(i => document.getElementById(i).classList.toggle("on", i===id)); }
+const X = t => LEFT + (t - t0) / (t1 - t0) * (cv.clientWidth - LEFT);
+const T = x => t0 + (x - LEFT) / (cv.clientWidth - LEFT) * (t1 - t0);
+
+function bsearch(arr, t){ let lo=0, hi=arr.length-1, r=0; while(lo<=hi){ const m=(lo+hi)>>1; if(arr[m][0]<=t){ r=m; lo=m+1 } else hi=m-1 } return r; }
+function stateAt(name, t){ const r = d()[name]; if(!r.length || t < r[0][0]) return 0; return r[bsearch(r, t)][1]; }
+
+function draw(){
+  const W = cv.clientWidth; ctx.clearRect(0,0,W,H());
+  ctx.font = "12px Segoe UI, sans-serif"; ctx.textBaseline = "middle";
+  const D = d();
+  // price
+  const px = D.px, i0 = Math.max(0, bsearch(px, t0)-1);
+  let mn = 1e18, mx = -1e18, i1 = i0;
+  while(i1 < px.length && px[i1][0] <= t1){ mn = Math.min(mn, px[i1][1]); mx = Math.max(mx, px[i1][1]); i1++; }
+  ctx.fillStyle = "#11111a"; ctx.fillRect(LEFT,0,W-LEFT,PRICE_H);
+  if(mx > mn){
+    ctx.strokeStyle = "#9aa4c8"; ctx.lineWidth = 1; ctx.beginPath();
+    for(let i=i0;i<Math.min(i1+1,px.length);i++){
+      const x = X(px[i][0]), y = 6 + (1-(px[i][1]-mn)/(mx-mn))*(PRICE_H-12);
+      i===i0 ? ctx.moveTo(x,y) : ctx.lineTo(x,y);
+    }
+    ctx.stroke();
+    ctx.fillStyle = "#777"; ctx.textAlign = "left";
+    ctx.fillText(mx.toFixed(0), LEFT+4, 10); ctx.fillText(mn.toFixed(0), LEFT+4, PRICE_H-8);
+  }
+  ctx.fillStyle = "#aab"; ctx.textAlign = "right"; ctx.fillText(sym, LEFT-8, PRICE_H/2);
+  // strips
+  ROWS.forEach((name, k) => {
+    const y = PRICE_H + GAP + k*(ROW_H+GAP), r = D[name];
+    ctx.fillStyle = COL[0]; ctx.fillRect(LEFT, y, W-LEFT, ROW_H);
+    let i = Math.max(0, bsearch(r, t0));
+    for(; i < r.length; i++){
+      const a = r[i][0]; if(a > t1) break;
+      const b = i+1 < r.length ? r[i+1][0] : D.end, code = r[i][1], base = code & 7;
+      let xa = Math.max(LEFT, X(a)), xb = Math.min(W, X(b)); if(xb <= xa) continue;
+      ctx.fillStyle = COL[base]; ctx.fillRect(xa, y, Math.max(1, xb-xa), ROW_H);
+      const ext = (code>>5)&3;
+      if(ext){ ctx.fillStyle = "#0073ff"; ctx.fillRect(xa, ext===1 ? y : y+ROW_H-4, Math.max(1,xb-xa), 4); }
+      if((code>>3)&1){ ctx.fillStyle = "rgba(255,255,255,.35)"; ctx.fillRect(xa, y+ROW_H/2-1, Math.max(1,xb-xa), 2); }
+    }
+    ctx.fillStyle = "#aab"; ctx.textAlign = "right"; ctx.fillText(name, LEFT-8, y+ROW_H/2);
+  });
+  // axis
+  const ay = PRICE_H + GAP + ROWS.length*(ROW_H+GAP) + 4;
+  ctx.fillStyle = "#777"; ctx.textAlign = "center";
+  const span = t1 - t0, day = 864e5;
+  let step = span > 150*day ? 30*day : span > 40*day ? 7*day : span > 10*day ? 2*day : span > 3*day ? day : span > day ? 6*36e5 : 36e5*2;
+  const start = Math.ceil(t0/step)*step;
+  for(let t=start; t<=t1; t+=step){
+    const x = X(t); ctx.fillStyle = "#1c1c28"; ctx.fillRect(x,0,1,ay-4);
+    ctx.fillStyle = "#777"; const dt = new Date(t);
+    ctx.fillText(step >= day ? dt.toISOString().slice(5,10) : dt.toISOString().slice(5,10)+" "+dt.toISOString().slice(11,16), x, ay+8);
+  }
+  if(drag && Math.abs(drag.x1 - drag.x0) > 2){
+    const xa = Math.min(drag.x0, drag.x1), xb = Math.max(drag.x0, drag.x1);
+    ctx.fillStyle = "rgba(80,140,255,.22)"; ctx.fillRect(xa, 0, xb-xa, ay-4);
+    ctx.strokeStyle = "#5a8cff"; ctx.lineWidth = 1; ctx.strokeRect(xa+.5, .5, xb-xa, ay-5);
+  }
+  if(mouseX != null && mouseX >= LEFT){ ctx.fillStyle = "rgba(255,255,255,.5)"; ctx.fillRect(mouseX, 0, 1, ay-4); }
+}
+
+function describe(name, code){
+  const base = code & 7; if(!base) return "—";
+  const dir = base<=2 ? "Bull" : "Bear", conf = (base===1||base===3) ? "confirmed" : "unconfirmed";
+  return `${(code>>3)&1 ? "Strong ":""}${dir} Thrust${(code>>4)&1 ? " + SS":""} · ${conf}${(code>>5)&3 ? " · EXTREME "+(((code>>5)&3)===1?"▲":"▼") : ""}`;
+}
+
+cv.addEventListener("mousemove", e => {
+  const r = cv.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
+  if(drag){ drag.x1 = Math.max(LEFT, Math.min(cv.clientWidth, x)); }
+  mouseX = x; draw();
+  if(x < LEFT){ tip.style.display = "none"; return; }
+  const t = T(x), D = d();
+  let h = `<b>${new Date(t).toISOString().slice(0,16).replace("T"," ")} UTC</b>`;
+  ROWS.forEach(n => { const c = stateAt(n, t), b = c & 7;
+    h += `<br><span style="color:${b? (b<=2?"#3fdc5a":"#ff6a6a") : "#777"}">■</span> <b>${n}</b> ${describe(n, c)}`; });
+  tip.innerHTML = h; tip.style.display = "block";
+  const tw = tip.offsetWidth; tip.style.left = Math.min(x + 28, cv.clientWidth - tw + 10) + "px"; tip.style.top = (y + 20) + "px";
+});
+cv.addEventListener("mouseleave", () => { mouseX = null; tip.style.display = "none"; draw(); });
+cv.addEventListener("mousedown", e => { const r = cv.getBoundingClientRect(), x = Math.max(LEFT, e.clientX - r.left); drag = {x0: x, x1: x}; });
+addEventListener("mouseup", () => {
+  if(drag && Math.abs(drag.x1 - drag.x0) > 8){
+    const a = T(Math.min(drag.x0, drag.x1)), b = T(Math.max(drag.x0, drag.x1)); drag = null; setRange(a, b); mark("");
+  } else { drag = null; draw(); }
+});
+cv.addEventListener("dblclick", () => document.getElementById("y12").classList.contains("on") ? use12() : useYTD());
+symSel.onchange = () => { sym = symSel.value; document.getElementById("y12").classList.contains("on") ? use12() : useYTD(); };
+document.getElementById("ytd").onclick = useYTD;
+document.getElementById("y12").onclick = use12;
+document.getElementById("rst").onclick = () => document.getElementById("y12").classList.contains("on") ? use12() : useYTD();
+addEventListener("resize", size);
+bounds(); t0 = Math.max(full0, full1 - 61*864e5); t1 = full1; size();
+</script>
+</body>
+</html>

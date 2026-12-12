@@ -1,0 +1,20 @@
+{
+  "ticker": "KO",
+  "strategy": "moxie_reversal_1h_yahoo",
+  "timeframe": "1h",
+  "timestamp": "2026-03-22T16:29:50.156276",
+  "metrics": {
+    "total_return_pct": 19.62,
+    "total_trades": 34,
+    "win_rate": 38.24,
+    "profit_factor": 2.42,
+    "sharpe_ratio": 0.32,
+    "max_drawdown_pct": -11.7,
+    "avg_trade_pnl_pct": 0.8,
+    "avg_win_pct": 3.44,
+    "avg_loss_pct": -0.84,
+    "max_consecutive_losses": 6,
+    "exposure_pct": 18.69
+  },
+  "num_trades": 34
+}

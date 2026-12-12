@@ -1,0 +1,20 @@
+{
+  "ticker": "AMD",
+  "strategy": "moxie_trend_ride",
+  "timeframe": "1d",
+  "timestamp": "2026-03-22T12:48:37.460562",
+  "metrics": {
+    "total_return_pct": 58.93,
+    "total_trades": 12,
+    "win_rate": 50.0,
+    "profit_factor": 2.41,
+    "sharpe_ratio": 0.89,
+    "max_drawdown_pct": -27.38,
+    "avg_trade_pnl_pct": 5.0,
+    "avg_win_pct": 16.07,
+    "avg_loss_pct": -6.08,
+    "max_consecutive_losses": 3,
+    "exposure_pct": 27.15
+  },
+  "num_trades": 12
+}

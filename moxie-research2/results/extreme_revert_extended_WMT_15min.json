@@ -1,0 +1,20 @@
+{
+  "ticker": "WMT",
+  "strategy": "extreme_revert_extended",
+  "timeframe": "15min",
+  "timestamp": "2026-03-28T14:27:48.406367",
+  "metrics": {
+    "total_return_pct": -13.09,
+    "total_trades": 19,
+    "win_rate": 36.84,
+    "profit_factor": 0.42,
+    "sharpe_ratio": -0.7,
+    "max_drawdown_pct": -14.15,
+    "avg_trade_pnl_pct": -0.53,
+    "avg_win_pct": 1.08,
+    "avg_loss_pct": -1.47,
+    "max_consecutive_losses": 3,
+    "exposure_pct": 29.78
+  },
+  "num_trades": 19
+}

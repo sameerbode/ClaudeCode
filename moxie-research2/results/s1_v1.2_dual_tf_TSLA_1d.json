@@ -1,0 +1,20 @@
+{
+  "ticker": "TSLA",
+  "strategy": "s1_v1.2_dual_tf",
+  "timeframe": "1d",
+  "timestamp": "2026-03-21T10:28:28.313278",
+  "metrics": {
+    "total_return_pct": 138.44,
+    "total_trades": 18,
+    "win_rate": 55.56,
+    "profit_factor": 4.67,
+    "sharpe_ratio": 1.55,
+    "max_drawdown_pct": -18.48,
+    "avg_trade_pnl_pct": 6.14,
+    "avg_win_pct": 13.81,
+    "avg_loss_pct": -3.46,
+    "max_consecutive_losses": 3,
+    "exposure_pct": 32.53
+  },
+  "num_trades": 18
+}

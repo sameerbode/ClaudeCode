@@ -1,0 +1,267 @@
+//@version=6
+indicator("Moxie Divergence @SamB", shorttitle="MoxieDiv", overlay=false, max_lines_count=500, max_labels_count=500)
+
+// ──────────────────────────────────────────────
+// Inputs
+// ──────────────────────────────────────────────
+grpMoxie = "Moxie Settings"
+fifteenMinMoxie  = input.string("High", "15-Min Moxie Mode", options=["High", "Low"], group=grpMoxie)
+
+grpDiv = "Divergence Settings"
+pivotLookback    = input.int(5, "Pivot Lookback (bars)", minval=2, maxval=20, group=grpDiv, tooltip="Number of bars left/right to confirm a swing high/low. Higher = fewer but stronger pivots.")
+maxDivBars       = input.int(100, "Max Bars Between Pivots", minval=10, maxval=500, group=grpDiv, tooltip="Maximum distance between two pivots to form a divergence.")
+showBullish      = input.bool(true, "Show Bullish Divergence", group=grpDiv)
+showBearish      = input.bool(true, "Show Bearish Divergence", group=grpDiv)
+showHidden       = input.bool(true, "Show Hidden Divergence", group=grpDiv)
+showForming      = input.bool(true, "Show Forming (Unconfirmed)", group=grpDiv, tooltip="Highlight when conditions are partially met — divergence may be forming but the pivot isn't confirmed yet.")
+
+grpColors = "Colors"
+bullDivColor     = input.color(color.new(color.lime, 0), "Bullish Divergence", group=grpColors)
+bearDivColor     = input.color(color.new(color.red, 0), "Bearish Divergence", group=grpColors)
+hiddenBullColor  = input.color(color.new(color.teal, 0), "Hidden Bullish", group=grpColors)
+hiddenBearColor  = input.color(color.new(color.orange, 0), "Hidden Bearish", group=grpColors)
+formingColor     = input.color(color.new(color.yellow, 0), "Forming", group=grpColors)
+
+// ──────────────────────────────────────────────
+// Auto Higher Timeframe Detection (same as Moxie indicator)
+// ──────────────────────────────────────────────
+currentTF = timeframe.in_seconds()
+
+mTF = if currentTF >= timeframe.in_seconds("W")
+    "M"
+else if currentTF >= timeframe.in_seconds("D")
+    "W"
+else if currentTF >= timeframe.in_seconds("60")
+    "D"
+else if currentTF >= timeframe.in_seconds("15")
+    fifteenMinMoxie == "High" ? "120" : "60"
+else if currentTF >= timeframe.in_seconds("5")
+    "15"
+else if currentTF >= timeframe.in_seconds("1")
+    "5"
+else
+    "D"
+
+// ──────────────────────────────────────────────
+// Moxie Calculation
+// ──────────────────────────────────────────────
+moxieCalc(src, fast, slow, sig) =>
+    macdLine = ta.ema(src, fast) - ta.ema(src, slow)
+    signalLine = ta.ema(macdLine, sig)
+    (macdLine - signalLine) * 3
+
+moxieWithColor(src, fast, slow, sig) =>
+    val = moxieCalc(src, fast, slow, sig)
+    isDown = val < val[1]
+    [val, isDown]
+
+[moxieHTF, moxieIsDown] = request.security(syminfo.tickerid, mTF, moxieWithColor(close, 12, 26, 9), lookahead=barmerge.lookahead_on)
+
+// ──────────────────────────────────────────────
+// Plot Moxie (base pane)
+// ──────────────────────────────────────────────
+moxieColor = moxieIsDown ? color.red : color.new(#006400, 0)
+plot(moxieHTF, "Moxie", color=moxieColor, linewidth=2)
+hline(0, "Zero", color=color.gray, linewidth=1)
+
+// ──────────────────────────────────────────────
+// Pivot Detection on Price and Moxie
+// ──────────────────────────────────────────────
+lb = pivotLookback
+
+// Confirmed pivots (need lb bars on each side)
+pricePivotLow  = ta.pivotlow(low, lb, lb)
+pricePivotHigh = ta.pivothigh(high, lb, lb)
+moxiePivotLow  = ta.pivotlow(moxieHTF, lb, lb)
+moxiePivotHigh = ta.pivothigh(moxieHTF, lb, lb)
+
+// ──────────────────────────────────────────────
+// Track Recent Pivot Locations and Values
+// ──────────────────────────────────────────────
+
+// --- Price Lows ---
+var int   priceLowBar1  = na
+var float priceLowVal1  = na
+var int   priceLowBar2  = na
+var float priceLowVal2  = na
+
+if not na(pricePivotLow)
+    priceLowBar2 := priceLowBar1
+    priceLowVal2 := priceLowVal1
+    priceLowBar1 := bar_index - lb
+    priceLowVal1 := pricePivotLow
+
+// --- Price Highs ---
+var int   priceHighBar1  = na
+var float priceHighVal1  = na
+var int   priceHighBar2  = na
+var float priceHighVal2  = na
+
+if not na(pricePivotHigh)
+    priceHighBar2 := priceHighBar1
+    priceHighVal2 := priceHighVal1
+    priceHighBar1 := bar_index - lb
+    priceHighVal1 := pricePivotHigh
+
+// --- Moxie Lows ---
+var int   moxieLowBar1  = na
+var float moxieLowVal1  = na
+var int   moxieLowBar2  = na
+var float moxieLowVal2  = na
+
+if not na(moxiePivotLow)
+    moxieLowBar2 := moxieLowBar1
+    moxieLowVal2 := moxieLowVal1
+    moxieLowBar1 := bar_index - lb
+    moxieLowVal1 := moxiePivotLow
+
+// --- Moxie Highs ---
+var int   moxieHighBar1  = na
+var float moxieHighVal1  = na
+var int   moxieHighBar2  = na
+var float moxieHighVal2  = na
+
+if not na(moxiePivotHigh)
+    moxieHighBar2 := moxieHighBar1
+    moxieHighVal2 := moxieHighVal1
+    moxieHighBar1 := bar_index - lb
+    moxieHighVal1 := moxiePivotHigh
+
+// ──────────────────────────────────────────────
+// Divergence Detection (Confirmed)
+// ──────────────────────────────────────────────
+
+// REGULAR BULLISH: Price lower low + Moxie higher low
+regBullish = showBullish
+     and not na(pricePivotLow)
+     and not na(priceLowBar2) and not na(moxieLowBar2)
+     and (bar_index - lb - priceLowBar2) <= maxDivBars
+     and math.abs(priceLowBar1 - moxieLowBar1) <= lb * 2
+     and priceLowVal1 < priceLowVal2
+     and moxieLowVal1 > moxieLowVal2
+
+// REGULAR BEARISH: Price higher high + Moxie lower high
+regBearish = showBearish
+     and not na(pricePivotHigh)
+     and not na(priceHighBar2) and not na(moxieHighBar2)
+     and (bar_index - lb - priceHighBar2) <= maxDivBars
+     and math.abs(priceHighBar1 - moxieHighBar1) <= lb * 2
+     and priceHighVal1 > priceHighVal2
+     and moxieHighVal1 < moxieHighVal2
+
+// HIDDEN BULLISH: Price higher low + Moxie lower low (trend continuation)
+hidBullish = showHidden
+     and not na(pricePivotLow)
+     and not na(priceLowBar2) and not na(moxieLowBar2)
+     and (bar_index - lb - priceLowBar2) <= maxDivBars
+     and math.abs(priceLowBar1 - moxieLowBar1) <= lb * 2
+     and priceLowVal1 > priceLowVal2
+     and moxieLowVal1 < moxieLowVal2
+
+// HIDDEN BEARISH: Price lower high + Moxie higher high (trend continuation)
+hidBearish = showHidden
+     and not na(pricePivotHigh)
+     and not na(priceHighBar2) and not na(moxieHighBar2)
+     and (bar_index - lb - priceHighBar2) <= maxDivBars
+     and math.abs(priceHighBar1 - moxieHighBar1) <= lb * 2
+     and priceHighVal1 < priceHighVal2
+     and moxieHighVal1 > moxieHighVal2
+
+// ──────────────────────────────────────────────
+// Draw Divergence Lines on Moxie Pane
+// ──────────────────────────────────────────────
+if regBullish
+    line.new(moxieLowBar2, moxieLowVal2, moxieLowBar1, moxieLowVal1, color=bullDivColor, width=2, style=line.style_solid)
+    label.new(moxieLowBar1, moxieLowVal1, "Bull\nDiv", color=bullDivColor, textcolor=color.white, style=label.style_label_up, size=size.small)
+
+if regBearish
+    line.new(moxieHighBar2, moxieHighVal2, moxieHighBar1, moxieHighVal1, color=bearDivColor, width=2, style=line.style_solid)
+    label.new(moxieHighBar1, moxieHighVal1, "Bear\nDiv", color=bearDivColor, textcolor=color.white, style=label.style_label_down, size=size.small)
+
+if hidBullish
+    line.new(moxieLowBar2, moxieLowVal2, moxieLowBar1, moxieLowVal1, color=hiddenBullColor, width=2, style=line.style_dashed)
+    label.new(moxieLowBar1, moxieLowVal1, "Hidden\nBull", color=hiddenBullColor, textcolor=color.white, style=label.style_label_up, size=size.tiny)
+
+if hidBearish
+    line.new(moxieHighBar2, moxieHighVal2, moxieHighBar1, moxieHighVal1, color=hiddenBearColor, width=2, style=line.style_dashed)
+    label.new(moxieHighBar1, moxieHighVal1, "Hidden\nBear", color=hiddenBearColor, textcolor=color.white, style=label.style_label_down, size=size.tiny)
+
+// ──────────────────────────────────────────────
+// Forming Divergence Detection (Unconfirmed)
+// Current bar might be a pivot but not yet confirmed
+// ──────────────────────────────────────────────
+
+// Check if current area COULD be a pivot low (price at local low zone)
+potentialLow  = low == ta.lowest(low, lb + 1)
+potentialHigh = high == ta.highest(high, lb + 1)
+moxiePotLow   = moxieHTF == ta.lowest(moxieHTF, lb + 1)
+moxiePotHigh  = moxieHTF == ta.highest(moxieHTF, lb + 1)
+
+// Forming bullish: price making potential lower low, moxie making potential higher low
+formingBull = showForming and potentialLow and moxiePotLow
+     and not na(priceLowBar1) and not na(moxieLowBar1)
+     and (bar_index - priceLowBar1) <= maxDivBars
+     and low < priceLowVal1
+     and moxieHTF > moxieLowVal1
+
+// Forming bearish: price making potential higher high, moxie making potential lower high
+formingBear = showForming and potentialHigh and moxiePotHigh
+     and not na(priceHighBar1) and not na(moxieHighBar1)
+     and (bar_index - priceHighBar1) <= maxDivBars
+     and high > priceHighVal1
+     and moxieHTF < moxieHighVal1
+
+// Draw forming lines (dotted)
+if formingBull and barstate.islast
+    line.new(moxieLowBar1, moxieLowVal1, bar_index, moxieHTF, color=formingColor, width=1, style=line.style_dotted)
+    label.new(bar_index, moxieHTF, "Forming\nBull Div?", color=formingColor, textcolor=color.black, style=label.style_label_up, size=size.tiny)
+
+if formingBear and barstate.islast
+    line.new(moxieHighBar1, moxieHighVal1, bar_index, moxieHTF, color=formingColor, width=1, style=line.style_dotted)
+    label.new(bar_index, moxieHTF, "Forming\nBear Div?", color=formingColor, textcolor=color.black, style=label.style_label_down, size=size.tiny)
+
+// ──────────────────────────────────────────────
+// Background Color on Divergence
+// ──────────────────────────────────────────────
+bgcolor(regBullish ? color.new(bullDivColor, 85) : regBearish ? color.new(bearDivColor, 85) : formingBull ? color.new(formingColor, 90) : formingBear ? color.new(formingColor, 90) : na)
+
+// ──────────────────────────────────────────────
+// Info Table — What would trigger next divergence
+// ──────────────────────────────────────────────
+var table infoTable = table.new(position.top_right, 2, 6, bgcolor=color.new(color.black, 80), border_width=1)
+
+if barstate.islast
+    // Header
+    table.cell(infoTable, 0, 0, "Divergence Levels", text_color=color.white, text_size=size.small)
+    table.cell(infoTable, 1, 0, "Value", text_color=color.white, text_size=size.small)
+
+    // Last price pivot low — for bullish div, price needs to go BELOW this
+    table.cell(infoTable, 0, 1, "Last Price Low", text_color=color.gray, text_size=size.tiny)
+    table.cell(infoTable, 1, 1, not na(priceLowVal1) ? str.tostring(priceLowVal1, format.mintick) : "—", text_color=bullDivColor, text_size=size.tiny)
+
+    // Last moxie low — for bullish div, moxie needs to stay ABOVE this
+    table.cell(infoTable, 0, 2, "Last Moxie Low", text_color=color.gray, text_size=size.tiny)
+    table.cell(infoTable, 1, 2, not na(moxieLowVal1) ? str.tostring(moxieLowVal1, "#.##") : "—", text_color=bullDivColor, text_size=size.tiny)
+
+    // Last price pivot high — for bearish div, price needs to go ABOVE this
+    table.cell(infoTable, 0, 3, "Last Price High", text_color=color.gray, text_size=size.tiny)
+    table.cell(infoTable, 1, 3, not na(priceHighVal1) ? str.tostring(priceHighVal1, format.mintick) : "—", text_color=bearDivColor, text_size=size.tiny)
+
+    // Last moxie high — for bearish div, moxie needs to stay BELOW this
+    table.cell(infoTable, 0, 4, "Last Moxie High", text_color=color.gray, text_size=size.tiny)
+    table.cell(infoTable, 1, 4, not na(moxieHighVal1) ? str.tostring(moxieHighVal1, "#.##") : "—", text_color=bearDivColor, text_size=size.tiny)
+
+    // Current moxie
+    table.cell(infoTable, 0, 5, "Current Moxie", text_color=color.gray, text_size=size.tiny)
+    table.cell(infoTable, 1, 5, str.tostring(moxieHTF, "#.##"), text_color=color.white, text_size=size.tiny)
+
+// ──────────────────────────────────────────────
+// Alerts
+// ──────────────────────────────────────────────
+alertcondition(regBullish, "Bullish Divergence", "Regular bullish divergence confirmed on {{ticker}} {{interval}}")
+alertcondition(regBearish, "Bearish Divergence", "Regular bearish divergence confirmed on {{ticker}} {{interval}}")
+alertcondition(hidBullish, "Hidden Bullish Divergence", "Hidden bullish divergence on {{ticker}} {{interval}}")
+alertcondition(hidBearish, "Hidden Bearish Divergence", "Hidden bearish divergence on {{ticker}} {{interval}}")
+alertcondition(formingBull, "Forming Bullish Divergence", "Potential bullish divergence forming on {{ticker}} {{interval}}")
+alertcondition(formingBear, "Forming Bearish Divergence", "Potential bearish divergence forming on {{ticker}} {{interval}}")
+alertcondition(regBullish or regBearish, "Any Confirmed Divergence", "Divergence confirmed on {{ticker}} {{interval}}")

@@ -1,0 +1,20 @@
+{
+  "ticker": "GS",
+  "strategy": "power_dots_extended",
+  "timeframe": "15min",
+  "timestamp": "2026-03-28T14:26:56.810830",
+  "metrics": {
+    "total_return_pct": -0.06,
+    "total_trades": 14,
+    "win_rate": 35.71,
+    "profit_factor": 0.78,
+    "sharpe_ratio": 0.01,
+    "max_drawdown_pct": -6.61,
+    "avg_trade_pnl_pct": -0.12,
+    "avg_win_pct": 1.23,
+    "avg_loss_pct": -0.87,
+    "max_consecutive_losses": 4,
+    "exposure_pct": 25.9
+  },
+  "num_trades": 14
+}

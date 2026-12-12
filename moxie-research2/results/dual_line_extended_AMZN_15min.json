@@ -1,0 +1,20 @@
+{
+  "ticker": "AMZN",
+  "strategy": "dual_line_extended",
+  "timeframe": "15min",
+  "timestamp": "2026-03-28T14:26:27.359251",
+  "metrics": {
+    "total_return_pct": 13.28,
+    "total_trades": 33,
+    "win_rate": 45.45,
+    "profit_factor": 1.73,
+    "sharpe_ratio": 0.39,
+    "max_drawdown_pct": -9.3,
+    "avg_trade_pnl_pct": 0.5,
+    "avg_win_pct": 2.45,
+    "avg_loss_pct": -1.13,
+    "max_consecutive_losses": 4,
+    "exposure_pct": 66.21
+  },
+  "num_trades": 33
+}

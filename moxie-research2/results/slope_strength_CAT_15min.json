@@ -1,0 +1,20 @@
+{
+  "ticker": "CAT",
+  "strategy": "slope_strength",
+  "timeframe": "15min",
+  "timestamp": "2026-03-28T13:26:16.387425",
+  "metrics": {
+    "total_return_pct": -7.15,
+    "total_trades": 58,
+    "win_rate": 58.62,
+    "profit_factor": 1.14,
+    "sharpe_ratio": -0.24,
+    "max_drawdown_pct": -15.74,
+    "avg_trade_pnl_pct": 0.08,
+    "avg_win_pct": 0.97,
+    "avg_loss_pct": -1.2,
+    "max_consecutive_losses": 5,
+    "exposure_pct": 47.4
+  },
+  "num_trades": 58
+}

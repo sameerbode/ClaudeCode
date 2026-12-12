@@ -1,0 +1,20 @@
+{
+  "ticker": "XOM",
+  "strategy": "zero_cross",
+  "timeframe": "15min",
+  "timestamp": "2026-03-28T13:25:49.705643",
+  "metrics": {
+    "total_return_pct": -27.51,
+    "total_trades": 37,
+    "win_rate": 35.14,
+    "profit_factor": 0.35,
+    "sharpe_ratio": -1.0,
+    "max_drawdown_pct": -29.88,
+    "avg_trade_pnl_pct": -0.71,
+    "avg_win_pct": 1.17,
+    "avg_loss_pct": -1.74,
+    "max_consecutive_losses": 5,
+    "exposure_pct": 99.93
+  },
+  "num_trades": 37
+}

@@ -1,0 +1,148 @@
+// This Pine Script® code is subject to the terms of the Mozilla Public License 2.0 at https://mozilla.org/MPL/2.0/
+// © relievedSwift95344
+// V3 — LIVE + CONFIRMED
+// Thick GREEN/RED line = confirmed (last closed HTF bar, will never change)
+// Thin GRAY line = developing (current open HTF bar, may change until it closes)
+// When HTF bar closes, gray snaps into the confirmed line
+
+//@version=5
+indicator("Moxie @ SamB (Live + Confirmed)", shorttitle="Moxie v3", overlay=false, max_labels_count=500)
+
+
+// ─── Inputs ───
+fifteenMinMoxie = input.string("High", "15-Min Moxie Mode", options=["High", "Low"])
+proximityPercent = input.float(10.0, "Proximity Percent", minval=0.1, maxval=100.0)
+
+// ─── Auto Higher Timeframe Detection ───
+currentTF = timeframe.in_seconds()
+
+mTF = if currentTF >= timeframe.in_seconds("W")
+    "M"
+else if currentTF >= timeframe.in_seconds("D")
+    "W"
+else if currentTF >= timeframe.in_seconds("60")
+    "D"
+else if currentTF >= timeframe.in_seconds("15")
+    fifteenMinMoxie == "High" ? "120" : "60"
+else if currentTF >= timeframe.in_seconds("5")
+    "15"
+else if currentTF >= timeframe.in_seconds("1")
+    "5"
+else
+    "D"
+
+sTF = if currentTF >= timeframe.in_seconds("W")
+    "M"
+else if currentTF >= timeframe.in_seconds("D")
+    "W"
+else if currentTF >= timeframe.in_seconds("60")
+    "D"
+else if currentTF >= timeframe.in_seconds("15")
+    fifteenMinMoxie == "High" ? "60" : "30"
+else if currentTF >= timeframe.in_seconds("5")
+    "15"
+else if currentTF >= timeframe.in_seconds("1")
+    "5"
+else
+    "D"
+
+// ─── Moxie Calculation Function ───
+moxieCalc(src, fast, slow, sig) =>
+    macdLine = ta.ema(src, fast) - ta.ema(src, slow)
+    signalLine = ta.ema(macdLine, sig)
+    (macdLine - signalLine) * 3
+
+// ─── CONFIRMED: [1] + lookahead_on = last CLOSED HTF bar ───
+// Never changes. Same on historical and live. This is the "true" value.
+moxieConfirmed     = request.security(syminfo.tickerid, mTF, moxieCalc(close, 12, 26, 9)[1], lookahead=barmerge.lookahead_on)
+moxieConfirmedPrev = request.security(syminfo.tickerid, mTF, moxieCalc(close, 12, 26, 9)[2], lookahead=barmerge.lookahead_on)
+confirmedIsDown    = moxieConfirmed < moxieConfirmedPrev
+confirmedColor     = confirmedIsDown ? color.red : color.new(#006400, 0)
+
+// ─── LIVE/DEVELOPING: no shift, lookahead_off = current OPEN HTF bar ───
+// On historical bars: shows the HTF bar's close (already happened, same as confirmed on that bar)
+// On live bars: shows the developing value (updates every tick until HTF bar closes)
+moxieLive     = request.security(syminfo.tickerid, mTF, moxieCalc(close, 12, 26, 9), lookahead=barmerge.lookahead_off)
+moxieLivePrev = request.security(syminfo.tickerid, mTF, moxieCalc(close, 12, 26, 9)[1], lookahead=barmerge.lookahead_off)
+liveIsDown    = moxieLive < moxieLivePrev
+
+// ─── Plot BOTH lines always ───
+// Confirmed = thick solid GREEN/RED (trustworthy)
+plot(moxieConfirmed, "Moxie Confirmed", color=confirmedColor, linewidth=3)
+
+// Live = thin GRAY (developing, may change)
+plot(moxieLive, "Moxie Live", color=color.new(color.gray, 20), linewidth=1)
+
+// ─── 15-Min Alternate Moxie ───
+is15Min = timeframe.isintraday and currentTF >= timeframe.in_seconds("15") and currentTF < timeframe.in_seconds("60")
+
+moxie15Confirmed     = request.security(syminfo.tickerid, sTF, moxieCalc(close, 12, 26, 9)[1], lookahead=barmerge.lookahead_on)
+moxie15ConfirmedPrev = request.security(syminfo.tickerid, sTF, moxieCalc(close, 12, 26, 9)[2], lookahead=barmerge.lookahead_on)
+confirmed15IsDown    = moxie15Confirmed < moxie15ConfirmedPrev
+confirmed15Color     = confirmed15IsDown ? color.red : color.new(#006400, 0)
+
+moxie15Live = request.security(syminfo.tickerid, sTF, moxieCalc(close, 12, 26, 9), lookahead=barmerge.lookahead_off)
+
+plot(is15Min ? moxie15Confirmed : na, "Moxie15 Confirmed", color=confirmed15Color, linewidth=3)
+plot(is15Min ? moxie15Live : na, "Moxie15 Live", color=color.new(color.gray, 20), linewidth=1)
+
+// ─── Zero Line ───
+hline(0, "Zero", color=color.gray, linewidth=2)
+
+// ─── PowerDots (confirmed only) ───
+moxieHighest = ta.highest(moxieConfirmed, 100)
+proximityCheck = moxieHighest != 0 ? 100 * math.abs(moxieConfirmed - moxie15Confirmed) / moxieHighest : 100
+showPowerDots = is15Min and proximityCheck < proximityPercent
+
+plot(showPowerDots ? 0 : na, "PowerDots", color=color.yellow, style=plot.style_circles, linewidth=3)
+
+// ─── Trigger Labels (confirmed only) ───
+moxieAboveZero = moxieConfirmed > 0
+triggerUp = moxieAboveZero and not moxieAboveZero[1]
+triggerDown = not moxieAboveZero and moxieAboveZero[1]
+
+var int barsSinceDown = 0
+if moxieAboveZero
+    barsSinceDown := 0
+else if triggerDown
+    barsSinceDown := 1
+else
+    barsSinceDown := nz(barsSinceDown[1]) + 1
+
+triggerUp2D = ta.barssince(triggerUp) < 2 and barsSinceDown == 0
+triggerUp5D = ta.barssince(triggerUp) < 5 and barsSinceDown == 0
+triggerDown2D = ta.barssince(triggerDown) < 2
+triggerDown5D = ta.barssince(triggerDown) < 5
+
+bgcolor(triggerUp2D ? color.new(color.green, 70) : triggerUp5D ? color.new(#006400, 70) : triggerDown2D ? color.new(color.red, 70) : triggerDown5D ? color.new(#8B0000, 70) : color.new(color.gray, 90))
+
+triggerText = triggerUp2D ? "2D UP" : triggerUp5D ? "5D UP" : triggerDown2D ? "2D DOWN" : triggerDown5D ? "5D DOWN" : ""
+triggerLabelColor = triggerUp2D ? color.green : triggerUp5D ? color.new(#006400, 0) : triggerDown2D ? color.red : triggerDown5D ? color.new(#8B0000, 0) : na
+
+if triggerText != "" and barstate.islast
+    label.new(bar_index, moxieConfirmed, triggerText, color=triggerLabelColor, textcolor=color.white, style=label.style_label_down, size=size.normal)
+
+// ─── Status Table ───
+var table infoTable = table.new(position.top_right, 2, 5, border_width=1)
+if barstate.islast
+    confirmedState = confirmedIsDown ? "RED" : "GREEN"
+    liveState = liveIsDown ? "RED" : "GREEN"
+    match = confirmedState == liveState ? "AGREE" : "DISAGREE"
+    matchColor = confirmedState == liveState ? color.green : color.orange
+
+    table.cell(infoTable, 0, 0, "Confirmed", text_color=color.white, bgcolor=color.gray)
+    table.cell(infoTable, 1, 0, confirmedState, text_color=confirmedIsDown ? color.red : color.green, bgcolor=color.new(color.gray, 80))
+    table.cell(infoTable, 0, 1, "Developing", text_color=color.white, bgcolor=color.gray)
+    table.cell(infoTable, 1, 1, liveState, text_color=liveIsDown ? color.red : color.green, bgcolor=color.new(color.gray, 80))
+    table.cell(infoTable, 0, 2, "Match", text_color=color.white, bgcolor=color.gray)
+    table.cell(infoTable, 1, 2, match, text_color=matchColor, bgcolor=color.new(color.gray, 80))
+    table.cell(infoTable, 0, 3, "Zero Line", text_color=color.white, bgcolor=color.gray)
+    table.cell(infoTable, 1, 3, moxieAboveZero ? "Above" : "Below", text_color=moxieAboveZero ? color.green : color.red, bgcolor=color.new(color.gray, 80))
+    table.cell(infoTable, 0, 4, "HTF", text_color=color.white, bgcolor=color.gray)
+    table.cell(infoTable, 1, 4, mTF + " min", text_color=color.white, bgcolor=color.new(color.gray, 80))
+
+// ─── Alerts (confirmed only) ───
+alertcondition(triggerUp, "Moxie Trigger UP", "Moxie crossed above zero (confirmed)")
+alertcondition(triggerDown, "Moxie Trigger DOWN", "Moxie crossed below zero (confirmed)")
+alertcondition(triggerUp2D, "Moxie 2D UP", "Moxie triggered UP within 2 bars (confirmed)")
+alertcondition(triggerDown2D, "Moxie 2D DOWN", "Moxie triggered DOWN within 2 bars (confirmed)")

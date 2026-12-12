@@ -1,0 +1,20 @@
+{
+  "ticker": "PLTR",
+  "strategy": "slope_strength",
+  "timeframe": "15min",
+  "timestamp": "2026-03-28T13:26:13.522749",
+  "metrics": {
+    "total_return_pct": -4.54,
+    "total_trades": 50,
+    "win_rate": 44.0,
+    "profit_factor": 1.16,
+    "sharpe_ratio": -0.1,
+    "max_drawdown_pct": -20.18,
+    "avg_trade_pnl_pct": 0.12,
+    "avg_win_pct": 1.81,
+    "avg_loss_pct": -1.2,
+    "max_consecutive_losses": 6,
+    "exposure_pct": 47.14
+  },
+  "num_trades": 50
+}

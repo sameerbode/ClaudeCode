@@ -1,0 +1,18 @@
+GC  (Micro Gold (MGC))
+  Period            2016-04-11 05:30:00+00:00 -> 2026-04-10 21:00:00+00:00
+  Trades            11,271  (L 5,635  S 5,636)
+  Win rate          27.55%  (3105W / 8099L)
+  Profit factor     1.078
+  Avg trade         +0.2103 pts  ($+2.10)
+  Total PnL         +2,369.90 pts  ($+23,699.00)
+  Max drawdown      -857.80 pts  ($-8,578.00)
+  Best / worst      +534.60 / -129.30 pts
+  Avg bars held     21.04
+  Roll-forced exits 50
+
+  Normalized (% notional):
+    ALL:   WR 27.6%  PF 1.047  Net +68.42%  MaxDD -48.40%
+    LONG:  WR 28.7%  PF 1.134  Net +95.04%
+    SHORT: WR 26.4%  PF 0.964  Net -26.62%
+
+  $10K sim (1 micro): final $33,699  maxDD $-8,578

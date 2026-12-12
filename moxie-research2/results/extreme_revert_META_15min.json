@@ -1,0 +1,20 @@
+{
+  "ticker": "META",
+  "strategy": "extreme_revert",
+  "timeframe": "15min",
+  "timestamp": "2026-03-28T13:26:23.553984",
+  "metrics": {
+    "total_return_pct": 0.01,
+    "total_trades": 20,
+    "win_rate": 60.0,
+    "profit_factor": 1.28,
+    "sharpe_ratio": 0.02,
+    "max_drawdown_pct": -6.21,
+    "avg_trade_pnl_pct": 0.22,
+    "avg_win_pct": 1.54,
+    "avg_loss_pct": -1.76,
+    "max_consecutive_losses": 4,
+    "exposure_pct": 28.99
+  },
+  "num_trades": 20
+}

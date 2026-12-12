@@ -1,0 +1,20 @@
+{
+  "ticker": "CAT",
+  "strategy": "dual_line",
+  "timeframe": "15min",
+  "timestamp": "2026-03-28T13:25:16.195234",
+  "metrics": {
+    "total_return_pct": -21.01,
+    "total_trades": 39,
+    "win_rate": 46.15,
+    "profit_factor": 0.57,
+    "sharpe_ratio": -0.6,
+    "max_drawdown_pct": -25.53,
+    "avg_trade_pnl_pct": -0.42,
+    "avg_win_pct": 1.27,
+    "avg_loss_pct": -1.86,
+    "max_consecutive_losses": 6,
+    "exposure_pct": 66.67
+  },
+  "num_trades": 39
+}

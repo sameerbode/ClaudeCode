@@ -1,0 +1,25 @@
+//@version=5
+indicator("Inside Candle (Tracker)", overlay=true)
+
+// Lightweight inside-candle highlighter for any timeframe.
+// Use for screener alerts or as a building block.
+
+insideColor = input.color(color.new(color.yellow, 0), "Inside Color")
+mode        = input.string("Close Inside Body", "Detection",
+                 options=["Close Inside Body", "Body Inside Body", "Wick Inside Wick"])
+
+prevBodyTop = math.max(open[1], close[1])
+prevBodyBot = math.min(open[1], close[1])
+curBodyTop  = math.max(open, close)
+curBodyBot  = math.min(open, close)
+
+isInside = switch mode
+    "Close Inside Body" => close <= prevBodyTop and close >= prevBodyBot
+    "Body Inside Body"  => curBodyTop <= prevBodyTop and curBodyBot >= prevBodyBot
+    "Wick Inside Wick"  => high <= high[1] and low >= low[1]
+    => false
+
+barcolor(isInside ? insideColor : na)
+plotshape(isInside, "Inside Bar", shape.circle, location.belowbar, insideColor, size=size.tiny)
+
+alertcondition(isInside, "Inside Candle Formed", "Inside candle on {{ticker}} {{interval}}")

@@ -1,0 +1,20 @@
+{
+  "ticker": "META",
+  "strategy": "power_dots",
+  "timeframe": "15min",
+  "timestamp": "2026-03-28T13:25:29.304092",
+  "metrics": {
+    "total_return_pct": -9.52,
+    "total_trades": 13,
+    "win_rate": 30.77,
+    "profit_factor": 0.51,
+    "sharpe_ratio": -0.61,
+    "max_drawdown_pct": -9.52,
+    "avg_trade_pnl_pct": -0.58,
+    "avg_win_pct": 2.14,
+    "avg_loss_pct": -1.79,
+    "max_consecutive_losses": 4,
+    "exposure_pct": 21.1
+  },
+  "num_trades": 13
+}

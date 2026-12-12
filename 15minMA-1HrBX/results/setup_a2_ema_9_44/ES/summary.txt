@@ -1,0 +1,18 @@
+ES  (Micro E-mini S&P 500 (MES))
+  Period            2016-04-11 11:15:00+00:00 -> 2026-04-10 21:00:00+00:00
+  Trades            7,276  (L 3,639  S 3,637)
+  Win rate          25.98%  (1890W / 5345L)
+  Profit factor     0.969
+  Avg trade         -0.2086 pts  ($-1.04)
+  Total PnL         -1,518.00 pts  ($-7,590.00)
+  Max drawdown      -1,963.50 pts  ($-9,817.50)
+  Best / worst      +552.25 / -151.25 pts
+  Avg bars held     32.56
+  Roll-forced exits 40
+
+  Normalized (% notional):
+    ALL:   WR 26.0%  PF 0.956  Net -56.32%  MaxDD -65.66%
+    LONG:  WR 28.2%  PF 1.054  Net +33.39%
+    SHORT: WR 23.7%  PF 0.861  Net -89.71%
+
+  $10K sim (1 micro): final $2,410  maxDD $-9,818

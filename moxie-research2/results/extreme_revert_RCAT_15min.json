@@ -1,0 +1,20 @@
+{
+  "ticker": "RCAT",
+  "strategy": "extreme_revert",
+  "timeframe": "15min",
+  "timestamp": "2026-03-28T13:26:29.636436",
+  "metrics": {
+    "total_return_pct": 34.16,
+    "total_trades": 20,
+    "win_rate": 55.0,
+    "profit_factor": 1.68,
+    "sharpe_ratio": 0.41,
+    "max_drawdown_pct": -17.64,
+    "avg_trade_pnl_pct": 2.14,
+    "avg_win_pct": 8.33,
+    "avg_loss_pct": -5.43,
+    "max_consecutive_losses": 3,
+    "exposure_pct": 14.46
+  },
+  "num_trades": 20
+}

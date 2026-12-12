@@ -1,0 +1,20 @@
+{
+  "ticker": "AMZN",
+  "strategy": "moxie_reversal_ema_only",
+  "timeframe": "1d",
+  "timestamp": "2026-03-22T15:37:53.704438",
+  "metrics": {
+    "total_return_pct": -4.41,
+    "total_trades": 1,
+    "win_rate": 0.0,
+    "profit_factor": 0.0,
+    "sharpe_ratio": -0.36,
+    "max_drawdown_pct": -7.1,
+    "avg_trade_pnl_pct": -4.45,
+    "avg_win_pct": 0,
+    "avg_loss_pct": -4.45,
+    "max_consecutive_losses": 1,
+    "exposure_pct": 5.39
+  },
+  "num_trades": 1
+}

@@ -1,0 +1,18 @@
+CL  (Micro Crude Oil (MCL))
+  Period            2016-04-11 11:15:00+00:00 -> 2026-04-10 21:00:00+00:00
+  Trades            6,974  (L 3,492  S 3,482)
+  Win rate          27.07%  (1888W / 5056L)
+  Profit factor     1.044
+  Avg trade         +0.0116 pts  ($+1.16)
+  Total PnL         +81.17 pts  ($+8,117.00)
+  Max drawdown      -65.22 pts  ($-6,522.00)
+  Best / worst      +21.40 / -5.63 pts
+  Avg bars held     33.45
+  Roll-forced exits 120
+
+  Normalized (% notional):
+    ALL:   WR 27.1%  PF 1.082  Net +233.05%  MaxDD -79.09%
+    LONG:  WR 29.1%  PF 1.152  Net +213.62%
+    SHORT: WR 25.1%  PF 1.013  Net +19.43%
+
+  $10K sim (1 micro): final $18,117  maxDD $-6,522

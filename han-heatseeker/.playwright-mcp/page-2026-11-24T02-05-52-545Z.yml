@@ -1,0 +1,207 @@
+- generic [ref=f2e21]:
+  - generic [ref=f2e22]:
+    - generic [ref=f2e23]:
+      - img "Bullflow Logo" [ref=f2e24] [cursor=pointer]
+      - button "Home" [ref=f2e26] [cursor=pointer]
+      - button "Real-Time Options Flow Dashboard" [ref=f2e31] [cursor=pointer]
+      - button "Terminal" [ref=f2e37] [cursor=pointer]
+      - button "Historical Flow" [ref=f2e42] [cursor=pointer]
+      - button "GEX Dashboard" [ref=f2e48] [cursor=pointer]
+      - button "Futures Dashboard" [ref=f2e52] [cursor=pointer]
+      - button "Dark Pool Dashboard" [ref=f2e57] [cursor=pointer]
+      - button "Academy" [ref=f2e61] [cursor=pointer]
+      - button "Blog & Education Resources" [ref=f2e66] [cursor=pointer]
+      - button "Official Bullflow Discord" [ref=f2e71] [cursor=pointer]:
+        - img "Discord Icon" [ref=f2e72]
+    - generic [ref=f2e73]:
+      - button "Flow questions" [ref=f2e75] [cursor=pointer]
+      - button "Account settings" [ref=f2e79] [cursor=pointer]
+  - generic [ref=f2e93]:
+    - heading "QQQ GEX" [level=1] [ref=f2e233]
+    - generic [ref=f2e96]:
+      - generic [ref=f2e97]:
+        - img "Bullflow" [ref=f2e98]
+        - button "Customize GEX tools in Terminal" [ref=f2e219] [cursor=pointer]
+      - generic [ref=f2e99]:
+        - search "Search GEX by ticker or company name" [ref=f2e102] [cursor=pointer]:
+          - button "S to search" [ref=f2e234]:
+            - generic [ref=f2e235]: S
+            - generic [ref=f2e237]: to search
+          - button "Clear ticker search"
+          - generic:
+            - generic:
+              - generic:
+                - combobox "Search GEX by ticker or company name": QQQ
+        - tablist "Select exposure metric" [ref=f2e110]:
+          - tab "Gamma" [selected] [ref=f2e111] [cursor=pointer]
+          - tab "Vanna" [ref=f2e114] [cursor=pointer]
+        - generic [ref=f2e117]:
+          - button "Heatmap H" [ref=f2e118] [cursor=pointer]:
+            - generic [ref=f2e119]: Heatmap
+            - generic [ref=f2e120]: H
+          - button "Multi-map M" [ref=f2e122] [cursor=pointer]:
+            - generic [ref=f2e123]: Multi-map
+            - generic [ref=f2e124]: M
+          - button "Chart C" [ref=f2e126] [cursor=pointer]:
+            - generic [ref=f2e127]: Chart
+            - generic [ref=f2e128]: C
+          - button "Levels L" [ref=f2e130] [cursor=pointer]:
+            - generic [ref=f2e131]: Levels
+            - generic [ref=f2e132]: L
+    - generic [ref=f2e137]:
+      - generic [ref=f2e140]:
+        - generic [ref=f2e141]:
+          - generic [ref=f2e143]:
+            - generic [ref=f2e144]:
+              - img "QQQ logo" [ref=f2e238]
+              - generic [ref=f2e147]:
+                - text: QQQ
+                - generic [ref=f2e148]: GEX Heatmap
+              - img "Net GEX heatmap info" [ref=f2e149] [cursor=pointer]
+            - generic [ref=f2e152]:
+              - generic [ref=f2e153]: $652.19
+              - generic [ref=f2e154]:
+                - generic [ref=f2e246]: +$43.74
+                - generic [ref=f2e247]: · 7.19%
+          - generic [ref=f2e156]:
+            - generic [ref=f2e157]:
+              - combobox "Show net change" [ref=f2e162] [cursor=pointer]:
+                - generic [ref=f2e163]: Show Net Change
+              - combobox "Color Scheme" [ref=f2e169] [cursor=pointer]
+              - generic [ref=f2e174]:
+                - button "Load QQQ GEX replay" [disabled] [ref=f2e239]:
+                  - generic [ref=f2e186]: Replay
+                - button "Back to live GEX heatmap" [ref=f2e248] [cursor=pointer]:
+                  - generic [ref=f2e252]: Back to live
+                - button "Open Multi-map" [ref=f2e187] [cursor=pointer]:
+                  - generic [ref=f2e191]: Multi-map
+                - button "Analyze GEX" [ref=f2e192] [cursor=pointer]:
+                  - generic [ref=f2e197]: Analyze
+            - generic [ref=f2e199]:
+              - generic [ref=f2e200]:
+                - generic [ref=f2e201]: Gamma Flip
+                - generic [ref=f2e202]: N/A
+              - generic [ref=f2e203]:
+                - generic [ref=f2e204]: Gamma Slope
+                - generic [ref=f2e205]: N/A
+              - generic [ref=f2e206]:
+                - generic [ref=f2e207]: Total Net GEX
+                - generic [ref=f2e208]: N/A
+              - generic [ref=f2e209]:
+                - generic [ref=f2e210]: Max +GEX
+                - generic [ref=f2e211]: N/A
+              - generic [ref=f2e212]:
+                - generic [ref=f2e213]: Max −GEX
+                - generic [ref=f2e214]: N/A
+        - generic [ref=f2e253]:
+          - generic [ref=f2e256]:
+            - generic [ref=f2e257]: Nov 23
+            - generic [ref=f2e258]: Nov 24
+            - generic [ref=f2e259]: Nov 25
+            - generic [ref=f2e260]: Nov 27
+            - generic [ref=f2e261]: Nov 30
+            - generic [ref=f2e262]: Dec 01
+            - generic [ref=f2e263]: Dec 02
+            - generic [ref=f2e264]: Dec 03
+            - generic [ref=f2e265]: Dec 04
+            - generic [ref=f2e266]: Dec 11
+            - generic [ref=f2e267]: Dec 18
+            - generic [ref=f2e268]: Dec 24
+            - generic [ref=f2e269]: Dec 31
+          - generic [ref=f2e271]:
+            - generic [ref=f2e272]:
+              - generic [ref=f2e274]: "677"
+              - generic [ref=f2e276]: "676"
+              - generic [ref=f2e278]: "675"
+              - generic [ref=f2e280]: "674"
+              - generic [ref=f2e282]: "673"
+              - generic [ref=f2e284]: "672"
+              - generic [ref=f2e286]: "671"
+              - generic [ref=f2e288]: "670"
+              - generic [ref=f2e290]: "669"
+              - generic [ref=f2e292]: "668"
+              - generic [ref=f2e294]: "667"
+              - generic [ref=f2e296]: "666"
+              - generic [ref=f2e298]: "665"
+              - generic [ref=f2e300]: "664"
+              - generic [ref=f2e302]: "663"
+              - generic [ref=f2e304]: "662"
+              - generic [ref=f2e306]: "661"
+              - generic [ref=f2e308]: "660"
+              - generic [ref=f2e310]: "659"
+              - generic [ref=f2e312]: "658"
+              - generic [ref=f2e314]: "657"
+              - generic [ref=f2e316]: "656"
+              - generic [ref=f2e318]: "655"
+              - generic [ref=f2e320]: "654"
+              - generic [ref=f2e322]: "653"
+              - generic [ref=f2e324]: "652"
+              - generic [ref=f2e326]: "651"
+              - generic [ref=f2e328]: "650"
+              - generic [ref=f2e330]: "649"
+              - generic [ref=f2e332]: "648"
+              - generic [ref=f2e334]: "647"
+              - generic [ref=f2e336]: "646"
+              - generic [ref=f2e338]: "645"
+              - generic [ref=f2e340]: "644"
+              - generic [ref=f2e342]: "643"
+              - generic [ref=f2e344]: "642"
+              - generic [ref=f2e346]: "641"
+              - generic [ref=f2e348]: "640"
+              - generic [ref=f2e350]: "639"
+              - generic [ref=f2e352]: "638"
+              - generic [ref=f2e354]: "637"
+              - generic [ref=f2e356]: "636"
+              - generic [ref=f2e358]: "635"
+              - generic [ref=f2e360]: "634"
+              - generic [ref=f2e362]: "633"
+              - generic [ref=f2e364]: "632"
+              - generic [ref=f2e366]: "631"
+              - generic [ref=f2e368]: "630"
+              - generic [ref=f2e370]: "629"
+              - generic [ref=f2e372]: "628"
+              - generic [ref=f2e374]: "627"
+            - img "Net exposure heatmap" [ref=f2e378] [cursor=pointer]
+      - generic [ref=f2e379]:
+        - generic [ref=f2e380]:
+          - generic [ref=f2e381]:
+            - generic [ref=f2e382]: QQQ replay
+            - generic [ref=f2e383]:
+              - button "Previous replay snapshot" [disabled] [ref=f2e384]
+              - button "Play GEX replay" [ref=f2e388] [cursor=pointer]
+              - button "Next replay snapshot" [ref=f2e392] [cursor=pointer]
+            - generic [ref=f2e396]:
+              - generic [ref=f2e397]: "Session:"
+              - button "GEX replay session date" [ref=f2e399] [cursor=pointer]:
+                - generic [ref=f2e400]: 11/23/26
+            - generic [ref=f2e405]:
+              - generic [ref=f2e406]: "Speed:"
+              - combobox "GEX replay speed" [ref=f2e408]:
+                - option "0.5x"
+                - option "1x" [selected]
+                - option "2x"
+                - option "4x"
+          - generic [ref=f2e409]: 9:30am ET
+        - generic [ref=f2e411]:
+          - slider "QQQ GEX replay position" [ref=f2e412] [cursor=pointer]: "0"
+          - generic [ref=f2e413]:
+            - generic "9:30am ET" [ref=f2e414]: 9:30am
+            - generic "9:50am ET" [ref=f2e415]: 9:50am
+            - generic "10:10am ET" [ref=f2e416]: 10:10am
+            - generic "10:30am ET" [ref=f2e417]: 10:30am
+            - generic "10:50am ET" [ref=f2e418]: 10:50am
+            - generic "11:10am ET" [ref=f2e419]: 11:10am
+            - generic "11:30am ET" [ref=f2e420]: 11:30am
+            - generic "11:50am ET" [ref=f2e421]: 11:50am
+            - generic "12:10pm ET" [ref=f2e422]: 12:10pm
+            - generic "12:30pm ET" [ref=f2e423]: 12:30pm
+            - generic "12:50pm ET" [ref=f2e424]: 12:50pm
+            - generic "1:10pm ET" [ref=f2e425]: 1:10pm
+            - generic "1:30pm ET" [ref=f2e426]: 1:30pm
+            - generic "1:50pm ET" [ref=f2e427]: 1:50pm
+            - generic "2:10pm ET" [ref=f2e428]: 2:10pm
+            - generic "2:30pm ET" [ref=f2e429]: 2:30pm
+            - generic "2:50pm ET" [ref=f2e430]: 2:50pm
+            - generic "3:10pm ET" [ref=f2e431]: 3:10pm
+            - generic "3:30pm ET" [ref=f2e432]: 3:30pm
+            - generic "3:50pm ET" [ref=f2e433]: 3:50pm

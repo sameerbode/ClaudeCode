@@ -1,0 +1,20 @@
+{
+  "ticker": "JNJ",
+  "strategy": "zero_cross",
+  "timeframe": "1d",
+  "timestamp": "2026-03-21T09:06:50.853097",
+  "metrics": {
+    "total_return_pct": 20.32,
+    "total_trades": 6,
+    "win_rate": 83.33,
+    "profit_factor": 12.68,
+    "sharpe_ratio": 0.7,
+    "max_drawdown_pct": -11.6,
+    "avg_trade_pnl_pct": 3.65,
+    "avg_win_pct": 4.75,
+    "avg_loss_pct": -1.81,
+    "max_consecutive_losses": 1,
+    "exposure_pct": 73.65
+  },
+  "num_trades": 6
+}

@@ -1,0 +1,102 @@
+//@version=5
+indicator("SMA Stack 10/20/30/40/50 + Cloud", shorttitle="SMA Stack", overlay=true)
+
+// ============================================================================
+// Inputs — SMA lengths
+// ============================================================================
+grpLen = "SMA Lengths"
+len10 = input.int(10, "SMA 1 Length", minval=1, group=grpLen)
+len20 = input.int(20, "SMA 2 Length", minval=1, group=grpLen)
+len30 = input.int(30, "SMA 3 Length", minval=1, group=grpLen)
+len40 = input.int(40, "SMA 4 Length", minval=1, group=grpLen)
+len50 = input.int(50, "SMA 5 Length", minval=1, group=grpLen)
+src   = input.source(close, "Source", group=grpLen)
+
+// ============================================================================
+// Inputs — SMA visibility + colors
+// ============================================================================
+grpSma = "SMA Plot Style"
+show10 = input.bool(true, "Show SMA 1", inline="s1", group=grpSma)
+col10  = input.color(color.new(#ff5252, 0), "", inline="s1", group=grpSma)
+w10    = input.int(2, "Width", minval=1, maxval=5, inline="s1", group=grpSma)
+
+show20 = input.bool(true, "Show SMA 2", inline="s2", group=grpSma)
+col20  = input.color(color.new(#ff9800, 0), "", inline="s2", group=grpSma)
+w20    = input.int(2, "Width", minval=1, maxval=5, inline="s2", group=grpSma)
+
+show30 = input.bool(true, "Show SMA 3", inline="s3", group=grpSma)
+col30  = input.color(color.new(#ffeb3b, 0), "", inline="s3", group=grpSma)
+w30    = input.int(2, "Width", minval=1, maxval=5, inline="s3", group=grpSma)
+
+show40 = input.bool(true, "Show SMA 4", inline="s4", group=grpSma)
+col40  = input.color(color.new(#4caf50, 0), "", inline="s4", group=grpSma)
+w40    = input.int(2, "Width", minval=1, maxval=5, inline="s4", group=grpSma)
+
+show50 = input.bool(true, "Show SMA 5", inline="s5", group=grpSma)
+col50  = input.color(color.new(#2196f3, 0), "", inline="s5", group=grpSma)
+w50    = input.int(2, "Width", minval=1, maxval=5, inline="s5", group=grpSma)
+
+// ============================================================================
+// Inputs — cloud
+// ============================================================================
+grpCloud = "Cloud (SMA 1 / SMA 5)"
+showCloud   = input.bool(true,  "Show Cloud", group=grpCloud)
+cloudBull   = input.color(color.new(#26a69a, 80), "Bull Cloud (Fast > Slow)", group=grpCloud)
+cloudBear   = input.color(color.new(#ef5350, 80), "Bear Cloud (Fast < Slow)", group=grpCloud)
+
+// ============================================================================
+// Inputs — candle/wick coloring
+// ============================================================================
+grpCandle = "Candle & Wick Coloring"
+paintCandles = input.bool(true,  "Paint Candle Bodies", group=grpCandle)
+paintWicks   = input.bool(true,  "Paint Wicks", group=grpCandle)
+colBullStack = input.color(color.new(#00c853, 0), "Bull Stacked (10>20>30>40>50)", group=grpCandle)
+colBearStack = input.color(color.new(#d50000, 0), "Bear Stacked (10<20<30<40<50)", group=grpCandle)
+colMixed     = input.color(color.new(#9e9e9e, 0), "Mixed / Not Stacked",          group=grpCandle)
+
+// ============================================================================
+// Calculations
+// ============================================================================
+sma10 = ta.sma(src, len10)
+sma20 = ta.sma(src, len20)
+sma30 = ta.sma(src, len30)
+sma40 = ta.sma(src, len40)
+sma50 = ta.sma(src, len50)
+
+bullStacked = sma10 > sma20 and sma20 > sma30 and sma30 > sma40 and sma40 > sma50
+bearStacked = sma10 < sma20 and sma20 < sma30 and sma30 < sma40 and sma40 < sma50
+
+stackColor = bullStacked ? colBullStack : bearStacked ? colBearStack : colMixed
+
+// ============================================================================
+// Plots
+// ============================================================================
+p10 = plot(show10 ? sma10 : na, "SMA 1", color=col10, linewidth=w10)
+plot(show20 ? sma20 : na, "SMA 2", color=col20, linewidth=w20)
+plot(show30 ? sma30 : na, "SMA 3", color=col30, linewidth=w30)
+plot(show40 ? sma40 : na, "SMA 4", color=col40, linewidth=w40)
+p50 = plot(show50 ? sma50 : na, "SMA 5", color=col50, linewidth=w50)
+
+cloudCol = showCloud ? (sma10 >= sma50 ? cloudBull : cloudBear) : na
+fill(p10, p50, color=cloudCol, title="SMA Cloud")
+
+// Candle + wick painting
+barcolor(paintCandles ? stackColor : na, title="Candle Color")
+plotcandle(open, high, low, close,
+     title  = "Painted Candles",
+     color  = paintCandles ? stackColor : na,
+     wickcolor   = paintWicks ? stackColor : na,
+     bordercolor = paintCandles ? stackColor : na)
+
+// ============================================================================
+// Pine Screener outputs
+// In TradingView Pine Screener, filter on these columns:
+//   Bull Stack = 1   -> positively aligned (10>20>30>40>50)
+//   Bear Stack = 1   -> negatively aligned (10<20<30<40<50)
+//   Stack State      -> +1 bull, -1 bear, 0 mixed (one-column filter)
+// Plots use default display so Pine Screener reliably reads them. They are
+// drawn with transparent color to keep the chart clean.
+// ============================================================================
+plot(bullStacked ? 1 : 0,                          title="Bull Stack",  color=color.new(color.green, 100), display=display.all)
+plot(bearStacked ? 1 : 0,                          title="Bear Stack",  color=color.new(color.red,   100), display=display.all)
+plot(bullStacked ? 1 : bearStacked ? -1 : 0,       title="Stack State", color=color.new(color.gray,  100), display=display.all)

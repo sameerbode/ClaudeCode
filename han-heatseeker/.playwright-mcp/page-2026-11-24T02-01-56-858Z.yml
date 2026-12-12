@@ -1,0 +1,88 @@
+- generic [ref=f2e21]:
+  - generic [ref=f2e22]:
+    - generic [ref=f2e23]:
+      - img "Bullflow Logo" [ref=f2e24] [cursor=pointer]
+      - button "Home" [ref=f2e26] [cursor=pointer]
+      - button "Real-Time Options Flow Dashboard" [ref=f2e31] [cursor=pointer]
+      - button "Terminal" [ref=f2e37] [cursor=pointer]
+      - button "Historical Flow" [ref=f2e42] [cursor=pointer]
+      - button "GEX Dashboard" [ref=f2e48] [cursor=pointer]
+      - button "Futures Dashboard" [ref=f2e52] [cursor=pointer]
+      - button "Dark Pool Dashboard" [ref=f2e57] [cursor=pointer]
+      - button "Academy" [ref=f2e61] [cursor=pointer]
+      - button "Blog & Education Resources" [ref=f2e66] [cursor=pointer]
+      - button "Official Bullflow Discord" [ref=f2e71] [cursor=pointer]:
+        - img "Discord Icon" [ref=f2e72]
+    - generic [ref=f2e73]:
+      - button "Flow questions" [ref=f2e75] [cursor=pointer]
+      - button "Account settings" [ref=f2e79] [cursor=pointer]
+  - generic [ref=f2e93]:
+    - heading "SPY GEX" [level=1] [ref=f2e94]
+    - generic [ref=f2e96]:
+      - img "Bullflow" [ref=f2e98]
+      - generic [ref=f2e99]:
+        - search "Search GEX by ticker or company name" [ref=f2e102] [cursor=pointer]:
+          - button "S to search" [ref=f2e103]:
+            - generic [ref=f2e104]: S
+            - generic [ref=f2e106]: to search
+          - button "Clear ticker search"
+          - generic:
+            - generic:
+              - generic:
+                - combobox "Search GEX by ticker or company name": SPY
+        - tablist "Select exposure metric" [ref=f2e110]:
+          - tab "Gamma" [selected] [ref=f2e111] [cursor=pointer]
+          - tab "Vanna" [ref=f2e114] [cursor=pointer]
+        - generic [ref=f2e117]:
+          - button "Heatmap H" [ref=f2e118] [cursor=pointer]:
+            - generic [ref=f2e119]: Heatmap
+            - generic [ref=f2e120]: H
+          - button "Multi-map M" [ref=f2e122] [cursor=pointer]:
+            - generic [ref=f2e123]: Multi-map
+            - generic [ref=f2e124]: M
+          - button "Chart C" [ref=f2e126] [cursor=pointer]:
+            - generic [ref=f2e127]: Chart
+            - generic [ref=f2e128]: C
+          - button "Levels L" [ref=f2e130] [cursor=pointer]:
+            - generic [ref=f2e131]: Levels
+            - generic [ref=f2e132]: L
+    - generic [ref=f2e140]:
+      - generic [ref=f2e141]:
+        - generic [ref=f2e144]:
+          - img "SPY logo" [ref=f2e146]
+          - generic [ref=f2e147]:
+            - text: SPY
+            - generic [ref=f2e148]: GEX Heatmap
+          - img "Net GEX heatmap info" [ref=f2e149] [cursor=pointer]
+        - generic [ref=f2e156]:
+          - generic [ref=f2e157]:
+            - generic [ref=f2e158]: 5s updates
+            - combobox "Show net change" [ref=f2e162] [cursor=pointer]:
+              - generic [ref=f2e163]: Show Net Change
+            - combobox "Color Scheme" [ref=f2e169] [cursor=pointer]
+            - generic [ref=f2e174]:
+              - button "Upgrade to use GEX Replay" [ref=f2e175] [cursor=pointer]:
+                - generic [ref=f2e180]: Replay
+              - button "Load SPY GEX replay" [ref=f2e181] [cursor=pointer]:
+                - generic [ref=f2e186]: Replay
+              - button "Open Multi-map" [ref=f2e187] [cursor=pointer]:
+                - generic [ref=f2e191]: Multi-map
+              - button "Analyze GEX" [ref=f2e192] [cursor=pointer]:
+                - generic [ref=f2e197]: Analyze
+          - generic [ref=f2e199]:
+            - generic [ref=f2e200]:
+              - generic [ref=f2e201]: Gamma Flip
+              - generic [ref=f2e202]: ...
+            - generic [ref=f2e203]:
+              - generic [ref=f2e204]: Gamma Slope
+              - generic [ref=f2e205]: ...
+            - generic [ref=f2e206]:
+              - generic [ref=f2e207]: Total Net GEX
+              - generic [ref=f2e208]: ...
+            - generic [ref=f2e209]:
+              - generic [ref=f2e210]: Max +GEX
+              - generic [ref=f2e211]: ...
+            - generic [ref=f2e212]:
+              - generic [ref=f2e213]: Max −GEX
+              - generic [ref=f2e214]: ...
+      - generic [ref=f2e215]: No qualifying net gex contracts for SPY in the current snapshot.

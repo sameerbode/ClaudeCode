@@ -1,0 +1,36 @@
+//@version=5
+indicator("EMA Simple @SamB", overlay=true)
+
+// ── Inputs ─────────────────────────────────────────────────────────────
+maType = input.string("EMA", "MA Type", options=["EMA","SMA","WMA","RMA","VWMA","HMA"])
+length = input.int(21, "Length", minval=1)
+src    = input.source(close, "Source")
+
+// ── Style ──────────────────────────────────────────────────────────────
+colorCandles = input.bool(true,  "Color candles",                     group="Style")
+useNeutral   = input.bool(false, "Use neutral color on pass-through", group="Style")
+colAbove     = input.color(color.new(#00c853, 0), "Above",   group="Style")
+colBelow     = input.color(color.new(#d50000, 0), "Below",   group="Style")
+colNeutral   = input.color(color.new(#9e9e9e, 0), "Neutral", group="Style")
+maColor      = input.color(color.yellow,          "MA line", group="Style")
+
+// ── MA calculation ─────────────────────────────────────────────────────
+ma = switch maType
+    "SMA"  => ta.sma(src, length)
+    "WMA"  => ta.wma(src, length)
+    "RMA"  => ta.rma(src, length)
+    "VWMA" => ta.vwma(src, length)
+    "HMA"  => ta.hma(src, length)
+    =>        ta.ema(src, length)
+
+// ── Plot MA ────────────────────────────────────────────────────────────
+plot(ma, "MA", color=maColor, linewidth=2)
+
+// ── Candle color ───────────────────────────────────────────────────────
+passThrough = low <= ma and high >= ma
+
+candleCol = useNeutral and passThrough ? colNeutral :
+            close >= ma                ? colAbove   :
+                                         colBelow
+
+barcolor(colorCandles ? candleCol : na, title="MA bar color")

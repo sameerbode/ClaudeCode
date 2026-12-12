@@ -1,0 +1,20 @@
+{
+  "ticker": "USO",
+  "strategy": "power_dots_extended",
+  "timeframe": "15min",
+  "timestamp": "2026-03-28T14:26:57.975747",
+  "metrics": {
+    "total_return_pct": 18.65,
+    "total_trades": 14,
+    "win_rate": 50.0,
+    "profit_factor": 2.18,
+    "sharpe_ratio": 0.48,
+    "max_drawdown_pct": -5.43,
+    "avg_trade_pnl_pct": 1.28,
+    "avg_win_pct": 4.45,
+    "avg_loss_pct": -1.9,
+    "max_consecutive_losses": 2,
+    "exposure_pct": 23.41
+  },
+  "num_trades": 14
+}

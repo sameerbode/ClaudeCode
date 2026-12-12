@@ -1,0 +1,176 @@
+//@version=6
+indicator("Day2-Inside Strategy", overlay=true, max_lines_count=500)
+
+// ─── INPUTS ───
+string stratMode = input.string("day1_close_deferred", "Strategy Mode", options=["day1_close_deferred", "day2_day0"])
+
+// ─── DAILY DATA (no lookahead — completed days only) ───
+regTicker = ticker.modify(syminfo.tickerid, session=session.regular)
+
+// Without lookahead: close = yesterday's close, close[1] = 2 days ago close
+[dOpen_1, dClose_1] = request.security(regTicker, "D", [open, close])
+[dOpen_2, dClose_2] = request.security(regTicker, "D", [open[1], close[1]])
+
+// Yesterday = Day 1 candidate, 2 days ago = Day 0 candidate
+day0_body_top = math.max(dOpen_2, dClose_2)
+day0_body_bot = math.min(dOpen_2, dClose_2)
+day1Close     = dClose_1
+
+// Yesterday was inside day = today is Day 2
+isDay2 = not na(dClose_1) and not na(dClose_2) and day1Close >= day0_body_bot and day1Close <= day0_body_top
+
+// ─── SESSION (CST) ───
+cst = "America/Chicago"
+currentH = hour(time, cst)
+currentM = minute(time, cst)
+currentMin = currentH * 60 + currentM
+isCash      = currentMin >= 510 and currentMin <= 900
+isPreWindow = currentMin >= 480 and currentMin < 510
+isLastCashBar = currentH == 14 and currentM == 55
+
+// ─── LINES ───
+var line biasLine     = na
+var line day0TopLine  = na
+var line day0BotLine  = na
+var bool lineActive   = false
+
+newDay = ta.change(time("D")) != 0
+
+if newDay
+    lineActive := false
+    if isDay2
+        // Red line: Day 1 close
+        biasLine := line.new(bar_index, day1Close, bar_index, day1Close,
+             color=color.red, style=line.style_dashed, width=2)
+        lineActive := true
+
+        // Blue lines: Day 0 body (only for day2_day0 mode)
+        if stratMode == "day2_day0"
+            day0TopLine := line.new(bar_index, day0_body_top, bar_index, day0_body_top,
+                 color=color.blue, style=line.style_solid, width=2)
+            day0BotLine := line.new(bar_index, day0_body_bot, bar_index, day0_body_bot,
+                 color=color.blue, style=line.style_solid, width=2)
+
+// Extend lines bar by bar
+if lineActive
+    if not na(biasLine)
+        line.set_x2(biasLine, bar_index)
+    if not na(day0TopLine)
+        line.set_x2(day0TopLine, bar_index)
+    if not na(day0BotLine)
+        line.set_x2(day0BotLine, bar_index)
+
+// Stop extending at last cash bar
+if lineActive and isLastCashBar
+    lineActive := false
+
+// ─── EMAs ───
+emaFast = ta.ema(close, 5)
+emaSlow = ta.ema(close, 12)
+crossUp   = ta.crossover(emaFast, emaSlow)
+crossDown = ta.crossunder(emaFast, emaSlow)
+
+p1 = plot(emaFast, "EMA 5",  color.new(color.teal, 60),   linewidth=1)
+p2 = plot(emaSlow, "EMA 12", color.new(color.purple, 60), linewidth=1)
+fill(p1, p2, color=emaFast >= emaSlow ? color.new(color.green, 80) : color.new(color.red, 80))
+
+// ─── TRADE STATE ───
+var bool inTrade      = false
+var int  tradeDir     = 0
+var bool hasDeferred  = false
+var int  deferredDir  = 0
+var bool deferredUsed = false
+var bool brokeAbove   = false  // day2_day0: closed candle broke above Day 0 top
+var bool brokeBelow   = false  // day2_day0: closed candle broke below Day 0 bottom
+
+if newDay
+    inTrade      := false
+    tradeDir     := 0
+    hasDeferred  := false
+    deferredDir  := 0
+    deferredUsed := false
+    brokeAbove   := false
+    brokeBelow   := false
+
+// Track Day 0 body breakout using CLOSED candles only (close[1] = previous completed 5min candle)
+if isDay2 and stratMode == "day2_day0"
+    if close[1] > day0_body_top
+        brokeAbove := true
+    if close[1] < day0_body_bot
+        brokeBelow := true
+
+// ─── BIAS CHECK ───
+// day1_close_deferred: price vs Day 1 close (checked at entry time, deferred for pre-window)
+// day2_day0: must have broken Day 0 body first (using closed candles)
+longAllowed(price) =>
+    if stratMode == "day1_close_deferred"
+        price >= day1Close
+    else
+        brokeAbove
+
+shortAllowed(price) =>
+    if stratMode == "day1_close_deferred"
+        price < day1Close
+    else
+        brokeBelow
+
+// Signal flags
+longEntry  = false
+shortEntry = false
+exitSignal = false
+
+if isDay2
+
+    // 1) Deferred entry at cash open
+    if hasDeferred and not inTrade and isCash and not deferredUsed
+        deferredUsed := true
+        if deferredDir == 1 and emaFast > emaSlow and longAllowed(close)
+            inTrade    := true
+            tradeDir   := 1
+            longEntry  := true
+        if deferredDir == -1 and emaFast < emaSlow and shortAllowed(close)
+            inTrade    := true
+            tradeDir   := -1
+            shortEntry := true
+        hasDeferred := false
+
+    // 2) New entries during cash
+    if not inTrade and not longEntry and not shortEntry
+        if crossUp and isCash and longAllowed(close)
+            inTrade    := true
+            tradeDir   := 1
+            longEntry  := true
+        if crossDown and isCash and shortAllowed(close)
+            inTrade    := true
+            tradeDir   := -1
+            shortEntry := true
+        if crossUp and isPreWindow
+            hasDeferred := true
+            deferredDir := 1
+        if crossDown and isPreWindow
+            hasDeferred := true
+            deferredDir := -1
+
+    // 3) Exits
+    if inTrade and not longEntry and not shortEntry
+        exitLong  = tradeDir == 1 and crossDown
+        exitShort = tradeDir == -1 and crossUp
+        if exitLong or exitShort or isLastCashBar
+            exitSignal := true
+            inTrade    := false
+            tradeDir   := 0
+
+            // Flip into opposite if bias allows (not EOD)
+            if exitLong and not isLastCashBar and isCash and shortAllowed(close)
+                inTrade    := true
+                tradeDir   := -1
+                shortEntry := true
+            if exitShort and not isLastCashBar and isCash and longAllowed(close)
+                inTrade    := true
+                tradeDir   := 1
+                longEntry  := true
+
+// ─── SIGNAL MARKERS ───
+plotshape(longEntry,  "Long Entry",  shape.triangleup,   location.belowbar, color.green, size=size.small)
+plotshape(shortEntry, "Short Entry", shape.triangledown, location.abovebar, color.red,   size=size.small)
+plotshape(exitSignal, "Exit",        shape.xcross,        location.abovebar, color.gray,  size=size.tiny)

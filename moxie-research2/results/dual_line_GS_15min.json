@@ -1,0 +1,20 @@
+{
+  "ticker": "GS",
+  "strategy": "dual_line",
+  "timeframe": "15min",
+  "timestamp": "2026-03-28T13:25:20.974407",
+  "metrics": {
+    "total_return_pct": 7.15,
+    "total_trades": 34,
+    "win_rate": 47.06,
+    "profit_factor": 1.59,
+    "sharpe_ratio": 0.25,
+    "max_drawdown_pct": -7.76,
+    "avg_trade_pnl_pct": 0.29,
+    "avg_win_pct": 1.61,
+    "avg_loss_pct": -0.87,
+    "max_consecutive_losses": 3,
+    "exposure_pct": 66.47
+  },
+  "num_trades": 34
+}

@@ -1,0 +1,5 @@
+session.json
+browser-profile/
+__pycache__/
+*.pyc
+.venv/

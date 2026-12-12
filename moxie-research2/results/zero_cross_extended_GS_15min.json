@@ -1,0 +1,20 @@
+{
+  "ticker": "GS",
+  "strategy": "zero_cross_extended",
+  "timeframe": "15min",
+  "timestamp": "2026-03-28T14:27:13.495052",
+  "metrics": {
+    "total_return_pct": -14.23,
+    "total_trades": 30,
+    "win_rate": 33.33,
+    "profit_factor": 0.45,
+    "sharpe_ratio": -0.34,
+    "max_drawdown_pct": -20.36,
+    "avg_trade_pnl_pct": -0.47,
+    "avg_win_pct": 1.23,
+    "avg_loss_pct": -1.33,
+    "max_consecutive_losses": 7,
+    "exposure_pct": 93.33
+  },
+  "num_trades": 30
+}

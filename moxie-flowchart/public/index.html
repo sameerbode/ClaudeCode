@@ -1,0 +1,1150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Moxie Trading Decision</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    background: #0a0e17;
+    color: #e0e6f0;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 24px 20px;
+    overflow-x: hidden;
+  }
+
+  h1 {
+    font-size: 1.8rem;
+    margin-bottom: 4px;
+    background: linear-gradient(135deg, #00c9ff, #92fe9d);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .precondition {
+    color: #8892a4;
+    font-size: 0.82rem;
+    margin-bottom: 8px;
+    font-style: italic;
+  }
+
+  .ma-legend {
+    display: flex;
+    gap: 20px;
+    margin-bottom: 14px;
+    font-size: 0.78rem;
+  }
+
+  .ma-legend span { display: flex; align-items: center; gap: 6px; }
+  .ma-legend .dot { width: 12px; height: 3px; border-radius: 2px; }
+  .dot-pink { background: #e91e90; }
+  .dot-orange { background: #ff9800; }
+
+  /* ── Symbol Entry (overlaid on top of faded tree) ── */
+  #topBar {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 16px;
+    z-index: 20;
+  }
+
+  #symbolInput {
+    background: #141a2a;
+    border: 2px solid #2a3550;
+    border-radius: 10px;
+    padding: 10px 18px;
+    font-size: 1.3rem;
+    color: #e0e6f0;
+    text-align: center;
+    text-transform: uppercase;
+    letter-spacing: 3px;
+    font-weight: 700;
+    width: 180px;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+
+  #symbolInput:focus { border-color: #00c9ff; }
+
+  #symbolInput::placeholder {
+    color: #3a4560;
+    font-size: 1rem;
+    letter-spacing: 1px;
+    font-weight: 400;
+  }
+
+  .btn-analyze {
+    padding: 10px 30px;
+    background: linear-gradient(135deg, #0e4a7a, #1a6fb5);
+    color: #b0d4f1;
+    border: none;
+    border-radius: 10px;
+    font-size: 0.95rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .btn-analyze:hover { background: linear-gradient(135deg, #1a6fb5, #2196f3); }
+  .btn-analyze:disabled { opacity: 0.3; cursor: not-allowed; }
+
+  .symbol-active-banner {
+    display: none;
+    align-items: center;
+    gap: 12px;
+    font-size: 1.3rem;
+    font-weight: 800;
+    letter-spacing: 3px;
+    color: #00c9ff;
+  }
+
+  .symbol-active-banner .replay-tag {
+    font-size: 0.72rem;
+    color: #556;
+    letter-spacing: 0;
+    font-weight: 400;
+  }
+
+  .btn-home {
+    padding: 6px 18px;
+    background: #1e2a42;
+    color: #8892a4;
+    border: 1px solid #2a3550;
+    border-radius: 8px;
+    font-size: 0.78rem;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .btn-home:hover { background: #253352; color: #cbd5e1; }
+
+  /* ── Flowchart Container ── */
+  #flowchartWrap {
+    position: relative;
+    width: 100%;
+    max-width: 1100px;
+    transition: opacity 0.4s, filter 0.4s;
+  }
+
+  #flowchartWrap.faded {
+    opacity: 0.3;
+    filter: blur(0.5px);
+  }
+
+  #flowchartWrap.faded:hover {
+    opacity: 0.5;
+    filter: none;
+  }
+
+  .flowchart-tree {
+    position: relative;
+    width: 100%;
+    height: 520px;
+  }
+
+  /* ── Nodes ── */
+  .node {
+    position: absolute;
+    border-radius: 10px;
+    padding: 10px 14px;
+    text-align: center;
+    font-size: 0.75rem;
+    line-height: 1.35;
+    transition: all 0.4s ease;
+    width: 140px;
+    transform: translate(-50%, -50%);
+    cursor: default;
+  }
+
+  .node-question {
+    background: #111827;
+    border: 2px solid #1e2a42;
+    color: #556;
+  }
+
+  .node-result {
+    background: #111827;
+    border: 2px solid #1e2a42;
+    color: #556;
+    font-weight: 600;
+  }
+
+  .node-label {
+    font-size: 0.75rem;
+    line-height: 1.3;
+  }
+
+  /* Active node */
+  .node.active {
+    border-color: #00c9ff;
+    color: #e0e6f0;
+    box-shadow: 0 0 25px rgba(0,201,255,0.25);
+    z-index: 10;
+    animation: pulseGlow 2s ease-in-out infinite;
+  }
+
+  .node.active .node-buttons { display: flex; }
+
+  /* Decided node */
+  .node.decided {
+    border-color: #2a4a6a;
+    color: #7a8fa8;
+  }
+
+  .node.decided .answer-badge { display: inline-block; }
+
+  /* Result reached */
+  .node.reached-enter {
+    border-color: #22c55e; color: #4ade80;
+    box-shadow: 0 0 25px rgba(34,197,94,0.2);
+    background: #0d1f15;
+  }
+  .node.reached-wait {
+    border-color: #f59e0b; color: #fbbf24;
+    box-shadow: 0 0 25px rgba(245,158,11,0.2);
+    background: #1f1a0d;
+  }
+  .node.reached-no {
+    border-color: #ef4444; color: #f87171;
+    box-shadow: 0 0 25px rgba(239,68,68,0.2);
+    background: #1f0d0d;
+  }
+  .node.reached-conditional {
+    border-color: #818cf8; color: #a5b4fc;
+    box-shadow: 0 0 25px rgba(129,140,248,0.2);
+    background: #13102a;
+  }
+
+  .node-buttons {
+    display: none;
+    gap: 6px;
+    justify-content: center;
+    margin-top: 8px;
+  }
+
+  .btn-yn {
+    padding: 5px 16px;
+    border: none;
+    border-radius: 6px;
+    font-size: 0.72rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+
+  .btn-yn:active { transform: scale(0.94); }
+  .btn-y { background: #166534; color: #bbf7d0; }
+  .btn-y:hover { background: #15803d; }
+  .btn-n { background: #7f1d1d; color: #fecaca; }
+  .btn-n:hover { background: #991b1b; }
+
+  .answer-badge {
+    display: none;
+    margin-top: 5px;
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-size: 0.65rem;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+  }
+
+  .badge-yes { background: #0d3320; color: #4ade80; }
+  .badge-no { background: #331515; color: #f87171; }
+
+  .node-sub {
+    font-size: 0.65rem;
+    color: #445;
+    margin-top: 3px;
+  }
+
+  /* ── SVG Connectors ── */
+  .connectors {
+    position: absolute;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    pointer-events: none;
+  }
+
+  .connector {
+    stroke: #1a2235;
+    stroke-width: 2;
+    fill: none;
+    transition: stroke 0.4s, stroke-width 0.4s;
+  }
+
+  .connector.active-path {
+    stroke: #2a6a9a;
+    stroke-width: 2.5;
+  }
+
+  .connector-label {
+    font-size: 10px;
+    fill: #2a3550;
+    font-weight: 600;
+    transition: fill 0.4s;
+  }
+
+  .connector-label.active-path { fill: #7ab8e0; }
+
+  /* Branch labels */
+  .branch-tag {
+    position: absolute;
+    font-size: 0.6rem;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    pointer-events: none;
+    z-index: 5;
+  }
+
+  .branch-yes { color: #1a5c3a; }
+  .branch-no { color: #5c1a1a; }
+
+  /* ── Buttons row ── */
+  .buttons-row {
+    display: none;
+    gap: 12px;
+    margin-top: 14px;
+    z-index: 20;
+  }
+
+  .btn-reset {
+    padding: 8px 28px;
+    background: #1e2a42;
+    color: #94a3b8;
+    border: 1px solid #2a3550;
+    border-radius: 10px;
+    font-size: 0.85rem;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .btn-reset:hover { background: #253352; color: #cbd5e1; }
+
+  /* ── History Panel ── */
+  #historyPanel {
+    width: 100%;
+    max-width: 1100px;
+    margin-top: 30px;
+  }
+
+  .history-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 14px;
+  }
+
+  .history-title {
+    font-size: 1rem;
+    color: #8892a4;
+    font-weight: 600;
+  }
+
+  .history-controls {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .history-controls label { font-size: 0.8rem; color: #556; }
+
+  #historyFilter {
+    background: #141a2a;
+    border: 1px solid #2a3550;
+    border-radius: 6px;
+    padding: 5px 10px;
+    color: #e0e6f0;
+    font-size: 0.8rem;
+    outline: none;
+    text-transform: uppercase;
+  }
+
+  .btn-clear-history {
+    padding: 4px 14px;
+    background: none;
+    color: #555;
+    border: 1px solid #2a2a35;
+    border-radius: 6px;
+    font-size: 0.72rem;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .btn-clear-history:hover { border-color: #ef4444; color: #f87171; }
+
+  /* Block grid */
+  .history-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  /* Card block */
+  .history-block {
+    position: relative;
+    width: 190px;
+    height: 155px;
+    border-radius: 14px;
+    cursor: pointer;
+    perspective: 600px;
+    flex-shrink: 0;
+  }
+
+  .history-block-inner {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    transition: transform 0.5s ease;
+    transform-style: preserve-3d;
+  }
+
+  .history-block:hover .history-block-inner {
+    transform: rotateY(180deg);
+  }
+
+  .block-front, .block-back {
+    position: absolute;
+    inset: 0;
+    border-radius: 14px;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  .block-front {
+    background: #111827;
+    border: 1px solid #1e2a42;
+    padding: 16px;
+    justify-content: space-between;
+  }
+
+  .block-symbol {
+    font-size: 1.5rem;
+    font-weight: 800;
+    letter-spacing: 2px;
+    color: #e0e6f0;
+  }
+
+  .block-outcome {
+    font-size: 0.82rem;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+  }
+
+  .block-outcome-enter { color: #4ade80; }
+  .block-outcome-wait { color: #fbbf24; }
+  .block-outcome-no { color: #f87171; }
+  .block-outcome-conditional { color: #a5b4fc; }
+
+  .block-date { font-size: 0.7rem; color: #445; }
+
+  .block-evo {
+    font-size: 0.65rem;
+    padding: 2px 7px;
+    border-radius: 3px;
+    display: inline-block;
+    margin-top: 4px;
+    max-width: fit-content;
+  }
+
+  .block-evo-changed { background: #2a1f0d; color: #f59e0b; }
+  .block-evo-same { background: #111; color: #334; }
+
+  .block-front::before {
+    content: "";
+    position: absolute;
+    top: 0; left: 0;
+    width: 4px; height: 100%;
+    border-radius: 14px 0 0 14px;
+  }
+
+  .block-stripe-enter::before { background: #22c55e; }
+  .block-stripe-wait::before { background: #f59e0b; }
+  .block-stripe-no::before { background: #ef4444; }
+  .block-stripe-conditional::before { background: #818cf8; }
+
+  .block-back {
+    background: #0f1726;
+    border: 1px solid #2a4a6a;
+    transform: rotateY(180deg);
+    padding: 10px 14px;
+    justify-content: flex-start;
+    gap: 3px;
+  }
+
+  .block-back-title {
+    font-size: 0.72rem;
+    color: #556;
+    margin-bottom: 4px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  .decision-step {
+    display: flex;
+    align-items: flex-start;
+    gap: 6px;
+    font-size: 0.72rem;
+    line-height: 1.3;
+  }
+
+  .decision-step .step-icon {
+    flex-shrink: 0;
+    width: 14px; height: 14px;
+    border-radius: 3px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.6rem;
+    font-weight: 800;
+    margin-top: 1px;
+  }
+
+  .step-icon-yes { background: #0d3320; color: #4ade80; }
+  .step-icon-no { background: #331515; color: #f87171; }
+
+  .decision-step .step-text { color: #8892a4; }
+
+  .block-verdict {
+    margin-top: auto;
+    padding-top: 6px;
+    border-top: 1px solid #1e2a42;
+    font-size: 0.68rem;
+    font-weight: 600;
+    line-height: 1.35;
+  }
+
+  .verdict-enter { color: #4ade80; }
+  .verdict-wait { color: #fbbf24; }
+  .verdict-no { color: #f87171; }
+  .verdict-conditional { color: #a5b4fc; }
+
+  .block-delete {
+    position: absolute;
+    top: 6px; right: 8px;
+    background: none;
+    border: none;
+    color: #2a3550;
+    cursor: pointer;
+    font-size: 0.85rem;
+    padding: 2px 5px;
+    border-radius: 4px;
+    transition: all 0.2s;
+    z-index: 2;
+  }
+
+  .block-delete:hover { color: #f87171; background: #1f0d0d; }
+
+  .no-history {
+    text-align: center;
+    color: #334;
+    font-size: 0.85rem;
+    padding: 20px;
+    font-style: italic;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes pulseGlow {
+    0%, 100% { box-shadow: 0 0 20px rgba(0,201,255,0.15); }
+    50% { box-shadow: 0 0 35px rgba(0,201,255,0.3); }
+  }
+</style>
+</head>
+<body>
+
+<h1>Moxie Trading Decision</h1>
+<p class="precondition">Assuming price is over Monthly / Weekly SMA's</p>
+<div class="ma-legend">
+  <span><span class="dot dot-pink"></span> 50 SMA</span>
+  <span><span class="dot dot-orange"></span> 200 SMA</span>
+</div>
+
+<!-- Top bar: symbol entry OR active symbol banner -->
+<div id="topBar">
+  <div id="entryMode">
+    <div style="display:flex;align-items:center;gap:10px">
+      <input type="text" id="symbolInput" placeholder="TSLA" maxlength="10" autocomplete="off" spellcheck="false">
+      <button class="btn-analyze" id="btnAnalyze" disabled onclick="lockSymbol()">Analyze</button>
+    </div>
+  </div>
+  <div class="symbol-active-banner" id="activeBanner">
+    <span id="bannerText"></span>
+    <button class="btn-home" onclick="backToHome()">Back</button>
+  </div>
+</div>
+
+<!-- Flowchart (always visible) -->
+<div id="flowchartWrap" class="faded">
+  <div class="flowchart-tree" id="flowchartTree">
+    <svg class="connectors" id="connectorsSvg"></svg>
+  </div>
+</div>
+
+<div class="buttons-row" id="buttonsRow">
+  <button class="btn-reset" onclick="resetTree()">Start Over</button>
+</div>
+
+<!-- History -->
+<div id="historyPanel"></div>
+
+<script>
+// ── Data ──
+const NODES = {
+  q1:  { type: "question", label: "Over\nHourly 50 SMA?", yes: "q2", no: "q2b" },
+  q2:  { type: "question", label: "Over\nHourly 200 SMA?", yes: "q3", no: "r_wait_h200" },
+  q3:  { type: "question", label: "Over\nDaily 200 SMA?", yes: "q4", no: "r_wait_d200" },
+  q4:  { type: "question", label: "Over\nDaily 50 SMA?", yes: "r_enter", no: "q5" },
+  q5:  { type: "question", label: "Double\nbottom?", yes: "r_enter_dbl", no: "r_no_trade" },
+  q2b: { type: "question", label: "Trampoline\nsetup?", yes: "r_conditional", no: "r_wait_tramp" },
+
+  r_enter:       { type: "result", resultType: "enter",       label: "\u2705 ENTER\nTRADE",        sub: "All SMA's met" },
+  r_enter_dbl:   { type: "result", resultType: "enter",       label: "\u2705 ENTER\nTRADE",        sub: "Double bottom" },
+  r_wait_h200:   { type: "result", resultType: "wait",        label: "\u23F3 WAIT",                sub: "Below H 200" },
+  r_wait_d200:   { type: "result", resultType: "wait",        label: "\u23F3 WAIT",                sub: "Below D 200" },
+  r_wait_tramp:  { type: "result", resultType: "wait",        label: "\u23F3 WAIT",                sub: "No trampoline" },
+  r_no_trade:    { type: "result", resultType: "no",          label: "\u274C NO\nTRADE",           sub: "Conditions not met" },
+  r_conditional: { type: "result", resultType: "conditional", label: "\u26A1 ENTER\n15m 50 SMA",    sub: "Trampoline" }
+};
+
+// Horizontal layout: [leftPercent, topPercent]
+// Left-to-right flow, YES branches up, NO branches down
+const LAYOUT = {
+  q1:            [8,  50],
+  q2:            [24, 28],
+  q2b:           [24, 74],
+  q3:            [40, 16],
+  r_wait_h200:   [40, 40],
+  r_conditional: [40, 64],
+  r_wait_tramp:  [40, 86],
+  q4:            [56, 10],
+  r_wait_d200:   [56, 28],
+  r_enter:       [72, 5],
+  q5:            [72, 20],
+  r_enter_dbl:   [88, 14],
+  r_no_trade:    [88, 28],
+};
+
+const EDGES = [
+  { from: "q1",  to: "q2",            branch: "yes" },
+  { from: "q1",  to: "q2b",           branch: "no"  },
+  { from: "q2",  to: "q3",            branch: "yes" },
+  { from: "q2",  to: "r_wait_h200",   branch: "no"  },
+  { from: "q3",  to: "q4",            branch: "yes" },
+  { from: "q3",  to: "r_wait_d200",   branch: "no"  },
+  { from: "q4",  to: "r_enter",       branch: "yes" },
+  { from: "q4",  to: "q5",            branch: "no"  },
+  { from: "q5",  to: "r_enter_dbl",   branch: "yes" },
+  { from: "q5",  to: "r_no_trade",    branch: "no"  },
+  { from: "q2b", to: "r_conditional", branch: "yes" },
+  { from: "q2b", to: "r_wait_tramp",  branch: "no"  },
+];
+
+let historyCache = []; // local cache for fast rendering
+
+let currentNode = "q1";
+let decisions = {};
+let pathNodes = [];
+let symbol = "";
+let finished = false;
+let symbolLocked = false;
+let isReplay = false;
+
+// ── Turso via server proxy ──
+async function tursoExecute(statements) {
+  const requests = statements.map(s => ({
+    type: "execute",
+    stmt: typeof s === "string" ? { sql: s } : s
+  }));
+  requests.push({ type: "close" });
+
+  const res = await fetch("/api/turso", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ requests })
+  });
+
+  if (!res.ok) throw new Error("API error: " + res.status);
+  const data = await res.json();
+  return data.results;
+}
+
+function rowsToEntries(result) {
+  if (!result || !result.response || !result.response.result) return [];
+  const { cols, rows } = result.response.result;
+  const colNames = cols.map(c => c.name);
+  return rows.map(row => {
+    const obj = {};
+    row.forEach((cell, i) => {
+      obj[colNames[i]] = cell.value;
+    });
+    // Parse JSON fields back
+    return {
+      id: obj.id,
+      symbol: obj.symbol,
+      timestamp: obj.timestamp,
+      decisions: JSON.parse(obj.decisions_json),
+      pathNodes: JSON.parse(obj.path_nodes_json),
+      resultNode: obj.result_node,
+      resultType: obj.result_type,
+      resultLabel: obj.result_label
+    };
+  });
+}
+
+async function initDB() {
+  await tursoExecute([
+    `CREATE TABLE IF NOT EXISTS decisions (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      symbol TEXT NOT NULL,
+      timestamp TEXT NOT NULL,
+      decisions_json TEXT NOT NULL,
+      path_nodes_json TEXT NOT NULL,
+      result_node TEXT NOT NULL,
+      result_type TEXT NOT NULL,
+      result_label TEXT NOT NULL
+    )`
+  ]);
+  await fetchHistory();
+}
+
+async function fetchHistory() {
+  try {
+    const results = await tursoExecute(["SELECT * FROM decisions ORDER BY timestamp DESC"]);
+    historyCache = rowsToEntries(results[0]);
+  } catch (e) {
+    console.error("Failed to fetch history:", e);
+    historyCache = [];
+  }
+  renderHistory();
+}
+
+function loadHistory() {
+  return historyCache;
+}
+
+async function saveRun() {
+  if (!symbolLocked || isReplay) return;
+  const resultNode = pathNodes[pathNodes.length - 1];
+  const node = NODES[resultNode];
+  const ts = new Date().toISOString();
+
+  try {
+    await tursoExecute([{
+      sql: `INSERT INTO decisions (symbol, timestamp, decisions_json, path_nodes_json, result_node, result_type, result_label)
+            VALUES (?, ?, ?, ?, ?, ?, ?)`,
+      args: [
+        { type: "text", value: symbol },
+        { type: "text", value: ts },
+        { type: "text", value: JSON.stringify(decisions) },
+        { type: "text", value: JSON.stringify(pathNodes) },
+        { type: "text", value: resultNode },
+        { type: "text", value: node.resultType },
+        { type: "text", value: node.label.replace(/\n/g, " ") }
+      ]
+    }]);
+    await fetchHistory();
+  } catch (e) {
+    console.error("Failed to save:", e);
+  }
+}
+
+async function deleteEntry(id) {
+  try {
+    await tursoExecute([{
+      sql: "DELETE FROM decisions WHERE id = ?",
+      args: [{ type: "integer", value: String(id) }]
+    }]);
+    await fetchHistory();
+  } catch (e) {
+    console.error("Failed to delete:", e);
+  }
+}
+
+async function clearHistory() {
+  if (confirm("Clear all history?")) {
+    try {
+      await tursoExecute(["DELETE FROM decisions"]);
+      await fetchHistory();
+    } catch (e) {
+      console.error("Failed to clear:", e);
+    }
+  }
+}
+
+function getOutcomeLabel(rt) {
+  return { enter: "ENTER TRADE", wait: "WAIT", no: "NO TRADE", conditional: "CONDITIONAL" }[rt] || rt;
+}
+
+function getVerdictSummary(entry) {
+  const rn = entry.resultNode;
+  switch (rn) {
+    case "r_enter":       return "All SMA conditions aligned \u2014 enter now";
+    case "r_enter_dbl":   return "Double bottom confirmed \u2014 enter now";
+    case "r_wait_h200":   return "Wait for price to reclaim Hourly 200 SMA";
+    case "r_wait_d200":   return "Wait for price to reclaim Daily 200 SMA";
+    case "r_wait_tramp":  return "No setup \u2014 wait for conditions to develop";
+    case "r_no_trade":    return "No double bottom \u2014 skip this trade";
+    case "r_conditional": return "Enter when price crosses above 15min 50 SMA";
+    default:              return "";
+  }
+}
+
+const SHORT_LABELS = {
+  q1:  { yes: "Over Hourly 50 SMA",  no: "Below Hourly 50 SMA" },
+  q2:  { yes: "Over Hourly 200 SMA", no: "Below Hourly 200 SMA" },
+  q3:  { yes: "Over Daily 200 SMA",  no: "Below Daily 200 SMA" },
+  q4:  { yes: "Over Daily 50 SMA",   no: "Below Daily 50 SMA" },
+  q5:  { yes: "Double bottom",      no: "No double bottom" },
+  q2b: { yes: "Trampoline setup",   no: "No trampoline" },
+};
+
+// ── Input ──
+const symbolInput = document.getElementById("symbolInput");
+const btnAnalyze = document.getElementById("btnAnalyze");
+
+symbolInput.addEventListener("input", () => {
+  btnAnalyze.disabled = symbolInput.value.trim() === "";
+});
+symbolInput.addEventListener("keydown", (e) => {
+  if (e.key === "Enter" && symbolInput.value.trim()) lockSymbol();
+});
+
+function lockSymbol() {
+  symbol = symbolInput.value.trim().toUpperCase();
+  symbolLocked = true;
+  isReplay = false;
+
+  document.getElementById("entryMode").style.display = "none";
+  const banner = document.getElementById("activeBanner");
+  banner.style.display = "flex";
+  document.getElementById("bannerText").innerHTML = symbol;
+
+  document.getElementById("flowchartWrap").classList.remove("faded");
+  document.getElementById("historyPanel").style.display = "none";
+
+  // Reset tree for this symbol
+  resetTree();
+}
+
+function replayById(id) {
+  const entry = historyCache.find(e => e.id === id);
+  if (entry) replayRun(entry);
+}
+
+function replayRun(entry) {
+  symbol = entry.symbol;
+  symbolLocked = false;
+  isReplay = true;
+
+  document.getElementById("entryMode").style.display = "none";
+  const banner = document.getElementById("activeBanner");
+  banner.style.display = "flex";
+
+  const ts = new Date(entry.timestamp);
+  const dateStr = ts.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" });
+  const timeStr = ts.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" });
+  document.getElementById("bannerText").innerHTML =
+    entry.symbol + `<span class="replay-tag" style="font-size:0.72rem;color:#556;letter-spacing:0;font-weight:400;margin-left:10px">Replay \u2014 ${dateStr} ${timeStr}</span>`;
+
+  document.getElementById("flowchartWrap").classList.remove("faded");
+  document.getElementById("historyPanel").style.display = "none";
+
+  currentNode = entry.resultNode;
+  decisions = { ...entry.decisions };
+  pathNodes = [...entry.pathNodes];
+  finished = true;
+
+  renderState();
+  document.getElementById("buttonsRow").style.display = "flex";
+}
+
+// ── Build the tree (once on load) ──
+function buildFlowchart() {
+  const tree = document.getElementById("flowchartTree");
+
+  for (const [id, node] of Object.entries(NODES)) {
+    const [leftPct, topPct] = LAYOUT[id];
+    const el = document.createElement("div");
+    el.id = "node-" + id;
+    el.className = "node " + (node.type === "question" ? "node-question" : "node-result");
+    el.style.left = leftPct + "%";
+    el.style.top = topPct + "%";
+
+    const labelText = node.label.replace(/\n/g, "<br>");
+    let html = `<div class="node-label">${labelText}</div>`;
+
+    if (node.type === "question") {
+      html += `<div class="answer-badge badge-yes">YES</div>`;
+      html += `<div class="answer-badge badge-no">NO</div>`;
+      html += `<div class="node-buttons">
+        <button class="btn-yn btn-y" onclick="decide('${id}', true)">YES</button>
+        <button class="btn-yn btn-n" onclick="decide('${id}', false)">NO</button>
+      </div>`;
+    }
+
+    if (node.sub) {
+      html += `<div class="node-sub">${node.sub}</div>`;
+    }
+
+    el.innerHTML = html;
+    tree.appendChild(el);
+  }
+
+  requestAnimationFrame(drawConnectors);
+}
+
+function drawConnectors() {
+  const svg = document.getElementById("connectorsSvg");
+  const tree = document.getElementById("flowchartTree");
+  const treeRect = tree.getBoundingClientRect();
+
+  svg.setAttribute("width", treeRect.width);
+  svg.setAttribute("height", treeRect.height);
+  svg.innerHTML = "";
+
+  for (const edge of EDGES) {
+    const fromEl = document.getElementById("node-" + edge.from);
+    const toEl = document.getElementById("node-" + edge.to);
+    if (!fromEl || !toEl) continue;
+
+    const fromRect = fromEl.getBoundingClientRect();
+    const toRect = toEl.getBoundingClientRect();
+
+    // Horizontal: connect right side of 'from' to left side of 'to'
+    const x1 = fromRect.right - treeRect.left;
+    const y1 = fromRect.top + fromRect.height / 2 - treeRect.top;
+    const x2 = toRect.left - treeRect.left;
+    const y2 = toRect.top + toRect.height / 2 - treeRect.top;
+
+    const dx = (x2 - x1);
+    const cx1 = x1 + dx * 0.5;
+    const cx2 = x2 - dx * 0.5;
+
+    const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+    path.setAttribute("d", `M ${x1} ${y1} C ${cx1} ${y1}, ${cx2} ${y2}, ${x2} ${y2}`);
+    path.setAttribute("class", "connector");
+    path.setAttribute("data-from", edge.from);
+    path.setAttribute("data-to", edge.to);
+    path.setAttribute("data-branch", edge.branch);
+    svg.appendChild(path);
+
+    // YES/NO label on connector
+    const labelX = x1 + dx * 0.22;
+    const labelY = y1 + (y2 - y1) * 0.22 + (edge.branch === "yes" ? -6 : 10);
+    const text = document.createElementNS("http://www.w3.org/2000/svg", "text");
+    text.setAttribute("x", labelX);
+    text.setAttribute("y", labelY);
+    text.setAttribute("class", "connector-label");
+    text.setAttribute("text-anchor", "middle");
+    text.setAttribute("data-from", edge.from);
+    text.setAttribute("data-branch", edge.branch);
+    text.textContent = edge.branch === "yes" ? "YES" : "NO";
+    svg.appendChild(text);
+  }
+
+  renderState();
+}
+
+// ── Decisions ──
+function decide(nodeId, answer) {
+  if (nodeId !== currentNode || finished) return;
+
+  decisions[nodeId] = answer;
+  const node = NODES[nodeId];
+  const nextId = answer ? node.yes : node.no;
+
+  pathNodes.push(nextId);
+  currentNode = nextId;
+
+  if (NODES[nextId].type === "result") {
+    finished = true;
+    document.getElementById("buttonsRow").style.display = "flex";
+    saveRun();
+  }
+
+  renderState();
+}
+
+function renderState() {
+  for (const id of Object.keys(NODES)) {
+    const el = document.getElementById("node-" + id);
+    if (!el) continue;
+    const node = NODES[id];
+    el.className = "node " + (node.type === "question" ? "node-question" : "node-result");
+    el.querySelectorAll(".answer-badge").forEach(b => b.style.display = "none");
+
+    if (id === currentNode && !finished) {
+      el.classList.add("active");
+    } else if (id === currentNode && finished && node.type === "result") {
+      el.classList.add("reached-" + node.resultType);
+    } else if (pathNodes.includes(id) && decisions[id] !== undefined) {
+      el.classList.add("decided");
+      const badge = el.querySelector(decisions[id] ? ".badge-yes" : ".badge-no");
+      if (badge) badge.style.display = "inline-block";
+    }
+  }
+
+  document.querySelectorAll(".connector").forEach(c => {
+    c.classList.remove("active-path");
+    const from = c.getAttribute("data-from");
+    const branch = c.getAttribute("data-branch");
+    if (decisions[from] !== undefined) {
+      if ((decisions[from] ? "yes" : "no") === branch) c.classList.add("active-path");
+    }
+  });
+
+  document.querySelectorAll(".connector-label").forEach(lbl => {
+    lbl.classList.remove("active-path");
+    const from = lbl.getAttribute("data-from");
+    const branch = lbl.getAttribute("data-branch");
+    if (decisions[from] !== undefined) {
+      if ((decisions[from] ? "yes" : "no") === branch) lbl.classList.add("active-path");
+    }
+  });
+}
+
+function resetTree() {
+  currentNode = "q1";
+  decisions = {};
+  pathNodes = ["q1"];
+  finished = false;
+  document.getElementById("buttonsRow").style.display = "none";
+  renderState();
+}
+
+function backToHome() {
+  document.getElementById("activeBanner").style.display = "none";
+  document.getElementById("entryMode").style.display = "";
+  document.getElementById("flowchartWrap").classList.add("faded");
+  document.getElementById("buttonsRow").style.display = "none";
+  document.getElementById("historyPanel").style.display = "";
+
+  symbolInput.value = "";
+  btnAnalyze.disabled = true;
+  symbolLocked = false;
+  isReplay = false;
+
+  resetTree();
+  fetchHistory();
+  symbolInput.focus();
+}
+
+// ── History ──
+function renderHistory() {
+  const panel = document.getElementById("historyPanel");
+  const history = loadHistory();
+
+  if (history.length === 0) {
+    panel.innerHTML = `<div class="no-history">No analysis history yet</div>`;
+    return;
+  }
+
+  const filterVal = (document.getElementById("historyFilter") || {}).value || "";
+
+  const sorted = [...history]
+    .sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp));
+
+  const bySymbol = {};
+  sorted.forEach(e => { if (!bySymbol[e.symbol]) bySymbol[e.symbol] = []; bySymbol[e.symbol].push(e); });
+
+  let html = `
+    <div class="history-header">
+      <span class="history-title">Decision History</span>
+      <div class="history-controls">
+        <label>Filter:</label>
+        <input type="text" id="historyFilter" placeholder="Symbol" value="${filterVal}" oninput="renderHistory()">
+        <button class="btn-clear-history" onclick="clearHistory()">Clear All</button>
+      </div>
+    </div>
+    <div class="history-grid">
+  `;
+
+  for (const entry of sorted) {
+    if (filterVal && !entry.symbol.includes(filterVal.toUpperCase())) continue;
+
+    const ts = new Date(entry.timestamp);
+    const dateStr = ts.toLocaleDateString("en-US", { month: "short", day: "numeric" });
+    const timeStr = ts.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" });
+
+    // Evolution
+    const symEntries = bySymbol[entry.symbol];
+    const idx = symEntries.indexOf(entry);
+    const prev = symEntries[idx + 1];
+    let evoHtml = "";
+    if (prev) {
+      const samePath = JSON.stringify(prev.decisions) === JSON.stringify(entry.decisions);
+      if (samePath) evoHtml = `<div class="block-evo block-evo-same">unchanged</div>`;
+      else if (prev.resultNode === entry.resultNode) evoHtml = `<div class="block-evo block-evo-same">same outcome</div>`;
+      else evoHtml = `<div class="block-evo block-evo-changed">was ${getOutcomeLabel(prev.resultType)}</div>`;
+    }
+
+    // Decision steps for back
+    const qNodes = entry.pathNodes.filter(n => NODES[n] && NODES[n].type === "question");
+    let stepsHtml = "";
+    for (const qn of qNodes) {
+      const ans = entry.decisions[qn];
+      if (ans !== undefined) {
+        const lbl = SHORT_LABELS[qn][ans ? "yes" : "no"];
+        stepsHtml += `<div class="decision-step">
+          <span class="step-icon ${ans ? "step-icon-yes" : "step-icon-no"}">${ans ? "\u2713" : "\u2717"}</span>
+          <span class="step-text">${lbl}</span>
+        </div>`;
+      }
+    }
+
+    html += `
+      <div class="history-block" onclick="replayById(${entry.id})">
+        <button class="block-delete" onclick="event.stopPropagation(); deleteEntry(${entry.id})" title="Delete">\u00D7</button>
+        <div class="history-block-inner">
+          <div class="block-front block-stripe-${entry.resultType}">
+            <div>
+              <div class="block-symbol">${entry.symbol}</div>
+              <div class="block-date">${dateStr} ${timeStr}</div>
+            </div>
+            <div>
+              <div class="block-outcome block-outcome-${entry.resultType}">${getOutcomeLabel(entry.resultType)}</div>
+              ${evoHtml}
+            </div>
+          </div>
+          <div class="block-back">
+            <div class="block-back-title">Decisions</div>
+            ${stepsHtml}
+            <div class="block-verdict verdict-${entry.resultType}">${getVerdictSummary(entry)}</div>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  html += `</div>`;
+  panel.innerHTML = html;
+}
+
+// ── Handle resize ──
+window.addEventListener("resize", () => {
+  const svg = document.getElementById("connectorsSvg");
+  svg.innerHTML = "";
+  requestAnimationFrame(drawConnectors);
+});
+
+// ── Init ──
+buildFlowchart();
+renderState();
+initDB().catch(e => console.error("DB init failed:", e));
+</script>
+</body>
+</html>

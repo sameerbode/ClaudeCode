@@ -1,0 +1,20 @@
+{
+  "ticker": "MSFT",
+  "strategy": "color_change",
+  "timeframe": "1d",
+  "timestamp": "2026-03-21T09:06:51.571393",
+  "metrics": {
+    "total_return_pct": -10.77,
+    "total_trades": 12,
+    "win_rate": 33.33,
+    "profit_factor": 0.76,
+    "sharpe_ratio": -0.37,
+    "max_drawdown_pct": -20.17,
+    "avg_trade_pnl_pct": -0.58,
+    "avg_win_pct": 7.4,
+    "avg_loss_pct": -4.57,
+    "max_consecutive_losses": 4,
+    "exposure_pct": 27.94
+  },
+  "num_trades": 12
+}

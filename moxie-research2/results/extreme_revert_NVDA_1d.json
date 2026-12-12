@@ -1,0 +1,20 @@
+{
+  "ticker": "NVDA",
+  "strategy": "extreme_revert",
+  "timeframe": "1d",
+  "timestamp": "2026-03-21T09:27:30.150299",
+  "metrics": {
+    "total_return_pct": -7.59,
+    "total_trades": 5,
+    "win_rate": 40.0,
+    "profit_factor": 0.5,
+    "sharpe_ratio": -0.31,
+    "max_drawdown_pct": -18.24,
+    "avg_trade_pnl_pct": -1.36,
+    "avg_win_pct": 4.09,
+    "avg_loss_pct": -4.99,
+    "max_consecutive_losses": 3,
+    "exposure_pct": 11.98
+  },
+  "num_trades": 5
+}

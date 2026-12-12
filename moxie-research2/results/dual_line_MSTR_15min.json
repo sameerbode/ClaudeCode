@@ -1,0 +1,20 @@
+{
+  "ticker": "MSTR",
+  "strategy": "dual_line",
+  "timeframe": "15min",
+  "timestamp": "2026-03-28T13:25:11.842394",
+  "metrics": {
+    "total_return_pct": -24.97,
+    "total_trades": 40,
+    "win_rate": 35.0,
+    "profit_factor": 0.7,
+    "sharpe_ratio": -0.33,
+    "max_drawdown_pct": -30.34,
+    "avg_trade_pnl_pct": -0.47,
+    "avg_win_pct": 3.97,
+    "avg_loss_pct": -2.87,
+    "max_consecutive_losses": 6,
+    "exposure_pct": 72.06
+  },
+  "num_trades": 40
+}

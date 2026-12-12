@@ -1,0 +1,8 @@
+{
+  "above_200_trades": 16,
+  "above_200_win_rate": 37.5,
+  "above_200_avg_return_pct": 1.23,
+  "below_200_trades": 8,
+  "below_200_win_rate": 62.5,
+  "below_200_avg_return_pct": 2.13
+}

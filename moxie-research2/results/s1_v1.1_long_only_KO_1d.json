@@ -1,0 +1,20 @@
+{
+  "ticker": "KO",
+  "strategy": "s1_v1.1_long_only",
+  "timeframe": "1d",
+  "timestamp": "2026-03-21T10:28:16.263605",
+  "metrics": {
+    "total_return_pct": 16.87,
+    "total_trades": 3,
+    "win_rate": 66.67,
+    "profit_factor": 5.44,
+    "sharpe_ratio": 0.73,
+    "max_drawdown_pct": -8.13,
+    "avg_trade_pnl_pct": 3.44,
+    "avg_win_pct": 6.33,
+    "avg_loss_pct": -2.32,
+    "max_consecutive_losses": 1,
+    "exposure_pct": 60.48
+  },
+  "num_trades": 3
+}

@@ -1,0 +1,18 @@
+NQ  (Micro E-mini Nasdaq-100 (MNQ))
+  Period            2016-04-11 11:15:00+00:00 -> 2026-04-10 21:00:00+00:00
+  Trades            7,104  (L 3,556  S 3,548)
+  Win rate          26.31%  (1869W / 5224L)
+  Profit factor     1.04
+  Avg trade         +1.0965 pts  ($+2.19)
+  Total PnL         +7,789.25 pts  ($+15,578.50)
+  Max drawdown      -4,215.25 pts  ($-8,430.50)
+  Best / worst      +2,097.25 / -461.50 pts
+  Avg bars held     33.34
+  Roll-forced exits 40
+
+  Normalized (% notional):
+    ALL:   WR 26.3%  PF 1.021  Net +32.69%  MaxDD -38.52%
+    LONG:  WR 28.9%  PF 1.135  Net +104.20%
+    SHORT: WR 23.7%  PF 0.912  Net -71.51%
+
+  $10K sim (1 micro): final $25,578  maxDD $-8,430

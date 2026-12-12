@@ -1,0 +1,20 @@
+{
+  "ticker": "JPM",
+  "strategy": "moxie_reversal_1h_yahoo",
+  "timeframe": "1h",
+  "timestamp": "2026-03-22T16:29:46.051928",
+  "metrics": {
+    "total_return_pct": -7.99,
+    "total_trades": 26,
+    "win_rate": 30.77,
+    "profit_factor": 0.85,
+    "sharpe_ratio": -0.13,
+    "max_drawdown_pct": -14.4,
+    "avg_trade_pnl_pct": -0.1,
+    "avg_win_pct": 2.55,
+    "avg_loss_pct": -1.28,
+    "max_consecutive_losses": 8,
+    "exposure_pct": 11.27
+  },
+  "num_trades": 26
+}

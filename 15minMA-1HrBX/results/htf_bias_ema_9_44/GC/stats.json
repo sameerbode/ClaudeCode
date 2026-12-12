@@ -1,0 +1,23 @@
+{
+  "trades": 7112,
+  "n_wins": 1889,
+  "n_losses": 5191,
+  "win_rate": 26.56,
+  "profit_factor": 1.117,
+  "avg_win": 14.06453,
+  "avg_loss": -4.58083,
+  "expectancy": 0.39213,
+  "net": 2788.8,
+  "max_dd": -808.8,
+  "net_over_dd": 3.45,
+  "symbol": "GC",
+  "contract": "Micro Gold (MGC)",
+  "usd_per_point": 10.0,
+  "total_pnl_usd": 27888.0,
+  "max_dd_usd": -8088.0,
+  "avg_bars_held": 33.19,
+  "n_longs": 3558,
+  "n_shorts": 3554,
+  "start": "2016-04-11 11:15:00+00:00",
+  "end": "2026-04-10 21:00:00+00:00"
+}

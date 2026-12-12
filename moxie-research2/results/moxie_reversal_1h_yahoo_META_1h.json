@@ -1,0 +1,20 @@
+{
+  "ticker": "META",
+  "strategy": "moxie_reversal_1h_yahoo",
+  "timeframe": "1h",
+  "timestamp": "2026-03-22T16:29:44.777660",
+  "metrics": {
+    "total_return_pct": -11.63,
+    "total_trades": 21,
+    "win_rate": 23.81,
+    "profit_factor": 0.64,
+    "sharpe_ratio": -0.22,
+    "max_drawdown_pct": -17.29,
+    "avg_trade_pnl_pct": -0.39,
+    "avg_win_pct": 3.0,
+    "avg_loss_pct": -1.46,
+    "max_consecutive_losses": 5,
+    "exposure_pct": 7.44
+  },
+  "num_trades": 21
+}

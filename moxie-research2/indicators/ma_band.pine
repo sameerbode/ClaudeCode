@@ -1,0 +1,210 @@
+//@version=6
+indicator("MA Band @SamB", overlay=true, max_lines_count=500)
+
+// ──────────────────────────────────────────────
+// MA Type Function
+// ──────────────────────────────────────────────
+maCalc(src, len, maType) =>
+    switch maType
+        "SMA"   => ta.sma(src, len)
+        "EMA"   => ta.ema(src, len)
+        "WMA"   => ta.wma(src, len)
+        "VWMA"  => ta.vwma(src, len)
+        "HMA"   => ta.hma(src, len)
+        "RMA"   => ta.rma(src, len)
+        "DEMA"  =>
+            e1 = ta.ema(src, len)
+            2 * e1 - ta.ema(e1, len)
+        "TEMA"  =>
+            e1 = ta.ema(src, len)
+            e2 = ta.ema(e1, len)
+            e3 = ta.ema(e2, len)
+            3 * (e1 - e2) + e3
+        => ta.sma(src, len)
+
+// ──────────────────────────────────────────────
+// MA Inputs
+// ──────────────────────────────────────────────
+grpMA1 = "MA 1 (Band - Fast)"
+ma1Type   = input.string("EMA",  "Type",   options=["SMA","EMA","WMA","VWMA","HMA","RMA","DEMA","TEMA"], group=grpMA1)
+ma1Len    = input.int(9,         "Length",  minval=1, group=grpMA1)
+ma1Src    = input.source(close,  "Source",  group=grpMA1)
+ma1Color  = input.color(color.new(color.yellow, 0), "Color", group=grpMA1)
+
+grpMA2 = "MA 2 (Band - Mid)"
+ma2Type   = input.string("EMA",  "Type",   options=["SMA","EMA","WMA","VWMA","HMA","RMA","DEMA","TEMA"], group=grpMA2)
+ma2Len    = input.int(21,        "Length",  minval=1, group=grpMA2)
+ma2Src    = input.source(close,  "Source",  group=grpMA2)
+ma2Color  = input.color(color.new(color.blue, 0), "Color", group=grpMA2)
+
+grpMA3 = "MA 3 (Band - Slow)"
+ma3Type   = input.string("EMA",  "Type",   options=["SMA","EMA","WMA","VWMA","HMA","RMA","DEMA","TEMA"], group=grpMA3)
+ma3Len    = input.int(50,        "Length",  minval=1, group=grpMA3)
+ma3Src    = input.source(close,  "Source",  group=grpMA3)
+ma3Color  = input.color(color.new(color.white, 0), "Color", group=grpMA3)
+
+grpMA4 = "MA 4"
+ma4Type   = input.string("SMA",  "Type",   options=["SMA","EMA","WMA","VWMA","HMA","RMA","DEMA","TEMA"], group=grpMA4)
+ma4Len    = input.int(100,       "Length",  minval=1, group=grpMA4)
+ma4Src    = input.source(close,  "Source",  group=grpMA4)
+ma4Color  = input.color(color.new(color.orange, 0), "Color", group=grpMA4)
+
+grpMA5 = "MA 5"
+ma5Type   = input.string("SMA",  "Type",   options=["SMA","EMA","WMA","VWMA","HMA","RMA","DEMA","TEMA"], group=grpMA5)
+ma5Len    = input.int(200,       "Length",  minval=1, group=grpMA5)
+ma5Src    = input.source(close,  "Source",  group=grpMA5)
+ma5Color  = input.color(color.new(color.red, 0), "Color", group=grpMA5)
+
+// ──────────────────────────────────────────────
+// Band Fill Settings
+// ──────────────────────────────────────────────
+grpBand = "Band Fill"
+bullBandColor = input.color(color.new(color.green, 80), "Bullish Band",  group=grpBand)
+bearBandColor = input.color(color.new(color.red, 80),   "Bearish Band",  group=grpBand)
+
+// ──────────────────────────────────────────────
+// Inside Candle Settings
+// ──────────────────────────────────────────────
+grpInside = "Inside Candle"
+enableInside    = input.bool(true, "Enable Inside Candle Detection", group=grpInside)
+insideMode      = input.string("Close Inside Body", "Detection Mode", options=["Close Inside Body", "Body Inside Body", "Wick Inside Wick"], tooltip="Close Inside Body = candle closed within prior body.\nBody Inside Body = entire body within prior body.\nWick Inside Wick = entire range (wicks) within prior range.", group=grpInside)
+insideColor     = input.color(color.new(#ffeb3b, 0), "Inside Candle Color", group=grpInside)
+insideBgColor   = input.color(color.new(#ffeb3b, 85), "Inside Background", group=grpInside)
+showInsideBg    = input.bool(true, "Show Background Highlight", group=grpInside)
+
+// ──────────────────────────────────────────────
+// Candle Color Settings
+// ──────────────────────────────────────────────
+grpCandle = "Candle Colors"
+enableCandleColor = input.bool(true, "Enable Candle Coloring", group=grpCandle)
+bullUpCandle   = input.color(color.new(#00e676, 0),  "Bull Up Body",    group=grpCandle)
+bullUpWick     = input.color(color.new(#00e676, 0),  "Bull Up Wick",    group=grpCandle)
+bullUpBorder   = input.color(color.new(#00e676, 0),  "Bull Up Border",  group=grpCandle)
+bullDownCandle = input.color(color.new(#00897b, 0),  "Bull Down Body",  group=grpCandle)
+bullDownWick   = input.color(color.new(#00897b, 0),  "Bull Down Wick",  group=grpCandle)
+bullDownBorder = input.color(color.new(#00897b, 0),  "Bull Down Border",group=grpCandle)
+bearUpCandle   = input.color(color.new(#ef5350, 0),  "Bear Up Body",    group=grpCandle)
+bearUpWick     = input.color(color.new(#ef5350, 0),  "Bear Up Wick",    group=grpCandle)
+bearUpBorder   = input.color(color.new(#ef5350, 0),  "Bear Up Border",  group=grpCandle)
+bearDownCandle = input.color(color.new(#b71c1c, 0),  "Bear Down Body",  group=grpCandle)
+bearDownWick   = input.color(color.new(#b71c1c, 0),  "Bear Down Wick",  group=grpCandle)
+bearDownBorder = input.color(color.new(#b71c1c, 0),  "Bear Down Border",group=grpCandle)
+
+// ──────────────────────────────────────────────
+// Calculate MAs
+// ──────────────────────────────────────────────
+ma1 = maCalc(ma1Src, ma1Len, ma1Type)
+ma2 = maCalc(ma2Src, ma2Len, ma2Type)
+ma3 = maCalc(ma3Src, ma3Len, ma3Type)
+ma4 = maCalc(ma4Src, ma4Len, ma4Type)
+ma5 = maCalc(ma5Src, ma5Len, ma5Type)
+
+// ──────────────────────────────────────────────
+// Plot MAs
+// ──────────────────────────────────────────────
+p1 = plot(ma1, "MA 1", color=ma1Color, linewidth=2)
+p2 = plot(ma2, "MA 2", color=ma2Color, linewidth=2)
+p3 = plot(ma3, "MA 3", color=ma3Color, linewidth=2)
+plot(ma4, "MA 4", color=ma4Color, linewidth=1)
+plot(ma5, "MA 5", color=ma5Color, linewidth=1)
+
+// ──────────────────────────────────────────────
+// Band Fill (between MA1 and MA3, colored by trend)
+// ──────────────────────────────────────────────
+isBullTrend = ma1 > ma3
+bandColor   = isBullTrend ? bullBandColor : bearBandColor
+
+fill(p1, p3, color=bandColor, title="MA Band Fill")
+
+// ──────────────────────────────────────────────
+// Band Change Signals (MA1 crosses MA3)
+// ──────────────────────────────────────────────
+grpSignals = "Band Change Signals"
+enableSignals   = input.bool(true, "Show Band Change Arrows", group=grpSignals)
+bullSignalColor = input.color(color.new(color.lime, 0),  "Bullish Cross Color", group=grpSignals)
+bearSignalColor = input.color(color.new(color.red, 0),   "Bearish Cross Color", group=grpSignals)
+
+bullCross = ta.crossover(ma1, ma3)
+bearCross = ta.crossunder(ma1, ma3)
+
+plotshape(enableSignals and bullCross, title="Bullish Band Change", style=shape.triangleup,   location=location.belowbar, color=bullSignalColor, size=size.small)
+plotshape(enableSignals and bearCross, title="Bearish Band Change", style=shape.triangledown, location=location.abovebar, color=bearSignalColor, size=size.small)
+
+// ──────────────────────────────────────────────
+// ATR Trailing Stop
+// ──────────────────────────────────────────────
+grpATR = "ATR Trailing Stop"
+enableATR    = input.bool(true,    "Enable ATR Trailing Stop", group=grpATR)
+atrLength    = input.int(14,       "ATR Length",  minval=1, group=grpATR)
+atrFactor    = input.float(2.0,    "ATR Factor",  minval=0.1, step=0.1, group=grpATR)
+atrSrc       = input.source(close, "Source",       group=grpATR)
+atrBullColor = input.color(color.new(color.green, 0), "Bull Color", group=grpATR)
+atrBearColor = input.color(color.new(color.red, 0),   "Bear Color", group=grpATR)
+
+atrVal = ta.atr(atrLength)
+
+var float atrStop = na
+var int   atrDir  = 1
+
+atrStop := nz(atrStop[1], close)
+atrDir  := nz(atrDir[1], 1)
+
+longStop  = atrSrc - atrFactor * atrVal
+shortStop = atrSrc + atrFactor * atrVal
+
+// Trail the stop: only move in the trend direction
+longStop  := atrDir == 1  ? math.max(longStop, nz(atrStop[1], longStop))   : longStop
+shortStop := atrDir == -1 ? math.min(shortStop, nz(atrStop[1], shortStop)) : shortStop
+
+// Detect direction change
+if atrDir == 1 and atrSrc < atrStop[1]
+    atrDir  := -1
+    atrStop := shortStop
+else if atrDir == -1 and atrSrc > atrStop[1]
+    atrDir  := 1
+    atrStop := longStop
+else
+    atrStop := atrDir == 1 ? longStop : shortStop
+
+atrBullFill = input.color(color.new(color.green, 85), "Bull Fill", group=grpATR)
+atrBearFill = input.color(color.new(color.red, 85),   "Bear Fill", group=grpATR)
+
+atrColor = atrDir == 1 ? atrBullColor : atrBearColor
+pATR   = plot(enableATR ? atrStop : na, "ATR Trailing Stop", color=atrColor, style=plot.style_circles, linewidth=2)
+pClose = plot(enableATR ? close : na, "Price (ATR Fill)", color=color.new(color.white, 100), display=display.none)
+
+atrFillColor = atrDir == 1 ? atrBullFill : atrBearFill
+fill(pATR, pClose, color=enableATR ? atrFillColor : na, title="ATR Fill")
+
+// ──────────────────────────────────────────────
+// Inside Candle Detection
+// ──────────────────────────────────────────────
+prevBodyTop = math.max(open[1], close[1])
+prevBodyBot = math.min(open[1], close[1])
+curBodyTop  = math.max(open, close)
+curBodyBot  = math.min(open, close)
+
+isInside = enableInside and (insideMode == "Body Inside Body" ? (curBodyTop <= prevBodyTop and curBodyBot >= prevBodyBot) : insideMode == "Wick Inside Wick" ? (high <= high[1] and low >= low[1]) : (close <= prevBodyTop and close >= prevBodyBot))
+
+// Inside candle background highlight
+bgcolor(showInsideBg and isInside ? insideBgColor : na, title="Inside Candle Background")
+
+// ──────────────────────────────────────────────
+// Candle Coloring
+// Bull trend (MA1 >= MA2 >= MA3): green shades
+// Bear trend: red shades
+// Inside candle: overrides with inside color
+// ──────────────────────────────────────────────
+isBull     = ma1 >= ma2 and ma2 >= ma3
+isUpCandle = close >= open
+
+candleBody   = not enableCandleColor ? na : isInside ? insideColor : isBull ? (isUpCandle ? bullUpCandle   : bullDownCandle)   : (isUpCandle ? bearUpCandle   : bearDownCandle)
+candleWick   = not enableCandleColor ? na : isInside ? insideColor : isBull ? (isUpCandle ? bullUpWick     : bullDownWick)     : (isUpCandle ? bearUpWick     : bearDownWick)
+candleBorder = not enableCandleColor ? na : isInside ? insideColor : isBull ? (isUpCandle ? bullUpBorder   : bullDownBorder)   : (isUpCandle ? bearUpBorder   : bearDownBorder)
+
+barcolor(candleBody,   title="Candle Body")
+
+// ──────────────────────────────────────────────
+// Inside Candle Alert
+// ──────────────────────────────────────────────
+alertcondition(isInside, "Inside Candle Formed", "Inside candle on {{ticker}} {{interval}}")

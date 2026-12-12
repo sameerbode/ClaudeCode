@@ -1,0 +1,20 @@
+{
+  "ticker": "AMD",
+  "strategy": "extreme_revert_extended",
+  "timeframe": "15min",
+  "timestamp": "2026-03-28T14:27:41.124150",
+  "metrics": {
+    "total_return_pct": -16.98,
+    "total_trades": 17,
+    "win_rate": 41.18,
+    "profit_factor": 0.38,
+    "sharpe_ratio": -0.63,
+    "max_drawdown_pct": -19.98,
+    "avg_trade_pnl_pct": -0.94,
+    "avg_win_pct": 1.42,
+    "avg_loss_pct": -2.59,
+    "max_consecutive_losses": 4,
+    "exposure_pct": 25.05
+  },
+  "num_trades": 17
+}

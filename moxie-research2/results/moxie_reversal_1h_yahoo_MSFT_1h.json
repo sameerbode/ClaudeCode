@@ -1,0 +1,20 @@
+{
+  "ticker": "MSFT",
+  "strategy": "moxie_reversal_1h_yahoo",
+  "timeframe": "1h",
+  "timestamp": "2026-03-22T16:29:40.623352",
+  "metrics": {
+    "total_return_pct": -12.89,
+    "total_trades": 17,
+    "win_rate": 29.41,
+    "profit_factor": 0.44,
+    "sharpe_ratio": -0.3,
+    "max_drawdown_pct": -16.8,
+    "avg_trade_pnl_pct": -0.63,
+    "avg_win_pct": 1.86,
+    "avg_loss_pct": -1.67,
+    "max_consecutive_losses": 8,
+    "exposure_pct": 8.27
+  },
+  "num_trades": 17
+}

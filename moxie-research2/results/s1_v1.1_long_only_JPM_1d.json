@@ -1,0 +1,20 @@
+{
+  "ticker": "JPM",
+  "strategy": "s1_v1.1_long_only",
+  "timeframe": "1d",
+  "timestamp": "2026-03-21T10:28:15.527259",
+  "metrics": {
+    "total_return_pct": 5.48,
+    "total_trades": 6,
+    "win_rate": 50.0,
+    "profit_factor": 1.26,
+    "sharpe_ratio": 0.24,
+    "max_drawdown_pct": -17.68,
+    "avg_trade_pnl_pct": 1.65,
+    "avg_win_pct": 11.73,
+    "avg_loss_pct": -8.44,
+    "max_consecutive_losses": 1,
+    "exposure_pct": 63.87
+  },
+  "num_trades": 6
+}

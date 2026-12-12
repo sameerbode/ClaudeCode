@@ -1,0 +1,20 @@
+{
+  "ticker": "TSLA",
+  "strategy": "divergence",
+  "timeframe": "1d",
+  "timestamp": "2026-03-21T09:27:28.595635",
+  "metrics": {
+    "total_return_pct": -27.0,
+    "total_trades": 9,
+    "win_rate": 22.22,
+    "profit_factor": 0.22,
+    "sharpe_ratio": -1.23,
+    "max_drawdown_pct": -28.84,
+    "avg_trade_pnl_pct": -3.28,
+    "avg_win_pct": 5.35,
+    "avg_loss_pct": -5.74,
+    "max_consecutive_losses": 6,
+    "exposure_pct": 5.79
+  },
+  "num_trades": 9
+}

@@ -1,0 +1,65 @@
+//@version=6
+indicator("FUT SQZ @SamB", overlay=true)
+
+showSqz = input.bool(true, "Show Squeeze")
+
+// ---- Squeeze: Bollinger upper band below Keltner upper band (20 / 2.0 / 1.75, SMA mid) ----
+bbUpper = ta.sma(close, 20) + 2.0 * ta.stdev(close, 20)
+kcUpper = ta.sma(close, 20) + 1.75 * ta.sma(ta.tr, 20)
+sqz     = (bbUpper - kcUpper) < 0
+
+// ---- Ripster clouds: 5/12, 34/50 + 21 EMA ----
+ema1 = ta.ema(close, 5)
+ema2 = ta.ema(close, 12)
+ema3 = ta.ema(close, 21)
+ema4 = ta.ema(close, 34)
+ema5 = ta.ema(close, 50)
+
+p1 = plot(ema1, "EMA 5",  color=color.new(color.lime, 0))
+p2 = plot(ema2, "EMA 12", color=color.new(color.green, 0))
+plot(ema3, "EMA 21", color=color.yellow, linewidth=2)
+p4 = plot(ema4, "EMA 34", color=color.new(color.aqua, 0))
+p5 = plot(ema5, "EMA 50", color=color.new(color.fuchsia, 0))
+
+fill(p1, p2, color = ema1 >= ema2 ? color.new(color.green, 70) : color.new(color.red, 70),      title="5/12 Cloud")
+fill(p4, p5, color = ema4 >= ema5 ? color.new(color.aqua, 75)  : color.new(color.fuchsia, 75), title="34/50 Cloud")
+
+// ---- Candle colors by cloud stack ----
+shortBull = ema1 >= ema2
+longBull  = ema4 >= ema5
+bullStack = shortBull and longBull
+bearStack = not shortBull and not longBull
+
+barcolor(bullStack ? color.green : na, title="Both Clouds Up")
+barcolor(bearStack ? color.red : na, title="Both Clouds Down")
+barcolor(not bullStack and not bearStack ? color.gray : na, title="Mixed Clouds")
+
+// Squeeze overrides (last barcolor wins; color editable in Style tab)
+barcolor(showSqz and sqz ? color.gray : na, title="Big3 Squeeze")
+
+// ---- Signals ----
+longSig   = bullStack and not bullStack[1]
+shortSig  = bearStack and not bearStack[1]
+exitLong  = not bullStack and bullStack[1]
+exitShort = not bearStack and bearStack[1]
+
+plotshape(longSig,   "Long",       shape.triangleup,   location.belowbar, color.lime,   size=size.small)
+plotshape(shortSig,  "Short",      shape.triangledown, location.abovebar, color.red,    size=size.small)
+plotshape(exitLong,  "Exit Long",  shape.xcross,       location.abovebar, color.orange, size=size.tiny)
+plotshape(exitShort, "Exit Short", shape.xcross,       location.belowbar, color.aqua,   size=size.tiny)
+
+// ---- Alerts ----
+alertcondition(exitLong,  "Exit Long",  "FUT EXIT LONG: green stack ended on {{ticker}} ({{interval}})")
+alertcondition(exitShort, "Exit Short", "FUT EXIT SHORT: red stack ended on {{ticker}} ({{interval}})")
+sqzNow = showSqz and sqz
+alertcondition(longSig and sqzNow,      "Long (Squeeze)",     "FUT LONG with squeeze on {{ticker}} ({{interval}})")
+alertcondition(longSig and not sqzNow,  "Long (No Squeeze)",  "FUT LONG without squeeze on {{ticker}} ({{interval}})")
+alertcondition(shortSig and sqzNow,     "Short (Squeeze)",    "FUT SHORT with squeeze on {{ticker}} ({{interval}})")
+alertcondition(shortSig and not sqzNow, "Short (No Squeeze)", "FUT SHORT without squeeze on {{ticker}} ({{interval}})")
+alertcondition(longSig or shortSig or exitLong or exitShort, "All Signals", "FUT signal on {{ticker}} ({{interval}}) @ {{close}}")
+
+// One alert for everything with a descriptive message: Condition -> this indicator -> "Any alert() function call"
+sqzTxt = sqzNow ? " (SQUEEZE)" : " (NO SQUEEZE)"
+msg = longSig ? "LONG" + sqzTxt : shortSig ? "SHORT" + sqzTxt : exitLong ? "EXIT LONG" : exitShort ? "EXIT SHORT" : ""
+if msg != ""
+    alert("FUT " + msg + " - " + syminfo.ticker + " (" + timeframe.period + ") @ " + str.tostring(close, format.mintick), alert.freq_once_per_bar_close)

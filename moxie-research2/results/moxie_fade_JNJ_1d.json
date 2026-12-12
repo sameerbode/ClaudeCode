@@ -1,0 +1,20 @@
+{
+  "ticker": "JNJ",
+  "strategy": "moxie_fade",
+  "timeframe": "1d",
+  "timestamp": "2026-03-22T12:45:00.007924",
+  "metrics": {
+    "total_return_pct": -1.02,
+    "total_trades": 2,
+    "win_rate": 50.0,
+    "profit_factor": 0.25,
+    "sharpe_ratio": -1.0,
+    "max_drawdown_pct": -1.15,
+    "avg_trade_pnl_pct": -0.34,
+    "avg_win_pct": 0.23,
+    "avg_loss_pct": -0.91,
+    "max_consecutive_losses": 1,
+    "exposure_pct": 0.6
+  },
+  "num_trades": 2
+}

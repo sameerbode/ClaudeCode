@@ -1,0 +1,20 @@
+{
+  "ticker": "TSLA",
+  "strategy": "moxie_fade",
+  "timeframe": "1d",
+  "timestamp": "2026-03-22T12:44:59.267648",
+  "metrics": {
+    "total_return_pct": 7.88,
+    "total_trades": 3,
+    "win_rate": 33.33,
+    "profit_factor": 2.6,
+    "sharpe_ratio": 0.47,
+    "max_drawdown_pct": -6.0,
+    "avg_trade_pnl_pct": 3.22,
+    "avg_win_pct": 15.29,
+    "avg_loss_pct": -2.82,
+    "max_consecutive_losses": 2,
+    "exposure_pct": 9.58
+  },
+  "num_trades": 3
+}

@@ -1,0 +1,20 @@
+{
+  "ticker": "NVDA",
+  "strategy": "moxie_reversal_ema_only_1h_yahoo",
+  "timeframe": "1h",
+  "timestamp": "2026-03-22T16:29:42.192232",
+  "metrics": {
+    "total_return_pct": -3.9,
+    "total_trades": 24,
+    "win_rate": 37.5,
+    "profit_factor": 1.03,
+    "sharpe_ratio": -0.01,
+    "max_drawdown_pct": -23.46,
+    "avg_trade_pnl_pct": 0.09,
+    "avg_win_pct": 3.87,
+    "avg_loss_pct": -2.18,
+    "max_consecutive_losses": 6,
+    "exposure_pct": 12.39
+  },
+  "num_trades": 24
+}

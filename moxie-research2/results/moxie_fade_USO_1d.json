@@ -1,0 +1,20 @@
+{
+  "ticker": "USO",
+  "strategy": "moxie_fade",
+  "timeframe": "1d",
+  "timestamp": "2026-03-22T12:45:00.508795",
+  "metrics": {
+    "total_return_pct": -0.29,
+    "total_trades": 9,
+    "win_rate": 44.44,
+    "profit_factor": 1.31,
+    "sharpe_ratio": 0.04,
+    "max_drawdown_pct": -13.32,
+    "avg_trade_pnl_pct": 0.18,
+    "avg_win_pct": 1.6,
+    "avg_loss_pct": -0.96,
+    "max_consecutive_losses": 3,
+    "exposure_pct": 15.17
+  },
+  "num_trades": 9
+}

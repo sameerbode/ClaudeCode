@@ -1,0 +1,20 @@
+{
+  "ticker": "AMD",
+  "strategy": "zero_cross",
+  "timeframe": "15min",
+  "timestamp": "2026-03-28T13:25:52.006105",
+  "metrics": {
+    "total_return_pct": 3.89,
+    "total_trades": 28,
+    "win_rate": 35.71,
+    "profit_factor": 1.16,
+    "sharpe_ratio": 0.11,
+    "max_drawdown_pct": -25.14,
+    "avg_trade_pnl_pct": 0.36,
+    "avg_win_pct": 5.27,
+    "avg_loss_pct": -2.36,
+    "max_consecutive_losses": 7,
+    "exposure_pct": 94.28
+  },
+  "num_trades": 28
+}

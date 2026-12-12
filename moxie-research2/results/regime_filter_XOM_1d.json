@@ -1,0 +1,20 @@
+{
+  "ticker": "XOM",
+  "strategy": "regime_filter",
+  "timeframe": "1d",
+  "timestamp": "2026-03-21T09:06:49.529866",
+  "metrics": {
+    "total_return_pct": -13.93,
+    "total_trades": 11,
+    "win_rate": 9.09,
+    "profit_factor": 0.06,
+    "sharpe_ratio": -0.24,
+    "max_drawdown_pct": -42.16,
+    "avg_trade_pnl_pct": -4.45,
+    "avg_win_pct": 3.7,
+    "avg_loss_pct": -5.26,
+    "max_consecutive_losses": 6,
+    "exposure_pct": 99.6
+  },
+  "num_trades": 11
+}

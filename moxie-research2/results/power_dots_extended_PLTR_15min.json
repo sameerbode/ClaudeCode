@@ -1,0 +1,20 @@
+{
+  "ticker": "PLTR",
+  "strategy": "power_dots_extended",
+  "timeframe": "15min",
+  "timestamp": "2026-03-28T14:26:52.854516",
+  "metrics": {
+    "total_return_pct": 2.7,
+    "total_trades": 15,
+    "win_rate": 40.0,
+    "profit_factor": 1.35,
+    "sharpe_ratio": 0.12,
+    "max_drawdown_pct": -13.18,
+    "avg_trade_pnl_pct": 0.45,
+    "avg_win_pct": 3.84,
+    "avg_loss_pct": -1.81,
+    "max_consecutive_losses": 4,
+    "exposure_pct": 23.27
+  },
+  "num_trades": 15
+}

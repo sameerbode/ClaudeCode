@@ -1,0 +1,20 @@
+{
+  "ticker": "RKLB",
+  "strategy": "power_dots",
+  "timeframe": "15min",
+  "timestamp": "2026-03-28T13:25:34.696116",
+  "metrics": {
+    "total_return_pct": -13.74,
+    "total_trades": 11,
+    "win_rate": 36.36,
+    "profit_factor": 0.44,
+    "sharpe_ratio": -0.29,
+    "max_drawdown_pct": -22.71,
+    "avg_trade_pnl_pct": -1.22,
+    "avg_win_pct": 3.25,
+    "avg_loss_pct": -3.77,
+    "max_consecutive_losses": 4,
+    "exposure_pct": 16.5
+  },
+  "num_trades": 11
+}

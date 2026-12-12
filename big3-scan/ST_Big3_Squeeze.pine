@@ -1,0 +1,184 @@
+//@version=5
+// ST_Big3_Squeeze — TradingView Pine Script
+// Converted from ThinkOrSwim original (c) 2024-26 SIMPLER TRADING, LLC
+// Changes: green/red momentum histogram colors, TradingView alert conditions added,
+//          Pine Screener plots for "histogram just crossed negative->positive" scan.
+
+indicator("Big3 Sqz @SamB", shorttitle="B3S", overlay=false)
+
+
+// ── Squeeze Detection ─────────────────────────────────────────────────────────
+nBB1    = 2.0
+Length1 = 20
+nK_Mid1 = 1.75
+
+// Bollinger Bands — TOS BollingerBands: SMA center + population StdDev
+bbMid   = ta.sma(close, Length1)
+bbUpper = bbMid + nBB1 * ta.stdev(close, Length1, true)
+
+// Keltner Channel — TOS KeltnerChannels: SMA center + SMA(TrueRange)
+// TOS Average() = SMA (not EMA); Average(TrueRange) = SMA of TR (not Wilder's ATR)
+kcMid   = ta.sma(close, Length1)
+kcUpper = kcMid + nK_Mid1 * ta.sma(ta.tr(true), Length1)
+
+sqz = bbUpper < kcUpper
+
+// ── Custom MACD (EMA 24/52/9) ─────────────────────────────────────────────────
+Value = ta.ema(close, 24) - ta.ema(close, 52)
+Avg   = ta.ema(Value, 9)
+Diff  = Value - Avg
+
+// ── ATR Trailing Stop (EMA-based, period=9, factor=2.4) ───────────────────────
+nLoss = 2.4 * ta.ema(ta.tr(true), 9)
+var float atrTrail = na
+prevStop = nz(atrTrail[1])
+atrTrail := close > prevStop and close[1] > prevStop ? math.max(prevStop, close - nLoss) :            close < prevStop and close[1] < prevStop ? math.min(prevStop, close + nLoss) :            close > prevStop                         ? close - nLoss :                                                       close + nLoss
+
+ATRBULL = close > atrTrail
+ATRBEAR = close < atrTrail
+
+// ── Moving Averages ───────────────────────────────────────────────────────────
+SMA200 = ta.sma(close, 200)
+SMA50  = ta.sma(close, 50)
+EMA34  = ta.ema(close, 34)
+EMA21  = ta.ema(close, 21)
+EMA8   = ta.ema(close, 8)
+EMA5   = ta.ema(close, 5)
+
+// ── Slope Conditions ──────────────────────────────────────────────────────────
+isSlopingHigher  = SMA50  > SMA50[1]
+isSlopingLower   = SMA50  < SMA50[1]
+isSlopingHigher2 = EMA21  > EMA21[1]
+isSlopingLower2  = EMA21  < EMA21[1]
+isSlopingHigher3 = SMA200 > SMA200[1]
+isSlopingLower3  = SMA200 < SMA200[1]
+
+// ── Stack Conditions ──────────────────────────────────────────────────────────
+SN = EMA5 < EMA8 and EMA8 < EMA21 and EMA21 < EMA34 and EMA21 < SMA50
+SP = EMA5 > EMA8 and EMA8 > EMA21 and EMA21 > EMA34 and EMA21 > SMA50 and
+     EMA8 > SMA200 and close > SMA200 and isSlopingHigher
+
+// ── Bull Score (15 conditions, max +15) ───────────────────────────────────────
+Bull1  = Diff > 0 and Diff > Diff[1] ? 1 : 0
+Bull2  = isSlopingHigher             ? 1 : 0
+Bull3  = isSlopingHigher2            ? 1 : 0
+Bull4  = isSlopingHigher3            ? 1 : 0
+Bull5  = SP                          ? 1 : 0
+Bull6  = close > EMA21               ? 1 : 0
+Bull7  = close > SMA50               ? 1 : 0
+Bull8  = close > SMA200              ? 1 : 0
+Bull9  = EMA8 > EMA21                ? 1 : 0
+Bull10 = EMA8 > SMA50                ? 1 : 0
+Bull11 = EMA8 > SMA200               ? 1 : 0
+Bull12 = EMA21 > SMA50               ? 1 : 0
+Bull13 = EMA21 > SMA200              ? 1 : 0
+Bull14 = SMA50 > SMA200              ? 1 : 0
+Bull15 = ATRBULL                     ? 1 : 0
+
+BullScore = Bull1 + Bull2 + Bull3 + Bull4 + Bull5 + Bull6 + Bull7 + Bull8 +            Bull9 + Bull10 + Bull11 + Bull12 + Bull13 + Bull14 + Bull15
+
+// ── Bear Score (15 conditions, max +15) ───────────────────────────────────────
+Bear1  = Diff < 0 and Diff < Diff[1] ? 1 : 0
+Bear2  = isSlopingLower              ? 1 : 0
+Bear3  = isSlopingLower2             ? 1 : 0
+Bear4  = isSlopingLower3             ? 1 : 0
+Bear5  = SN                          ? 1 : 0
+Bear6  = close < EMA21               ? 1 : 0
+Bear7  = close < SMA50               ? 1 : 0
+Bear8  = close < SMA200              ? 1 : 0
+Bear9  = EMA8 < EMA21                ? 1 : 0
+Bear10 = EMA8 < SMA50                ? 1 : 0
+Bear11 = EMA8 < SMA200               ? 1 : 0
+Bear12 = EMA21 < SMA50               ? 1 : 0
+Bear13 = EMA21 < SMA200              ? 1 : 0
+Bear14 = SMA50 < SMA200              ? 1 : 0
+Bear15 = ATRBEAR                     ? 1 : 0
+
+BearScore = Bear1 + Bear2 + Bear3 + Bear4 + Bear5 + Bear6 + Bear7 + Bear8 +            Bear9 + Bear10 + Bear11 + Bear12 + Bear13 + Bear14 + Bear15
+
+B3Score = BullScore - BearScore
+
+// ── Fully-Aligned Stack (Slingshot) ───────────────────────────────────────────
+S1 = isSlopingHigher  and isSlopingHigher2 and isSlopingHigher3 and
+     EMA5 > EMA8 and EMA8 > EMA21 and EMA21 > EMA34 and
+     close > EMA21 and close > SMA50 and close > SMA200 and
+     EMA8 > SMA50 and EMA8 > SMA200 and
+     EMA21 > SMA50 and EMA21 > SMA200 and SMA50 > SMA200 and ATRBULL
+
+S2 = isSlopingLower   and isSlopingLower2  and isSlopingLower3  and
+     EMA5 < EMA8 and EMA8 < EMA21 and EMA21 < EMA34 and
+     close < EMA21 and close < SMA50 and close < SMA200 and
+     EMA8 < SMA50 and EMA8 < SMA200 and
+     EMA21 < SMA50 and EMA21 < SMA200 and SMA50 < SMA200 and ATRBEAR
+
+SLINGBULL = sqz and S1 and Diff < 0 and Diff > Diff[1]
+SLINGBEAR = sqz and S2 and Diff > 0 and Diff < Diff[1]
+
+// ── ATR-from-EMA Entry Zones ──────────────────────────────────────────────────
+atr14       = ta.sma(ta.tr(true), 14)
+atrsFromEMA = (close - EMA21) / atr14
+
+ScoreBull = B3Score > 14
+ScoreBear = B3Score < -14
+
+BUYZONE   = ScoreBull and sqz and atrsFromEMA <= 1.25
+SELLZONE  = ScoreBear and sqz and atrsFromEMA >= -1.25
+BUYZONE2  = ScoreBull and sqz and atrsFromEMA <= 1.5
+SELLZONE2 = ScoreBear and sqz and atrsFromEMA >= -1.5
+
+APlusBull = B3Score > 14 and sqz
+APlusBear = B3Score < -14 and sqz
+
+// ── Histogram Zero-Line Cross (SCANNER FILTERS) ───────────────────────────────
+// Just-crossed = last bar was negative, current bar is positive (and vice-versa).
+DiffCrossUp = Diff[1] < 0 and Diff > 0   // negative -> positive
+DiffCrossDn = Diff[1] > 0 and Diff < 0   // positive -> negative
+
+// ── Histogram — green/red momentum colors ─────────────────────────────────────
+diffColor = Diff >= 0 ?
+     (Diff > Diff[1] ? color.rgb(0, 200, 100) : color.rgb(0, 120, 60)) :     (Diff < Diff[1] ? color.rgb(220, 50, 50)  : color.rgb(120, 0, 0))
+
+plot(Diff, title="Momentum", color=diffColor, style=plot.style_histogram, linewidth=4)
+
+// ── Squeeze Dots ──────────────────────────────────────────────────────────────
+plot(0, title="Squeeze", color=sqz ? color.rgb(0, 102, 255) : color.green,
+     style=plot.style_circles, linewidth=5)
+
+// ── Signal Arrows ─────────────────────────────────────────────────────────────
+plotshape(APlusBull ? 0.0 : na, title="A+ Bull",
+     style=shape.arrowup,   location=location.absolute, color=color.green,           size=size.small)
+plotshape(APlusBear ? 0.0 : na, title="A+ Bear",
+     style=shape.arrowdown, location=location.absolute, color=color.red,             size=size.small)
+plotshape(SLINGBULL ? 0.0 : na, title="Slingshot Bull",     style=shape.arrowup,   location=location.absolute, color=color.aqua,            size=size.small)
+plotshape(SLINGBEAR ? 0.0 : na, title="Slingshot Bear",     style=shape.arrowdown, location=location.absolute, color=color.rgb(255, 140, 0), size=size.small)
+
+// Optional visual: yellow up-triangle on the bar where Diff just flipped positive
+plotshape(DiffCrossUp, title="Diff Cross Up", style=shape.triangleup,
+     location=location.bottom, color=color.new(color.yellow, 0), size=size.tiny)
+plotshape(DiffCrossDn, title="Diff Cross Dn", style=shape.triangledown,
+     location=location.top,    color=color.new(color.fuchsia, 0), size=size.tiny)
+
+// ── ENTRY Label ───────────────────────────────────────────────────────────────
+entryBgColor =    BUYZONE   ? color.green            :    BUYZONE2  ? color.rgb(0, 100, 0)   :    SELLZONE  ? color.red              :    SELLZONE2 ? color.rgb(139, 0, 0)   :    sqz       ? color.rgb(0, 102, 255) :                color.gray
+
+var table entryTable = table.new(position.bottom_left, 1, 1)
+table.cell(entryTable, 0, 0, " ENTRY ", bgcolor=entryBgColor,
+     text_color=color.white, text_size=size.small)
+
+// ── Screener plots (columns used by Pine Screener) ────────────────────────────
+// Filter these = 1 in Pine Screener to find matching tickers.
+plot(DiffCrossUp ? 1 : 0, title="DiffCrossUp",  display=display.data_window, color=color.new(color.lime, 0))
+plot(DiffCrossDn ? 1 : 0, title="DiffCrossDn",  display=display.data_window, color=color.new(color.red,  0))
+plot(sqz         ? 1 : 0, title="InSqueeze",    display=display.data_window, color=color.new(color.blue, 0))
+plot(B3Score,             title="B3Score",      display=display.data_window, color=color.new(color.gray, 0))
+plot(Diff,                title="DiffValue",    display=display.data_window, color=color.new(color.gray, 0))
+
+// ── Alerts ────────────────────────────────────────────────────────────────────
+alertcondition(APlusBull,   title="A+ Bull Signal",        message="B3S: A+ Bull Signal")
+alertcondition(APlusBear,   title="A+ Bear Signal",        message="B3S: A+ Bear Signal")
+alertcondition(SLINGBULL,   title="Slingshot Bull Setup",  message="B3S: Slingshot Bull Setup")
+alertcondition(SLINGBEAR,   title="Slingshot Bear Setup",  message="B3S: Slingshot Bear Setup")
+alertcondition(BUYZONE,     title="Buy Zone Active",       message="B3S: Buy Zone Active (Score 15, In Squeeze, Near EMA)")
+alertcondition(SELLZONE,    title="Sell Zone Active",      message="B3S: Sell Zone Active (Score -15, In Squeeze, Near EMA)")
+alertcondition(DiffCrossUp, title="Histogram Cross Up",    message="B3S: Momentum flipped POSITIVE on {{ticker}} ({{interval}})")
+alertcondition(DiffCrossDn, title="Histogram Cross Down",  message="B3S: Momentum flipped NEGATIVE on {{ticker}} ({{interval}})")

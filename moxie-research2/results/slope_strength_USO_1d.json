@@ -1,0 +1,20 @@
+{
+  "ticker": "USO",
+  "strategy": "slope_strength",
+  "timeframe": "1d",
+  "timestamp": "2026-03-21T09:06:55.139922",
+  "metrics": {
+    "total_return_pct": -16.23,
+    "total_trades": 23,
+    "win_rate": 21.74,
+    "profit_factor": 0.6,
+    "sharpe_ratio": -0.3,
+    "max_drawdown_pct": -42.61,
+    "avg_trade_pnl_pct": -0.89,
+    "avg_win_pct": 9.31,
+    "avg_loss_pct": -3.72,
+    "max_consecutive_losses": 11,
+    "exposure_pct": 44.51
+  },
+  "num_trades": 23
+}

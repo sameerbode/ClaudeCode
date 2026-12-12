@@ -1,0 +1,136 @@
+//@version=5
+indicator("RS @SamB", overlay=true, max_boxes_count=500, max_labels_count=500, max_lines_count=500)
+
+// All times are CST (America/Chicago)
+tz = "America/Chicago"
+
+boxCol    = input.color(color.new(color.blue, 85), "Box fill")
+borderCol = input.color(color.new(color.blue, 40), "Box border")
+boxCol930    = input.color(color.new(color.orange, 85), "09:30 Box fill")
+borderCol930 = input.color(color.new(color.orange, 40), "09:30 Box border")
+txtCol    = input.color(color.white, "Text color")
+txtSize   = input.string("normal", "Text size", options=["tiny","small","normal","large","huge"])
+midCol    = input.color(color.new(color.yellow, 20), "Mid line color")
+midStyle  = input.string("dashed", "Mid line style", options=["solid","dashed","dotted"])
+midWidth  = input.int(1, "Mid line width", minval=1, maxval=5)
+showVline = input.bool(true, "Show next-box vertical line", group="Vertical line")
+vlineCol  = input.color(color.new(color.gray, 40), "Vline color", group="Vertical line")
+vlineStyle= input.string("dashed", "Vline style", options=["solid","dashed","dotted"], group="Vertical line")
+vlineWidth= input.int(1, "Vline width", minval=1, maxval=5, group="Vertical line")
+
+// Per-box enable + label
+show_828  = input.bool(true, "Show 08:28",       group="08:28", inline="828")
+lbl_828   = input.string("Launch Pad Candle", "Label", group="08:28", inline="828")
+show_847  = input.bool(true, "Show 08:47",       group="08:47", inline="847")
+lbl_847   = input.string("First Hour Reversal or Continuation Candle", "Label", group="08:47", inline="847")
+show_925  = input.bool(true, "Show 09:25",       group="09:25", inline="925")
+lbl_925   = input.string("2nd Hour Reversal or Continuation Candle",  "Label", group="09:25", inline="925")
+show_930  = input.bool(true, "Show 09:30",       group="09:30", inline="930")
+lbl_930   = input.string("", "Label",                                 group="09:30", inline="930")
+show_1125 = input.bool(true, "Show 11:25",       group="11:25", inline="1125")
+lbl_1125  = input.string("PM Reaction Candle",   "Label",            group="11:25", inline="1125")
+show_1227 = input.bool(true, "Show 12:27–12:32", group="12:27–12:32", inline="1227")
+lbl_1227  = input.string("Ping Pong Candles",    "Label",            group="12:27–12:32", inline="1227")
+show_1305 = input.bool(true, "Show 13:05",       group="13:05", inline="1305")
+lbl_1305  = input.string("EOD Reversal or Continuation Candle", "Label", group="13:05", inline="1305")
+
+sizeOf(s) =>
+    s == "tiny"   ? size.tiny   :
+     s == "small"  ? size.small  :
+     s == "large"  ? size.large  :
+     s == "huge"   ? size.huge   : size.normal
+
+hhmm(h, m) => h * 100 + m
+
+lineStyleOf(s) =>
+    s == "dashed" ? line.style_dashed : s == "dotted" ? line.style_dotted : line.style_solid
+
+drawVLine(ts) =>
+    if showVline
+        line.new(x1=ts, y1=0, x2=ts, y2=1, xloc=xloc.bar_time, extend=extend.both,
+             color=vlineCol, style=lineStyleOf(vlineStyle), width=vlineWidth)
+
+drawBox(left, right, top, bot, txt, bg, bd) =>
+    box.new(left=left, top=top, right=right, bottom=bot,
+         xloc=xloc.bar_time, border_color=bd, bgcolor=bg)
+    mid = (top + bot) / 2
+    line.new(x1=left, y1=mid, x2=right, y2=mid, xloc=xloc.bar_time,
+         color=midCol, style=lineStyleOf(midStyle), width=midWidth)
+    if txt != ""
+        label.new(x=math.round(left/2 + right/2), y=mid, text=txt,
+             xloc=xloc.bar_time, style=label.style_none,
+             textcolor=txtCol, size=sizeOf(txtSize))
+
+tsAt(t, hh, mm) =>
+    timestamp(tz, year(t, tz), month(t, tz), dayofmonth(t, tz), hh, mm, 0)
+
+// --- 1-min data source (works on any TF >= 1min) ---
+tf = "1"
+canRun = timeframe.in_seconds(tf) <= timeframe.in_seconds(timeframe.period)
+
+hs = canRun ? request.security_lower_tf(syminfo.tickerid, tf, high) : array.new<float>()
+ls = canRun ? request.security_lower_tf(syminfo.tickerid, tf, low)  : array.new<float>()
+ts = canRun ? request.security_lower_tf(syminfo.tickerid, tf, time) : array.new<int>()
+
+var float rngHi   = na
+var float rngLo   = na
+var int   rngLeft = na
+var int   lastDay = na
+
+if canRun
+    n = array.size(ts)
+    if n > 0
+        for i = 0 to n - 1
+            t = array.get(ts, i)
+            h = array.get(hs, i)
+            l = array.get(ls, i)
+            hm  = hhmm(hour(t, tz), minute(t, tz))
+            cut = timestamp(tz, year(t, tz), month(t, tz), dayofmonth(t, tz), 15, 0, 0)
+            dkey = year(t, tz) * 10000 + month(t, tz) * 100 + dayofmonth(t, tz)
+
+            // On first bar of each CST day, drop vlines at every trigger time
+            if na(lastDay) or dkey != lastDay
+                lastDay := dkey
+                if show_828
+                    drawVLine(tsAt(t, 8, 28))
+                if show_847
+                    drawVLine(tsAt(t, 8, 47))
+                if show_925
+                    drawVLine(tsAt(t, 9, 25))
+                if show_930
+                    drawVLine(tsAt(t, 9, 30))
+                if show_1125
+                    drawVLine(tsAt(t, 11, 25))
+                if show_1227
+                    drawVLine(tsAt(t, 12, 27))
+                if show_1305
+                    drawVLine(tsAt(t, 13, 5))
+
+            if t < cut
+                if hm == 828  and show_828
+                    drawBox(t, cut, h, l, lbl_828,  boxCol,    borderCol)
+                if hm == 847  and show_847
+                    drawBox(t, cut, h, l, lbl_847,  boxCol,    borderCol)
+                if hm == 925  and show_925
+                    drawBox(t, cut, h, l, lbl_925,  boxCol,    borderCol)
+                if hm == 930  and show_930
+                    drawBox(t, cut, h, l, lbl_930,  boxCol930, borderCol930)
+                if hm == 1125 and show_1125
+                    drawBox(t, cut, h, l, lbl_1125, boxCol,    borderCol)
+                if hm == 1305 and show_1305
+                    drawBox(t, cut, h, l, lbl_1305, boxCol,    borderCol)
+
+            // Combined 12:27–12:32 range
+            if hm == 1227
+                rngHi   := h
+                rngLo   := l
+                rngLeft := t
+            else if hm > 1227 and hm <= 1232
+                rngHi := math.max(nz(rngHi, h), h)
+                rngLo := math.min(nz(rngLo, l), l)
+
+            if hm == 1232 and show_1227 and not na(rngLeft) and rngLeft < cut
+                drawBox(rngLeft, cut, rngHi, rngLo, lbl_1227, boxCol, borderCol)
+                rngHi   := na
+                rngLo   := na
+                rngLeft := na

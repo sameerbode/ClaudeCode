@@ -1,0 +1,20 @@
+{
+  "ticker": "ASTS",
+  "strategy": "zero_cross",
+  "timeframe": "15min",
+  "timestamp": "2026-03-28T13:25:54.441957",
+  "metrics": {
+    "total_return_pct": 6.22,
+    "total_trades": 34,
+    "win_rate": 26.47,
+    "profit_factor": 1.02,
+    "sharpe_ratio": 0.14,
+    "max_drawdown_pct": -36.2,
+    "avg_trade_pnl_pct": 0.24,
+    "avg_win_pct": 9.93,
+    "avg_loss_pct": -3.24,
+    "max_consecutive_losses": 8,
+    "exposure_pct": 83.5
+  },
+  "num_trades": 34
+}

@@ -1,0 +1,20 @@
+{
+  "ticker": "AAPL",
+  "strategy": "extreme_revert",
+  "timeframe": "1d",
+  "timestamp": "2026-03-21T09:27:29.868998",
+  "metrics": {
+    "total_return_pct": 6.98,
+    "total_trades": 6,
+    "win_rate": 50.0,
+    "profit_factor": 1.5,
+    "sharpe_ratio": 0.42,
+    "max_drawdown_pct": -12.68,
+    "avg_trade_pnl_pct": 1.62,
+    "avg_win_pct": 8.21,
+    "avg_loss_pct": -4.97,
+    "max_consecutive_losses": 2,
+    "exposure_pct": 14.17
+  },
+  "num_trades": 6
+}

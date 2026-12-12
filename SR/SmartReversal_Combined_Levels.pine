@@ -1,0 +1,210 @@
+// This Pine Script™ source code is subject to the terms of the Mozilla Public License 2.0
+// https://mozilla.org/MPL/2.0/
+
+//@version=5
+indicator("SmartReversal Combined Levels - Jul 15", overlay=true, max_lines_count=500, max_labels_count=500)
+
+// ─── INPUTS ───────────────────────────────────────────────────────────────────
+showLabels     = input.bool(true,  "Show Labels",          group="Display")
+showFills      = input.bool(true,  "Show Zone Fills",      group="Display")
+extendRight    = input.int(20,     "Extend Lines (bars)",  group="Display", minval=1, maxval=100)
+labelSize      = input.string(size.small, "Label Size",    group="Display", options=[size.tiny, size.small, size.normal])
+
+monthlyColor   = input.color(color.new(#2196F3, 0),  "Monthly Level Color",  group="Colors")
+weeklyColor    = input.color(color.new(#4CAF50, 0),   "Weekly Level Color",   group="Colors")
+dailyColor     = input.color(color.new(#00BCD4, 0),   "Daily Level Color",    group="Colors")
+resistColor    = input.color(color.new(#E91E63, 0),   "Resistance Color",     group="Colors")
+supportColor   = input.color(color.new(#8BC34A, 0),   "Support Color",        group="Colors")
+priceColor     = input.color(color.new(#FF9800, 0),   "Price Level Color",    group="Colors")
+
+// ─── TICKER DETECTION ─────────────────────────────────────────────────────────
+ticker = syminfo.ticker
+
+// ─── LEVEL ARRAYS ─────────────────────────────────────────────────────────────
+// Order (top to bottom): R6, R5, R4_CentralMonthly, R3_CentralWeekly, R2_CentralDaily,
+//   PRICE, S1_MonthlyLayer, S2_WeeklyLayer, S3_DailyLevel, S4, S5, S6, S7
+
+// Labels for each level
+var string[] levelNames = array.from(
+     "R6", "R5",
+     "Central Monthly", "Central Weekly", "Central Daily",
+     "PRICE",
+     "Monthly Layer", "Weekly Layer", "Daily Level",
+     "S4", "S5", "S6", "S7")
+
+// ─── DEFINE LEVELS PER TICKER ─────────────────────────────────────────────────
+getLevels(t) =>
+    float r6  = na, float r5  = na
+    float cm  = na, float cw  = na, float cd  = na
+    float px  = na
+    float ml  = na, float wl  = na, float dl  = na
+    float s4  = na, float s5  = na, float s6  = na, float s7 = na
+
+    if t == "SPX" or t == "ES1!" or t == "ES" or t == "SPX500USD"
+        r6 := 7667.6, r5 := 7629.6
+        cm := 7607.2, cw := 7582.3, cd := 7562.9
+        px := 7543.6
+        ml := 7538.1, wl := 7525.7, dl := 7518.7
+        s4 := 7493.9, s5 := 7474.5, s6 := 7471.5, s7 := 7452.7
+
+    else if t == "SPY"
+        r6 := 764.6, r5 := 760.6
+        cm := 758.6, cw := 756.0, cd := 753.9
+        px := 751.8
+        ml := 751.3, wl := 750.0, dl := 749.2
+        s4 := 746.6, s5 := 744.6, s6 := 744.5, s7 := 740.6
+
+    else if t == "QQQ"
+        r6 := 743.2, r5 := 734.5
+        cm := 731.2, cw := 726.7, cd := 723.3
+        px := 723.2
+        ml := 719.7, wl := 718.8, dl := 717.7
+        s4 := 715.3, s5 := 710.8, s6 := 709.0, s7 := 707.3
+
+    else if t == "DIA"
+        r6 := 533.1, r5 := 532.6
+        cm := 530.9, cw := 528.8, cd := 526.8
+        px := 526.3
+        ml := 524.7, wl := 524.7, dl := 522.6
+        s4 := 520.5, s5 := 520.1, s6 := 518.4, s7 := 515.9
+
+    else if t == "IWM"
+        r6 := 305.5, r5 := 300.8
+        cm := 298.1, cw := 297.1, cd := 295.8
+        px := 295.7
+        ml := 294.8, wl := 294.5, dl := 293.4
+        s4 := 293.0, s5 := 292.4, s6 := 291.1, s7 := 291.0
+
+    else if t == "SMH"
+        r6 := 650.2, r5 := 630.8
+        cm := 627.9, cw := 627.5, cd := 618.4
+        px := 609.3
+        ml := 600.3, wl := 599.9, dl := 598.8
+        s4 := 590.8, s5 := 583.1, s6 := 581.4, s7 := 579.4
+
+    else if t == "VXX"
+        r6 := 23.7, r5 := 23.4
+        cm := 22.3, cw := 22.1, cd := 21.8
+        px := 21.7
+        ml := 21.7, wl := 21.5, dl := 21.5
+        s4 := 21.3, s5 := 21.1, s6 := 20.9, s7 := 20.5
+
+    else if t == "IGV"
+        r6 := 99.3, r5 := 98.9
+        cm := 96.7, cw := 95.7, cd := 95.2
+        px := 94.3
+        ml := 93.6, wl := 93.0, dl := 92.7
+        s4 := 91.1, s5 := 89.8, s6 := 88.6, s7 := 87.2
+
+    [r6, r5, cm, cw, cd, px, ml, wl, dl, s4, s5, s6, s7]
+
+[r6, r5, cm, cw, cd, px, ml, wl, dl, s4, s5, s6, s7] = getLevels(ticker)
+
+// ─── ALERT: UNSUPPORTED TICKER ────────────────────────────────────────────────
+var bool tickerSupported = not na(r6)
+
+// ─── COLOR ASSIGNMENT PER LEVEL ───────────────────────────────────────────────
+getColor(idx) =>
+    idx == 0  ? resistColor  :   // R6
+     idx == 1  ? resistColor  :   // R5
+     idx == 2  ? monthlyColor :   // Central Monthly
+     idx == 3  ? weeklyColor  :   // Central Weekly
+     idx == 4  ? dailyColor   :   // Central Daily
+     idx == 5  ? priceColor   :   // PRICE
+     idx == 6  ? monthlyColor :   // Monthly Layer
+     idx == 7  ? weeklyColor  :   // Weekly Layer
+     idx == 8  ? dailyColor   :   // Daily Level
+     idx == 9  ? supportColor :   // S4
+     idx == 10 ? supportColor :   // S5
+     idx == 11 ? supportColor :   // S6
+     supportColor                 // S7
+
+getStyle(idx) =>
+    idx == 2 or idx == 3 or idx == 4 ? line.style_solid :
+     idx == 5 ? line.style_solid :
+     idx == 6 or idx == 7 or idx == 8 ? line.style_solid :
+     line.style_dashed
+
+getWidth(idx) =>
+    idx == 2 or idx == 3 or idx == 4 ? 2 :
+     idx == 5 ? 3 :
+     idx == 6 or idx == 7 or idx == 8 ? 2 :
+     1
+
+// ─── DRAW LEVELS ──────────────────────────────────────────────────────────────
+drawLevel(val, idx) =>
+    if not na(val) and barstate.islast
+        lvlColor = getColor(idx)
+        lvlStyle = getStyle(idx)
+        lvlWidth = getWidth(idx)
+        lvlName  = array.get(levelNames, idx)
+
+        ln = line.new(bar_index - 1, val, bar_index + extendRight, val,
+             color=lvlColor, style=lvlStyle, width=lvlWidth, extend=extend.none)
+
+        if showLabels
+            label.new(bar_index + extendRight + 2, val, lvlName + " " + str.tostring(val),
+                 color=color.new(color.black, 100), textcolor=lvlColor,
+                 style=label.style_label_left, size=labelSize)
+        ln
+
+if tickerSupported
+    drawLevel(r6, 0)
+    drawLevel(r5, 1)
+    drawLevel(cm, 2)
+    drawLevel(cw, 3)
+    drawLevel(cd, 4)
+    drawLevel(px, 5)
+    drawLevel(ml, 6)
+    drawLevel(wl, 7)
+    drawLevel(dl, 8)
+    drawLevel(s4, 9)
+    drawLevel(s5, 10)
+    drawLevel(s6, 11)
+    drawLevel(s7, 12)
+
+    // ─── ZONE FILLS (optional shading between key levels) ─────────────────
+    if showFills and barstate.islast
+        // Resistance zone (R6 to Central Monthly)
+        linefill.new(
+             line.new(bar_index - 1, r6, bar_index + extendRight, r6, color=na),
+             line.new(bar_index - 1, cm, bar_index + extendRight, cm, color=na),
+             color=color.new(resistColor, 92))
+
+        // Central zone (Central Monthly to Central Daily)
+        linefill.new(
+             line.new(bar_index - 1, cm, bar_index + extendRight, cm, color=na),
+             line.new(bar_index - 1, cd, bar_index + extendRight, cd, color=na),
+             color=color.new(monthlyColor, 92))
+
+        // Support zone (Daily Level to S7)
+        linefill.new(
+             line.new(bar_index - 1, dl, bar_index + extendRight, dl, color=na),
+             line.new(bar_index - 1, s7, bar_index + extendRight, s7, color=na),
+             color=color.new(supportColor, 92))
+
+// ─── TABLE: SHOW CURRENT TICKER STATUS ────────────────────────────────────────
+if barstate.islast
+    var table infoTable = table.new(position.top_right, 2, 3,
+         bgcolor=color.new(#1a1a2e, 10), border_width=1, border_color=color.new(#333355, 0))
+
+    if tickerSupported
+        table.cell(infoTable, 0, 0, "SmartReversal", text_color=color.white, text_size=size.small)
+        table.cell(infoTable, 1, 0, "Jul 15 Levels", text_color=color.gray, text_size=size.small)
+        table.cell(infoTable, 0, 1, "Ticker", text_color=color.gray, text_size=size.tiny)
+        table.cell(infoTable, 1, 1, ticker, text_color=color.white, text_size=size.small)
+        nearest = close >= px ? cd : ml
+        nearLabel = close >= px ? "Central Daily" : "Monthly Layer"
+        table.cell(infoTable, 0, 2, "Nearest", text_color=color.gray, text_size=size.tiny)
+        table.cell(infoTable, 1, 2, nearLabel + " " + str.tostring(nearest), text_color=color.yellow, text_size=size.tiny)
+    else
+        table.cell(infoTable, 0, 0, "⚠ Unsupported Ticker", text_color=color.red, text_size=size.small)
+        table.cell(infoTable, 1, 0, ticker, text_color=color.white, text_size=size.small)
+        table.cell(infoTable, 0, 1, "Supported:", text_color=color.gray, text_size=size.tiny)
+        table.cell(infoTable, 1, 1, "SPX SPY QQQ DIA IWM SMH VXX IGV", text_color=color.gray, text_size=size.tiny)
+
+// ─── ALERTS ───────────────────────────────────────────────────────────────────
+if tickerSupported
+    alertcondition(ta.cross(close, cm), "Cross Central Monthly", "Price crossed Central Monthly Level")
+    alertcondition(ta.cross(close, cw), "Cross Central Weekly",  "Price crossed Central Weekly Level")
+    alertcondition(ta.cross(close, cd), "Cross Central Daily",   "Price crossed Central Daily Level")

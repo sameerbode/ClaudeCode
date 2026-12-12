@@ -1,0 +1,20 @@
+{
+  "ticker": "JNJ",
+  "strategy": "moxie_reversal_ema_only_10y",
+  "timeframe": "1d",
+  "timestamp": "2026-03-22T15:59:28.838239",
+  "metrics": {
+    "total_return_pct": -14.42,
+    "total_trades": 18,
+    "win_rate": 16.67,
+    "profit_factor": 0.61,
+    "sharpe_ratio": -0.21,
+    "max_drawdown_pct": -20.5,
+    "avg_trade_pnl_pct": -0.64,
+    "avg_win_pct": 6.77,
+    "avg_loss_pct": -2.12,
+    "max_consecutive_losses": 7,
+    "exposure_pct": 15.15
+  },
+  "num_trades": 18
+}

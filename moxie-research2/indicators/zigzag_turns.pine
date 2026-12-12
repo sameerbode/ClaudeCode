@@ -1,0 +1,113 @@
+//@version=6
+indicator("Zigzag Turns @SamB", overlay=true, max_lines_count=500, max_labels_count=500)
+
+// ──────────────────────────────────────────────
+// Inputs
+// ──────────────────────────────────────────────
+grpZZ = "Zigzag Settings"
+mode       = input.string("ATR", "Reversal Mode", options=["ATR", "Percent"], group=grpZZ)
+atrTF      = input.timeframe("W", "ATR Timeframe", group=grpZZ, tooltip="Timeframe for ATR calculation. Use W to get weekly-level turns on a daily chart. Use blank for current TF.")
+atrLen     = input.int(14, "ATR Length", minval=1, group=grpZZ)
+atrMult    = input.float(2.0, "ATR Multiplier", minval=0.5, step=0.5, group=grpZZ, tooltip="How many ATRs price must reverse to confirm a turn.")
+pctThresh  = input.float(5.0, "Percent Threshold", minval=0.5, step=0.5, group=grpZZ, tooltip="Used when mode = Percent.")
+
+grpVis = "Visuals"
+showLines  = input.bool(true, "Show Zigzag Lines", group=grpVis)
+showLabels = input.bool(true, "Show H/L Labels", group=grpVis)
+showPrice  = input.bool(true, "Show Price on Labels", group=grpVis)
+hiColor    = input.color(color.red, "Peak Color", group=grpVis)
+loColor    = input.color(color.green, "Trough Color", group=grpVis)
+lineColor  = input.color(color.gray, "Line Color", group=grpVis)
+
+// ──────────────────────────────────────────────
+// Threshold: ATR from the chosen timeframe
+// Weekly ATR on a daily chart = only big moves matter
+// ──────────────────────────────────────────────
+htfATR    = request.security(syminfo.tickerid, atrTF, ta.atr(atrLen), lookahead=barmerge.lookahead_off)
+localATR  = ta.atr(atrLen)
+atrVal    = na(htfATR) ? localATR : htfATR
+threshold = mode == "ATR" ? atrMult * atrVal : close * pctThresh / 100.0
+
+// ──────────────────────────────────────────────
+// Zigzag State Machine on current TF price
+// dir:  1 = tracking up (looking for peak)
+//      -1 = tracking down (looking for trough)
+// ──────────────────────────────────────────────
+var int   dir       = 0
+var float extremeHi = high
+var float extremeLo = low
+var int   extremeBar = bar_index
+
+var int   lastTurnBar = na
+var float lastTurnVal = na
+
+if dir == 0
+    dir := 1
+    extremeHi := high
+    extremeLo := low
+    extremeBar := bar_index
+
+// ──────────────────────────────────────────────
+// Core Logic
+// ──────────────────────────────────────────────
+var bool confirmedPeak   = false
+var bool confirmedTrough = false
+confirmedPeak   := false
+confirmedTrough := false
+
+if dir == 1
+    if high > extremeHi
+        extremeHi  := high
+        extremeBar := bar_index
+
+    if extremeHi - low >= threshold and bar_index != extremeBar
+        confirmedPeak := true
+
+        if showLines and not na(lastTurnBar)
+            line.new(lastTurnBar, lastTurnVal, extremeBar, extremeHi, color=lineColor, width=1)
+
+        if showLabels
+            txt = showPrice ? "H\n" + str.tostring(extremeHi, format.mintick) : "H"
+            label.new(extremeBar, extremeHi, txt, color=hiColor, textcolor=color.white, style=label.style_label_down, size=size.tiny)
+
+        lastTurnBar := extremeBar
+        lastTurnVal := extremeHi
+
+        dir        := -1
+        extremeLo  := low
+        extremeBar := bar_index
+
+else if dir == -1
+    if low < extremeLo
+        extremeLo  := low
+        extremeBar := bar_index
+
+    if high - extremeLo >= threshold and bar_index != extremeBar
+        confirmedTrough := true
+
+        if showLines and not na(lastTurnBar)
+            line.new(lastTurnBar, lastTurnVal, extremeBar, extremeLo, color=lineColor, width=1)
+
+        if showLabels
+            txt = showPrice ? "L\n" + str.tostring(extremeLo, format.mintick) : "L"
+            label.new(extremeBar, extremeLo, txt, color=loColor, textcolor=color.white, style=label.style_label_up, size=size.tiny)
+
+        lastTurnBar := extremeBar
+        lastTurnVal := extremeLo
+
+        dir        := 1
+        extremeHi  := high
+        extremeBar := bar_index
+
+// ──────────────────────────────────────────────
+// Info label
+// ──────────────────────────────────────────────
+var table tfTable = table.new(position.top_left, 1, 1, bgcolor=color.new(color.black, 80))
+if barstate.islast
+    table.cell(tfTable, 0, 0, "Zigzag ATR: " + atrTF + " (" + str.tostring(atrVal, "#.##") + ")", text_color=color.white, text_size=size.small)
+
+// ──────────────────────────────────────────────
+// Alerts
+// ──────────────────────────────────────────────
+alertcondition(confirmedPeak, "Peak Confirmed", "Price peak confirmed at {{ticker}} {{interval}}")
+alertcondition(confirmedTrough, "Trough Confirmed", "Price trough confirmed at {{ticker}} {{interval}}")

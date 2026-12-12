@@ -1,0 +1,56 @@
+//@version=6
+indicator("FUT Table @SamB", overlay=true, dynamic_requests=true)
+
+// ---- Inputs ----
+// Comma-separated list, any length (TradingView caps at 40 requests on most plans, 64 on higher).
+symList = input.text_area("CME_MINI:ES1!, CME_MINI:NQ1!, CBOT_MINI:YM1!, CME_MINI:RTY1!, NYMEX:CL1!, COMEX:GC1!, COMEX:SI1!, NYMEX:NG1!, CBOT:ZB1!, CME:6E1!", "Symbols (comma separated)")
+freshBars = input.int(3, "Highlight as fresh if signal age <= (bars)", minval=0)
+tblPos  = input.string("Top Right", "Table Position", options=["Top Left", "Top Right", "Bottom Left", "Bottom Right"])
+
+// ---- Same logic as FUT: cloud stack + squeeze (20 / 2.0 / 1.75) ----
+calc() =>
+    e1 = ta.ema(close, 5)
+    e2 = ta.ema(close, 12)
+    e4 = ta.ema(close, 34)
+    e5 = ta.ema(close, 50)
+    sb = e1 >= e2
+    lb = e4 >= e5
+    bbU = ta.sma(close, 20) + 2.0 * ta.stdev(close, 20)
+    kcU = ta.sma(close, 20) + 1.75 * ta.sma(ta.tr, 20)
+    st = sb and lb ? 1 : not sb and not lb ? -1 : 0
+    age = nz(ta.barssince(st != st[1]), bar_index)
+    [sb and lb, not sb and not lb, (bbU - kcU) < 0, age]
+
+pos = switch tblPos
+    "Top Left"     => position.top_left
+    "Bottom Left"  => position.bottom_left
+    "Bottom Right" => position.bottom_right
+    => position.top_right
+
+var tbl = table.new(pos, 4, 65, border_width=1, border_color=color.new(color.gray, 60))
+
+syms = str.split(str.replace_all(str.replace_all(symList, "\n", ","), " ", ""), ",")
+
+var hdr = color.new(color.blue, 30)
+var dark = color.new(color.black, 20)
+
+if barstate.islast
+    table.cell(tbl, 0, 0, "Symbol",  text_color=color.white, bgcolor=hdr)
+    table.cell(tbl, 1, 0, "Clouds",  text_color=color.white, bgcolor=hdr)
+    table.cell(tbl, 2, 0, "Squeeze", text_color=color.white, bgcolor=hdr)
+    table.cell(tbl, 3, 0, "Age",     text_color=color.white, bgcolor=hdr)
+
+row = 1
+for s in syms
+    if str.length(s) > 0 and row < 65
+        [bull, bear, sq, age] = request.security(s, timeframe.period, calc())
+        parts = str.split(s, ":")
+        name = array.get(parts, array.size(parts) - 1)
+        if barstate.islast
+            table.cell(tbl, 0, row, name, text_color=color.white, bgcolor=dark, text_halign=text.align_left)
+            table.cell(tbl, 1, row, bull ? "LONG" : bear ? "SHORT" : "MIXED", text_color=color.white, bgcolor=bull ? color.green : bear ? color.red : color.gray)
+            table.cell(tbl, 2, row, sq ? "SQZ" : "-", text_color=color.white, bgcolor=sq ? color.gray : dark)
+            fresh = (bull or bear) and age <= freshBars
+            ageTxt = bull or bear ? (age == 0 ? "NEW" : str.tostring(age)) : "-"
+            table.cell(tbl, 3, row, ageTxt, text_color=fresh ? color.black : color.white, bgcolor=fresh ? color.yellow : dark)
+        row += 1

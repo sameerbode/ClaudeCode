@@ -1,0 +1,20 @@
+{
+  "ticker": "BA",
+  "strategy": "dual_line_extended",
+  "timeframe": "15min",
+  "timestamp": "2026-03-28T14:26:32.714644",
+  "metrics": {
+    "total_return_pct": -8.58,
+    "total_trades": 34,
+    "win_rate": 32.35,
+    "profit_factor": 0.83,
+    "sharpe_ratio": -0.24,
+    "max_drawdown_pct": -15.89,
+    "avg_trade_pnl_pct": -0.12,
+    "avg_win_pct": 2.18,
+    "avg_loss_pct": -1.22,
+    "max_consecutive_losses": 7,
+    "exposure_pct": 68.59
+  },
+  "num_trades": 34
+}

@@ -1,0 +1,52 @@
+//@version=6
+strategy("15m Short Only: WkBX- & DlyBX+ | Jan-Apr 2026", overlay=true,
+     default_qty_type=strategy.fixed, default_qty_value=1,
+     initial_capital=1000000, margin_long=5, margin_short=5,
+     process_orders_on_close=false)
+
+// === INPUTS ===
+fast_len = input.int(8,  "Fast EMA", minval=1)
+slow_len = input.int(21, "Slow EMA", minval=1)
+
+// === DATE WINDOW: Jan 20 - Apr 3, 2026 ===
+in_window = time >= timestamp("America/Chicago", 2026, 1, 20, 0, 0) and
+             time <= timestamp("America/Chicago", 2026, 4, 3, 23, 59)
+
+// === 15m EMAs ===
+ema_fast = ta.ema(close, fast_len)
+ema_slow = ta.ema(close, slow_len)
+plot(ema_fast, "Fast EMA", color.blue, linewidth=1)
+plot(ema_slow, "Slow EMA", color.orange, linewidth=1)
+
+// === BX on chart TF ===
+bx_spread = ta.ema(close, 5) - ta.ema(close, 20)
+bx_val    = ta.rsi(bx_spread, 5) - 50.0
+
+// === HTF BX (confirmed = previous closed bar) ===
+daily_bx  = request.security(syminfo.tickerid, "D", bx_val[1], lookahead=barmerge.lookahead_on)
+weekly_bx = request.security(syminfo.tickerid, "W", bx_val[1], lookahead=barmerge.lookahead_on)
+
+// === REGIME: weekly negative, daily positive ===
+regime = not na(daily_bx) and not na(weekly_bx) and weekly_bx < 0 and daily_bx > 0
+
+// === BACKGROUND ===
+bgcolor(in_window and regime ? color.new(color.red, 80) : in_window ? color.new(color.gray, 93) : na, title="Zone")
+
+// === SHORTS ONLY in window ===
+short_signal = ta.crossunder(ema_fast, ema_slow)
+long_signal  = ta.crossover(ema_fast, ema_slow)
+
+if in_window and regime and short_signal
+    strategy.entry("Short", strategy.short)
+
+// Exit short on EMA cross up OR regime change OR window end
+if strategy.position_size < 0 and (long_signal or not regime or not in_window)
+    strategy.close("Short", "Exit")
+
+// === MARKERS ===
+plotshape(in_window and regime and short_signal, "Short Entry", shape.triangledown, location.abovebar, color.red, size=size.small)
+
+// === STATUS LINE ===
+plot(daily_bx,  "DlyBX",  color.purple, display=display.data_window + display.status_line)
+plot(weekly_bx, "WkBX",   color.teal,   display=display.data_window + display.status_line)
+plot(regime ? 1 : 0, "Regime", color.red, display=display.data_window + display.status_line)

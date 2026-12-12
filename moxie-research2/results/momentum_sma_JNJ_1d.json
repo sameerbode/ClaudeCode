@@ -1,0 +1,20 @@
+{
+  "ticker": "JNJ",
+  "strategy": "momentum_sma",
+  "timeframe": "1d",
+  "timestamp": "2026-03-21T09:06:53.395594",
+  "metrics": {
+    "total_return_pct": 44.01,
+    "total_trades": 11,
+    "win_rate": 45.45,
+    "profit_factor": 4.72,
+    "sharpe_ratio": 1.27,
+    "max_drawdown_pct": -12.92,
+    "avg_trade_pnl_pct": 3.21,
+    "avg_win_pct": 9.02,
+    "avg_loss_pct": -1.64,
+    "max_consecutive_losses": 3,
+    "exposure_pct": 78.84
+  },
+  "num_trades": 11
+}

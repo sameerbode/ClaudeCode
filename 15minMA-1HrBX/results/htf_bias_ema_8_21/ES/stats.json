@@ -1,0 +1,23 @@
+{
+  "trades": 11209,
+  "n_wins": 3034,
+  "n_losses": 8072,
+  "win_rate": 27.07,
+  "profit_factor": 1.017,
+  "avg_win": 19.59748,
+  "avg_loss": -7.24439,
+  "expectancy": 0.08761,
+  "net": 982.0,
+  "max_dd": -1595.5,
+  "net_over_dd": 0.62,
+  "symbol": "ES",
+  "contract": "Micro E-mini S&P 500 (MES)",
+  "usd_per_point": 5.0,
+  "total_pnl_usd": 4910.0,
+  "max_dd_usd": -7977.5,
+  "avg_bars_held": 21.22,
+  "n_longs": 5605,
+  "n_shorts": 5604,
+  "start": "2016-04-11 05:30:00+00:00",
+  "end": "2026-04-10 21:00:00+00:00"
+}

@@ -1,0 +1,20 @@
+{
+  "ticker": "AMZN",
+  "strategy": "slope_strength_extended",
+  "timeframe": "15min",
+  "timestamp": "2026-03-28T14:27:18.689011",
+  "metrics": {
+    "total_return_pct": 0.51,
+    "total_trades": 45,
+    "win_rate": 44.44,
+    "profit_factor": 1.53,
+    "sharpe_ratio": 0.04,
+    "max_drawdown_pct": -13.46,
+    "avg_trade_pnl_pct": 0.22,
+    "avg_win_pct": 1.4,
+    "avg_loss_pct": -0.72,
+    "max_consecutive_losses": 10,
+    "exposure_pct": 46.94
+  },
+  "num_trades": 45
+}

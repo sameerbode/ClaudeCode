@@ -1,0 +1,345 @@
+- generic [ref=f1e21]:
+  - banner [ref=f1e22]:
+    - generic [ref=f1e23]:
+      - link "Bullflow home" [ref=f1e24] [cursor=pointer]:
+        - /url: /
+        - img "Bullflow" [ref=f1e25]
+      - button "Open navigation menu" [ref=f1e26] [cursor=pointer]
+  - main [ref=f1e28]:
+    - generic [ref=f1e29]:
+      - complementary "Black Friday" [ref=f1e30]:
+        - generic [ref=f1e33]:
+          - heading "Save 30% on all plans this Black Friday" [level=2] [ref=f1e34]
+          - paragraph [ref=f1e35]:
+            - text: Use code
+            - strong [ref=f1e36]: BLACKFRIDAY
+            - text: for your first month or first year.
+          - paragraph [ref=f1e37]:
+            - text: Ends December 1 at 11:59 PM ET ·
+            - timer [ref=f1e38]: 8d 4h 45m 51s
+      - heading "Save 30% this Black Friday on your first month or year" [level=1] [ref=f1e41]:
+        - text: Save 30% this Black Friday
+        - generic [ref=f1e42]: on your first month or year
+      - generic [ref=f1e44]:
+        - radiogroup "Billing period" [ref=f1e46]:
+          - radio "Monthly" [ref=f1e47] [cursor=pointer]
+          - radio "Yearly Save up to 46% first year" [checked] [ref=f1e48] [cursor=pointer]:
+            - text: Yearly
+            - generic [ref=f1e49]: Save up to 46% first year
+        - generic [ref=f1e50]:
+          - article [ref=f1e52]:
+            - generic [ref=f1e54]:
+              - generic [ref=f1e55]:
+                - generic [ref=f1e56]: Base subscription
+                - heading "Bullflow Basic" [level=2] [ref=f1e58]
+                - generic [ref=f1e59]: Core options flow, alerts, GEX levels, and community access.
+              - generic [ref=f1e61]:
+                - generic [ref=f1e62]:
+                  - generic [ref=f1e64]:
+                    - text: $
+                    - generic [ref=f1e65]:
+                      - generic [ref=f1e66]: "33"
+                      - generic [aria-hidden] [ref=f1e67]:
+                        - generic [ref=f1e68]: "3"
+                        - generic [ref=f1e69]: "3"
+                    - text: /mo
+                  - generic [ref=f1e70]:
+                    - generic [ref=f1e71]:
+                      - generic [ref=f1e72]: $23.10
+                      - generic [aria-hidden] [ref=f1e73]:
+                        - generic [ref=f1e74]: $
+                        - generic [ref=f1e75]: "2"
+                        - generic [ref=f1e76]: "3"
+                        - generic [ref=f1e77]: .
+                        - generic [ref=f1e78]: "1"
+                        - generic [ref=f1e79]: "0"
+                    - generic [ref=f1e80]:
+                      - generic [ref=f1e81]: /month
+                      - generic [aria-hidden] [ref=f1e82]: /month
+                - paragraph [ref=f1e83]:
+                  - generic [ref=f1e84]:
+                    - text: $
+                    - generic [ref=f1e85]:
+                      - generic [ref=f1e86]: "277.20"
+                      - generic [aria-hidden] [ref=f1e87]:
+                        - generic [ref=f1e88]: "2"
+                        - generic [ref=f1e89]: "7"
+                        - generic [ref=f1e90]: "7"
+                        - generic [ref=f1e91]: .
+                        - generic [ref=f1e92]: "2"
+                        - generic [ref=f1e93]: "0"
+                    - text: first year, then $
+                    - generic [ref=f1e94]:
+                      - generic [ref=f1e95]: "396.00"
+                      - generic [aria-hidden] [ref=f1e96]:
+                        - generic [ref=f1e97]: "3"
+                        - generic [ref=f1e98]: "9"
+                        - generic [ref=f1e99]: "6"
+                        - generic [ref=f1e100]: .
+                        - generic [ref=f1e101]: "0"
+                        - generic [ref=f1e102]: "0"
+                    - text: /year
+              - button "Get Basic" [ref=f1e103] [cursor=pointer]:
+                - generic [ref=f1e106]:
+                  - generic [ref=f1e107]: Get Basic
+                  - generic [aria-hidden] [ref=f1e108]: Get Basic
+            - generic [ref=f1e109]:
+              - generic [ref=f1e110]: Real-time options flow
+              - generic [ref=f1e114]: Gamma and Net GEX Levels
+              - generic [ref=f1e117]: Mobile + desktop alerts
+              - generic [ref=f1e122]: AI trade signals
+              - generic [ref=f1e132]: Historical options flow
+              - generic [ref=f1e137]: Index flow (SPX, VIX)
+              - generic [ref=f1e142]: Options Heat Map
+              - generic [ref=f1e146]: Discord community
+              - generic [ref=f1e150]: Tutorials & strategy guides
+          - article [ref=f1e156]:
+            - generic [ref=f1e158]:
+              - generic [ref=f1e159]:
+                - generic [ref=f1e160]: Advanced tier
+                - heading "Bullflow Premium" [level=2] [ref=f1e162]:
+                  - text: Bullflow
+                  - generic [ref=f1e163]: Premium
+                - generic [ref=f1e164]: Bullflow Terminal, dark pool intelligence, AI Agent Analysis, advanced GEX data, and more
+              - generic [ref=f1e166]:
+                - generic [ref=f1e167]:
+                  - generic [ref=f1e169]:
+                    - text: $
+                    - generic [ref=f1e170]:
+                      - generic [ref=f1e171]: "59"
+                      - generic [aria-hidden] [ref=f1e172]:
+                        - generic [ref=f1e173]: "5"
+                        - generic [ref=f1e174]: "9"
+                    - text: /mo
+                  - generic [ref=f1e175]:
+                    - generic [ref=f1e176]:
+                      - generic [ref=f1e177]: $41.30
+                      - generic [aria-hidden] [ref=f1e178]:
+                        - generic [ref=f1e179]: $
+                        - generic [ref=f1e180]: "4"
+                        - generic [ref=f1e181]: "1"
+                        - generic [ref=f1e182]: .
+                        - generic [ref=f1e183]: "3"
+                        - generic [ref=f1e184]: "0"
+                    - generic [ref=f1e185]:
+                      - generic [ref=f1e186]: /month
+                      - generic [aria-hidden] [ref=f1e187]: /month
+                - paragraph [ref=f1e188]:
+                  - generic [ref=f1e189]:
+                    - text: $
+                    - generic [ref=f1e190]:
+                      - generic [ref=f1e191]: "495.60"
+                      - generic [aria-hidden] [ref=f1e192]:
+                        - generic [ref=f1e193]: "4"
+                        - generic [ref=f1e194]: "9"
+                        - generic [ref=f1e195]: "5"
+                        - generic [ref=f1e196]: .
+                        - generic [ref=f1e197]: "6"
+                        - generic [ref=f1e198]: "0"
+                    - text: first year, then $
+                    - generic [ref=f1e199]:
+                      - generic [ref=f1e200]: "708.00"
+                      - generic [aria-hidden] [ref=f1e201]:
+                        - generic [ref=f1e202]: "7"
+                        - generic [ref=f1e203]: "0"
+                        - generic [ref=f1e204]: "8"
+                        - generic [ref=f1e205]: .
+                        - generic [ref=f1e206]: "0"
+                        - generic [ref=f1e207]: "0"
+                    - text: /year
+              - button "Get Premium" [ref=f1e208] [cursor=pointer]:
+                - generic [ref=f1e211]:
+                  - generic [ref=f1e212]: Get Premium
+                  - generic [aria-hidden] [ref=f1e213]: Get Premium
+            - generic [ref=f1e214]:
+              - generic [ref=f1e215]: Includes all features of Bullflow Basic
+              - generic [ref=f1e219]: Customizable Bullflow Terminal
+              - generic [ref=f1e224]: Real-time/historical dark pool
+              - generic [ref=f1e230]: Real-time GEX Charts
+              - generic [ref=f1e239]: Generate custom indicators
+              - generic [ref=f1e244]: Gamma exposure Multi-map view
+              - generic [ref=f1e248]: GEX Heatmap Replay For 1000+ tickers
+              - generic [ref=f1e253]: Vanna exposure data
+              - generic [ref=f1e257]: 500% faster GEX update speeds
+              - generic [ref=f1e262]: AI Agent Trade Analysis
+          - article [ref=f1e268]:
+            - generic [ref=f1e270]:
+              - generic [ref=f1e271]:
+                - generic [ref=f1e272]:
+                  - generic [ref=f1e273]: For developers
+                  - generic [ref=f1e274]: Includes Bullflow Premium
+                - heading "Bullflow Data API" [level=2] [ref=f1e276]
+                - generic [ref=f1e277]: Real-time and historical options flow, Options Activity Profiles, and tools for apps and agents.
+              - generic [ref=f1e279]:
+                - generic [ref=f1e280]:
+                  - generic [ref=f1e282]:
+                    - text: $
+                    - generic [ref=f1e283]:
+                      - generic [ref=f1e284]: "99"
+                      - generic [aria-hidden] [ref=f1e285]:
+                        - generic [ref=f1e286]: "9"
+                        - generic [ref=f1e287]: "9"
+                    - text: /mo
+                  - generic [ref=f1e288]:
+                    - generic [ref=f1e289]:
+                      - generic [ref=f1e290]: $69.30
+                      - generic [aria-hidden] [ref=f1e291]:
+                        - generic [ref=f1e292]: $
+                        - generic [ref=f1e293]: "6"
+                        - generic [ref=f1e294]: "9"
+                        - generic [ref=f1e295]: .
+                        - generic [ref=f1e296]: "3"
+                        - generic [ref=f1e297]: "0"
+                    - generic [ref=f1e298]:
+                      - generic [ref=f1e299]: /month
+                      - generic [aria-hidden] [ref=f1e300]: /month
+                - paragraph [ref=f1e301]:
+                  - generic [ref=f1e302]:
+                    - text: $
+                    - generic [ref=f1e303]:
+                      - generic [ref=f1e304]: "831.60"
+                      - generic [aria-hidden] [ref=f1e305]:
+                        - generic [ref=f1e306]: "8"
+                        - generic [ref=f1e307]: "3"
+                        - generic [ref=f1e308]: "1"
+                        - generic [ref=f1e309]: .
+                        - generic [ref=f1e310]: "6"
+                        - generic [ref=f1e311]: "0"
+                    - text: first year, then $
+                    - generic [ref=f1e312]:
+                      - generic [ref=f1e313]: 1,188.00
+                      - generic [aria-hidden] [ref=f1e314]:
+                        - generic [ref=f1e315]: "1"
+                        - generic [ref=f1e316]: ","
+                        - generic [ref=f1e317]: "1"
+                        - generic [ref=f1e318]: "8"
+                        - generic [ref=f1e319]: "8"
+                        - generic [ref=f1e320]: .
+                        - generic [ref=f1e321]: "0"
+                        - generic [ref=f1e322]: "0"
+                    - text: /year
+              - button "Start API plan" [ref=f1e323] [cursor=pointer]:
+                - generic [ref=f1e326]:
+                  - generic [ref=f1e327]: Start API plan
+                  - generic [aria-hidden] [ref=f1e328]: Start API plan
+            - generic [ref=f1e329]:
+              - generic [ref=f1e330]: Developer-focused plan for API keys, endpoints, and integrations
+              - generic [ref=f1e336]: Real-time unusual options flow
+              - generic [ref=f1e340]: Historical Options flow and backtesting endpoints
+              - generic [ref=f1e345]: Options Activity Profile endpoint
+              - generic [ref=f1e349]: Net GEX, Net VEX, peak return, and custom alert endpoints
+              - generic [ref=f1e355]: MCP server access for coding agents
+              - generic [ref=f1e360]: Up to 150 custom alerts and priority support
+              - link "Personal-use license only. Contact for commercial." [ref=f1e369] [cursor=pointer]:
+                - /url: mailto:support@bullflow.io
+              - link "View the docs" [ref=f1e373] [cursor=pointer]:
+                - /url: /api/docs
+              - paragraph [ref=f1e374]:
+                - 'link "Just need a little data? Pay as you go: $5 for 500 credits. Some GEX and options-flow data is free, no key needed." [ref=f1e375] [cursor=pointer]':
+                  - /url: /api/docs
+  - contentinfo [ref=f1e377]:
+    - generic [ref=f1e378]:
+      - generic [ref=f1e379]:
+        - generic [ref=f1e380]:
+          - link "Bullflow home" [ref=f1e381] [cursor=pointer]:
+            - /url: /
+            - img "Bullflow" [ref=f1e382]
+          - paragraph [ref=f1e383]: User-friendly and powerful.Built exclusively for retail traders at every level.
+          - link "Follow along on X" [ref=f1e384] [cursor=pointer]:
+            - /url: https://x.com/bullflowio
+        - generic [ref=f1e388]:
+          - heading "API" [level=2] [ref=f1e389]
+          - link "Options Data" [ref=f1e390] [cursor=pointer]:
+            - /url: /api
+          - link "Real-time Flow API" [ref=f1e391] [cursor=pointer]:
+            - /url: /options-flow-api
+          - link "GEX API" [ref=f1e392] [cursor=pointer]:
+            - /url: /gamma-exposure-api
+          - link "For AI Agents" [ref=f1e393] [cursor=pointer]:
+            - /url: /agents
+          - link "API docs" [ref=f1e394] [cursor=pointer]:
+            - /url: /api/docs
+        - generic [ref=f1e395]:
+          - heading "Platform" [level=2] [ref=f1e396]
+          - link "Unusual Options Flow" [ref=f1e397] [cursor=pointer]:
+            - /url: /unusual-options-flow
+          - link "GEX heatmap" [ref=f1e398] [cursor=pointer]:
+            - /url: /gamma-exposure
+          - link "Futures Order Flow" [ref=f1e399] [cursor=pointer]:
+            - /url: /futures
+          - link "Dark Pool" [ref=f1e400] [cursor=pointer]:
+            - /url: /dark-pool-data
+          - link "Bullflow Terminal" [ref=f1e401] [cursor=pointer]:
+            - /url: /bullflow-terminal
+          - link "Discord Bot" [ref=f1e402] [cursor=pointer]:
+            - /url: /discord-bot
+        - generic [ref=f1e403]:
+          - heading "Education" [level=2] [ref=f1e404]
+          - link "Bullflow Academy" [ref=f1e405] [cursor=pointer]:
+            - /url: /app/academy
+          - link "Blog" [ref=f1e406] [cursor=pointer]:
+            - /url: /blog
+          - link "Options flow questions" [ref=f1e407] [cursor=pointer]:
+            - /url: /flow-questions
+          - link "FAQ" [ref=f1e408] [cursor=pointer]:
+            - /url: /faq
+        - generic [ref=f1e409]:
+          - heading "Tickers" [level=2] [ref=f1e410]
+          - link "SPY options flow" [ref=f1e411] [cursor=pointer]:
+            - /url: /options-flow/SPY
+          - link "QQQ options flow" [ref=f1e412] [cursor=pointer]:
+            - /url: /options-flow/QQQ
+          - link "TSLA options flow" [ref=f1e413] [cursor=pointer]:
+            - /url: /options-flow/TSLA
+          - link "NVDA options flow" [ref=f1e414] [cursor=pointer]:
+            - /url: /options-flow/NVDA
+          - link "AAPL options flow" [ref=f1e415] [cursor=pointer]:
+            - /url: /options-flow/AAPL
+          - link "MSFT options flow" [ref=f1e416] [cursor=pointer]:
+            - /url: /options-flow/MSFT
+          - link "SPY GEX" [ref=f1e417] [cursor=pointer]:
+            - /url: /gex/SPY
+          - link "QQQ GEX" [ref=f1e418] [cursor=pointer]:
+            - /url: /gex/QQQ
+          - link "SPX GEX" [ref=f1e419] [cursor=pointer]:
+            - /url: /gex/SPX
+          - link "TSLA GEX" [ref=f1e420] [cursor=pointer]:
+            - /url: /gex/TSLA
+          - link "NVDA GEX" [ref=f1e421] [cursor=pointer]:
+            - /url: /gex/NVDA
+          - link "MSFT GEX" [ref=f1e422] [cursor=pointer]:
+            - /url: /gex/MSFT
+          - link "All tickers" [ref=f1e423] [cursor=pointer]:
+            - /url: /gex-tickers
+        - generic [ref=f1e424]:
+          - heading "More" [level=2] [ref=f1e425]
+          - link "Pricing" [ref=f1e426] [cursor=pointer]:
+            - /url: /pricing
+          - link "API overview" [ref=f1e427] [cursor=pointer]:
+            - /url: /api
+          - link "Discord" [ref=f1e428] [cursor=pointer]:
+            - /url: https://discord.gg/mZ6JwbsRH7
+          - link "Affiliates" [ref=f1e429] [cursor=pointer]:
+            - /url: https://bullflow.tolt.io/
+          - link "Contact" [ref=f1e430] [cursor=pointer]:
+            - /url: /contact
+        - generic [ref=f1e431]:
+          - heading "Legal" [level=2] [ref=f1e432]
+          - navigation "Legal and privacy" [ref=f1e433]:
+            - link "Terms of service" [ref=f1e434] [cursor=pointer]:
+              - /url: /TermsOfService
+            - link "Refund policy" [ref=f1e435] [cursor=pointer]:
+              - /url: /RefundPolicy
+            - link "Privacy policy" [ref=f1e436] [cursor=pointer]:
+              - /url: /PrivacyPolicy.html
+            - link "Contact" [ref=f1e437] [cursor=pointer]:
+              - /url: /contact
+            - link "Privacy choices" [ref=f1e438] [cursor=pointer]:
+              - /url: /privacy-choices
+      - generic [ref=f1e439]:
+        - generic [ref=f1e440]: © 2026 Bullflow.io
+        - paragraph [ref=f1e441]:
+          - text: All analysis information is provided for reference purposes only and does not constitute an investment recommendation.TradingView Lightweight Charts™ — Copyright (с) 2025 TradingView, Inc.
+          - link "TradingView" [ref=f1e442] [cursor=pointer]:
+            - /url: https://www.tradingview.com/
+        - button "Back to top" [ref=f1e443] [cursor=pointer]

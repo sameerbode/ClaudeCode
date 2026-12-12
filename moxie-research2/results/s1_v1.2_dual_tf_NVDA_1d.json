@@ -1,0 +1,20 @@
+{
+  "ticker": "NVDA",
+  "strategy": "s1_v1.2_dual_tf",
+  "timeframe": "1d",
+  "timestamp": "2026-03-21T10:28:28.752431",
+  "metrics": {
+    "total_return_pct": -11.13,
+    "total_trades": 9,
+    "win_rate": 44.44,
+    "profit_factor": 0.73,
+    "sharpe_ratio": -0.24,
+    "max_drawdown_pct": -30.19,
+    "avg_trade_pnl_pct": -0.82,
+    "avg_win_pct": 7.15,
+    "avg_loss_pct": -7.21,
+    "max_consecutive_losses": 3,
+    "exposure_pct": 20.36
+  },
+  "num_trades": 9
+}
