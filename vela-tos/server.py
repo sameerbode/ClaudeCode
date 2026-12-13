@@ -1,5 +1,5 @@
 """Local data server: serves parquet bars to the Vela chart. Swap for Schwab later."""
-import json, re, sys
+import json, os, re, sys
 from functools import lru_cache
 from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
 from pathlib import Path
@@ -7,9 +7,9 @@ from urllib.parse import urlparse, parse_qs
 import pandas as pd
 
 ROOT = Path(__file__).resolve().parent.parent
-FUT = ROOT / "futures-data-cache"
+FUT = Path(os.environ.get("FUTURES_DATA_DIR", ROOT / "futures-data-cache"))
 FUTS = ["ES", "NQ", "CL", "GC"]
-TMS = Path(__file__).resolve().parent / "tms"
+TMS = Path(os.environ.get("TMS_DATA_DIR", Path(__file__).resolve().parent / "tms"))
 FUT_RULE = {"1": "1min", "1m": "1min", "5": "5min", "5m": "5min", "15": "15min", "15m": "15min",
             "30": "30min", "30m": "30min", "60": "60min", "1h": "60min", "240": "240min", "4h": "240min",
             "D": "1D", "1d": "1D", "W": "W-MON", "1w": "W-MON"}
@@ -127,4 +127,4 @@ class H(BaseHTTPRequestHandler):
 
 if __name__ == "__main__":
     print("data server on :8787", flush=True)
-    ThreadingHTTPServer(("127.0.0.1", 8787), H).serve_forever()
+    ThreadingHTTPServer(("0.0.0.0", 8787), H).serve_forever()
